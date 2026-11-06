@@ -5,9 +5,11 @@ const assert=require('node:assert/strict');
 const path=require('node:path'),{spawn}=require('node:child_process');
 const {chromium}=require('playwright');
 const base='http://127.0.0.1:18766/';
-const repo=path.resolve(__dirname,'../..');
-const server=spawn(process.execPath,[path.join(__dirname,'preview.cjs')],{
- cwd:repo,env:{...process.env,TENSOR_PORT:'18766'},stdio:['ignore','pipe','pipe']
+const {build}=require('./build.cjs');
+const preview=build();
+// Run the copied static server directly so the CI test can terminate it reliably.
+const server=spawn(process.execPath,[path.join(preview.target,'server.cjs'),'--no-open'],{
+ cwd:preview.target,env:{...process.env,TENSOR_PORT:'18766'},stdio:['ignore','pipe','pipe']
 });
 let serverOutput='';
 for(const pipe of [server.stdout,server.stderr])pipe.on('data',chunk=>serverOutput+=String(chunk));
