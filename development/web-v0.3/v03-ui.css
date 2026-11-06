@@ -54,3 +54,11 @@ body.v03-inspector-hidden .workspace{margin-right:0}
  .appearance-choice{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+.v03-cell-button{font-size:11px;white-space:nowrap;padding:8px 10px}
+.v03-cell-dialog{padding:0}
+.v03-cell-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e1e6df}
+.v03-cell-top h2{font-size:16px;margin:0}
+.v03-cell-search{display:block;width:calc(100% - 28px);margin:14px;padding:11px;border:1px solid #d7e3d9;border-radius:7px}
+.v03-cell-hit{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.v03-cell-hit code{font:11px/1.4 monospace;color:#577766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
