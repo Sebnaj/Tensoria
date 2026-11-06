@@ -23,6 +23,10 @@ Esta versión es un **prototipo de interfaz** que conserva íntegros los archivo
 
 - **Checkpoint 05:** centro de respaldo y recuperación con diagnóstico de celdas, estado local y acciones conservadoras delegadas a Web v0.2. [Detalles](checkpoint-05.md).
 
+- **Checkpoint 04:** banco de herramientas científicas y plantillas de verificación geométrica. [Detalles](checkpoint-04.md).
+- **Checkpoint 05:** panel conservador de respaldos, recuperación y estado de resultados. [Detalles](checkpoint-05.md).
+- **Checkpoint 06:** pruebas de integración en Chromium y auditoría de integridad de la copia de Web v0.2. [Detalles](checkpoint-06.md).
+
 ### Iniciar la vista previa
 
 Desde la raíz del repositorio:
@@ -46,7 +50,7 @@ node development/web-v0.3/test-safety.cjs
 node web/test-all.cjs
 ```
 
-La primera prueba comprueba que la construcción es aislada y mantiene intacto el motor; la segunda ejecuta la regresión de Web v0.2. **Faltan** pruebas visuales de Safari, Chrome, Firefox y pruebas completas en macOS/Windows/Linux, así como una comparación funcional exhaustiva con la interfaz de Mac. No se reclama una versión estable v0.3.
+Las pruebas de los checkpoints verifican las herramientas y que los archivos matemáticos originales permanecen idénticos; la última ejecuta las regresiones de Web v0.2. GitHub Actions también ejecuta una prueba de interfaz con Chromium. **Faltan** pruebas visuales de Safari, Chrome, Firefox y pruebas completas en macOS/Windows/Linux, así como una comparación funcional exhaustiva con la interfaz de Mac. No se reclama una versión estable v0.3.
 
 ## English
 
@@ -56,6 +60,6 @@ Implemented: searchable action palette (Ctrl/⌘+Shift+P), keyboard navigation, 
 
 Launch from repository root with `node development/web-v0.3/preview.cjs` and open **http://127.0.0.1:8766/**. Requires Node.js 18+. The build copies `web/` into a Git-ignored preview directory, then adds UI assets. It **never writes to baseline directories**. To use a different port, set `TENSOR_PORT`.
 
-Tests: `node development/web-v0.3/test-ui-v03.cjs` and `node web/test-all.cjs`. Real-browser, Xcode and cross-platform interface verification are still pending. Do not merge this prototype until the user approves and the full validation checklist is complete.
+Tests: see [Checkpoint 06](checkpoint-06.md) for unit, baseline integrity and headless Chromium tests; also run `node web/test-all.cjs`. Real-browser, Xcode and cross-platform interface verification are still pending. Do not merge this prototype until the user approves and the full validation checklist is complete.
 
 **Do not merge automatically into `main`.** Preserve approved reference versions.
