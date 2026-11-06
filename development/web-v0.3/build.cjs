@@ -12,12 +12,12 @@ function build(source=path.resolve(here,'../../web'),target=path.join(here,'.pre
  const dist=path.join(to,'dist');
  const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
  if(!html.includes('</head>')||!html.includes('</body>')||html.includes('v03-ui.js'))throw Error('Unexpected baseline HTML: refusing to patch');
- const inject='<link rel="stylesheet" href="v03-ui.css"><script defer src="v03-ui.js"></script>';
+ const inject='<link rel="stylesheet" href="v03-ui.css"><script defer src="v03-ui.js"></script><script defer src="v03-cell-navigator.js"></script>';
  const updated=html.replace('</head>',inject+'</head>')
    .replace('WEB · 0.2','WEB · 0.3 PREVIEW')
    .replace('<title>Tensoria Web — macOS v0.36 engine</title>','<title>Tensoria Web v0.3 Preview — macOS v0.36 engine</title>');
  fs.writeFileSync(path.join(dist,'index.html'),updated);
- for(const name of ['v03-ui.js','v03-ui.css'])fs.copyFileSync(path.join(here,name),path.join(dist,name));
+ for(const name of ['v03-ui.js','v03-ui.css','v03-cell-navigator.js'])fs.copyFileSync(path.join(here,name),path.join(dist,name));
  return {source:from,target:to,dist};
 }
 if(require.main===module){const result=build();console.log('Isolated Tensoria Web v0.3 preview created at '+result.target);}
