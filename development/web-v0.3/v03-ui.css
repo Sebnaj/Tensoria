@@ -74,3 +74,16 @@ body.v03-inspector-hidden .workspace{margin-right:0}
 .v03-explorer-buttons{display:flex;gap:6px;flex-wrap:wrap}
 .v03-explorer-action{font-size:11px;padding:6px 9px}
 .v03-explorer-action:disabled{opacity:.45}
+
+/* Checkpoint 04 — geometry workflow tools. */
+.v03-science-button{font-size:11px;white-space:nowrap;padding:8px 10px}
+.v03-science-dialog{padding:0}
+.v03-science-status{padding:14px 16px;border-bottom:1px solid #e1e6df}
+.v03-science-status p{font-size:11px;margin:7px 0 0;color:#75857b}
+.v03-science-links{padding:12px 16px;display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid #e1e6df}
+.v03-science-templates{padding:6px 14px;max-height:40vh;overflow-y:auto}
+.v03-science-template{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #edf1e9}
+.v03-science-template strong{display:block;font-size:12px}
+.v03-science-template code{display:block;margin-top:5px;color:#568267;font-size:11px}
+.v03-science-template button{font-size:11px;flex-shrink:0}
+@media(max-width:420px){.v03-science-template{align-items:flex-start;flex-direction:column}}
