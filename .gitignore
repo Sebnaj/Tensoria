@@ -1,0 +1,16 @@
+.DS_Store
+*.xcuserstate
+*.xcuserdatad/
+DerivedData/
+.build/
+build/
+node_modules/
+.env
+.env.*
+*.log
+*.tmp
+*.swp
+*.bak
+web/dist/vendor/katex/fonts/
+web/test-results.txt
+*.zip

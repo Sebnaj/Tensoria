@@ -1,0 +1,34 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  A10000000000000000000001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1600; TargetAttributes = {A10000000000000000000002 = {CreatedOnToolsVersion = 16.0; }; }; }; buildConfigurationList = A10000000000000000000003; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A10000000000000000000004; productRefGroup = A10000000000000000000005; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000002,); };
+  A10000000000000000000002 = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000006; buildPhases = (A10000000000000000000007,A10000000000000000000008,A10000000000000000000009); buildRules = (); dependencies = (); name = TensorWorksheetMac; productName = TensorWorksheet; productReference = A10000000000000000000010; productType = "com.apple.product-type.application"; };
+  A10000000000000000000003 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000011,A10000000000000000000012); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  A10000000000000000000006 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000013,A10000000000000000000014); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  A10000000000000000000004 = {isa = PBXGroup; children = (A10000000000000000000015,A10000000000000000000005); sourceTree = "<group>"; };
+  A10000000000000000000005 = {isa = PBXGroup; name = Products; children = (A10000000000000000000010); sourceTree = "<group>"; };
+  A10000000000000000000015 = {isa = PBXGroup; path = TensorWorksheetMac; sourceTree = "<group>"; children = (A10000000000000000000016,A10000000000000000000022,A10000000000000000000024,A10000000000000000000017,A10000000000000000000020); };
+  A10000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TensorWorksheetMacApp.swift; sourceTree = "<group>"; };
+  A10000000000000000000024 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TensoriaScientificTools.swift; sourceTree = "<group>"; };
+  A10000000000000000000022 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TensoriaPanels.swift; sourceTree = "<group>"; };
+  A10000000000000000000017 = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/Engine; sourceTree = "<group>"; };
+  A10000000000000000000020 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+  A10000000000000000000010 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tensoria.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  A10000000000000000000018 = {isa = PBXBuildFile; fileRef = A10000000000000000000016; };
+  A10000000000000000000025 = {isa = PBXBuildFile; fileRef = A10000000000000000000024; };
+  A10000000000000000000023 = {isa = PBXBuildFile; fileRef = A10000000000000000000022; };
+  A10000000000000000000019 = {isa = PBXBuildFile; fileRef = A10000000000000000000017; };
+  A10000000000000000000021 = {isa = PBXBuildFile; fileRef = A10000000000000000000020; };
+  A10000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000018,A10000000000000000000023,A10000000000000000000025); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000019,A10000000000000000000021); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000011 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; GCC_C_LANGUAGE_STANDARD = gnu17; MACOSX_DEPLOYMENT_TARGET = 15.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
+  A10000000000000000000012 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; GCC_C_LANGUAGE_STANDARD = gnu17; MACOSX_DEPLOYMENT_TARGET = 15.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
+  A10000000000000000000013 = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CODE_SIGNING_ALLOWED = NO; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = Tensoria; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education"; MACOSX_DEPLOYMENT_TARGET = 15.0; MARKETING_VERSION = 0.33.0; PRODUCT_BUNDLE_IDENTIFIER = org.tensoria.mac; PRODUCT_NAME = Tensoria; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; ENABLE_APP_SANDBOX = NO; }; name = Debug; };
+  A10000000000000000000014 = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CODE_SIGNING_ALLOWED = NO; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = Tensoria; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education"; MACOSX_DEPLOYMENT_TARGET = 15.0; MARKETING_VERSION = 0.33.0; PRODUCT_BUNDLE_IDENTIFIER = org.tensoria.mac; PRODUCT_NAME = Tensoria; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; ENABLE_APP_SANDBOX = NO; }; name = Release; };
+ };
+ rootObject = A10000000000000000000001;
+}

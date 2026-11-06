@@ -1,0 +1,41 @@
+'use strict';
+// Math smoke/regression tests for the 0.32a worksheet-local algebra layer.
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path');
+const d=path.join(__dirname,'TensorWorksheetMac/Resources/Engine');
+vm.runInThisContext(fs.readFileSync(path.join(d,'symengine.js'),'utf8'),{filename:'symengine.js'});
+for(const file of ['rational','kernel','tensors','curvature','tensor-extensions','algebra','metrics','algebra-032a','session'])require(path.join(d,file+'.js'));
+(async()=>{
+ const m=await SymEngineModule({wasmBinary:fs.readFileSync(path.join(d,'symengine.wasm'))});
+ const k=new TensorKernel(m);
+ const value=e=>k.run(e+';').at(-1).value;
+ const equal=(expr,expected)=>{const a=value(expr),res=k.norm('('+a+')-('+expected+')');assert.equal(res,'0',expr+' returned '+a+' instead of '+expected);};
+ equal('collect(a*x^2+b*x+c*x^2+d*x,x)','(a+c)*x^2+(b+d)*x');
+ equal('collect(a*x*y+b*x*y+c*x,[x,y])','(a+b)*x*y+c*x');
+ equal('coeff(a*x^2+b*x+c*x^2,x,2)','a+c');
+ equal('coeff(a*x^2+b*x,x,0)','0');
+ equal('factor(x^2-1)','x^2-1');
+ equal('factor(a*x+b*x)','(a+b)*x');
+ equal('expand((x+y)^3)','x^3+3*x^2*y+3*x*y^2+y^3');
+ equal('normal((x^2-1)/(x-1))','x+1');
+ equal('cancel((x^2-1)/(x-1))','x+1');
+ assert.ok(k.lastConditions.some(x=>k.norm('('+x+')-(x-1)')==='0'), 'Cancellation must retain excluded denominator');
+ equal('numer(1/x+1/y)','x+y');
+ equal('denom(1/x+1/y)','x*y');
+ equal('numer((x^2-1)/(x-1))','x+1');
+ equal('denom((x^2-1)/(x-1))','1');
+ value('difalias(t,a)');
+ equal('diff(a(t)^2,t)','2*a(t)*diff(a(t),t)');
+ equal('subs(diff(a(t),t)=H*a(t),diff(a(t),t)^2/a(t)^2)','H^2');
+ equal('subs_simultaneous([u=v,v=w],u+v)','v+w');
+ assert.match(value('simplification(none)'),/none/);
+ equal('simplify(sin(x)^2+cos(x)^2)','sin(x)^2+cos(x)^2');
+ assert.match(value('simplification(advanced)'),/advanced/);
+ equal('simplify(sin(x)^2+cos(x)^2)','1');
+ assert.match(value('algebralimits(10000,128)'),/10000/);
+ assert.throws(()=>value('expand((x+y)^25)'),/refused/);
+ assert.throws(()=>value('coeff(1/x,x,2)'),/polynomial/);
+ // Saving and restoring state must preserve levels, limits and function definitions.
+ const sess=new WorksheetSession(k);const snapshot=sess.snapshot();const probe=new TensorKernel(m);const restored=new WorksheetSession(probe);restored.restore(snapshot);
+ assert.equal(probe.simplificationLevel,'advanced');assert.equal(probe.algebraMaxTerms,128);assert.equal(probe.dependencies.get('a')[0],'t');
+ console.log('PASS: 0.32a polynomial, rational, derivative, substitution, guarded expansion, worksheet state.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,63 @@
+{
+  "formatVersion": 1,
+  "id": "aef57103-9677-41e3-a50b-3d8b9f508fb9",
+  "title": "Schwarzschild \u2014 vacuum benchmark",
+  "cells": [
+    {
+      "id": "015db0e7-7352-4477-a94d-6f21a7f21573",
+      "source": "dim:=4;\ncoord:=(t,r,theta,phi);\nF:=1-2*M/r;\nmetric([-F,1/F,r^2,r^2*sin(theta)^2]);",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "8ee7054b-043b-4d3e-98e8-0fd3672bb330",
+      "source": "christoffel(2,1,1);",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "62bbd05e-6909-481e-a40d-f25ffc7aaed0",
+      "source": "ricci(1,1);",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "58160e86-3711-44c9-aaff-87ff16c7239a",
+      "source": "ricci(2,2);",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "74381fc3-3a3e-42d3-ae6a-42af25ce9541",
+      "source": "ricci(3,3);",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "426ac0fc-5c52-4b69-9827-b188b57d91d3",
+      "source": "ricci(4,4);",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "d482dbea-48c2-41d7-95ca-91bb9374589b",
+      "source": "scalar();",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}

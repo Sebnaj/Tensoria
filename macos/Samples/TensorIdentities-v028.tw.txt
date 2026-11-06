@@ -1,0 +1,7 @@
+# Copy these commands into a Tensoria calculation cell.
+# A 2-dimensional curved metric and differential Bianchi verification:
+dim := 2;
+coord := (r,theta);
+metric([1,sin(r)^2]);
+checkbianchi();
+checkbianchi2();

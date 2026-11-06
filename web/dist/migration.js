@@ -1,0 +1,2 @@
+/* Pure migration from the supplied tabbed worksheet patch. Original storage is retained. */
+(function(root){root.patchWorksheetRecords=function(saved,valid){if(!saved||!Array.isArray(saved.worksheets))return {documents:[],active:null};const seen=new Set(),documents=[];for(const w of saved.worksheets){if(!w||typeof w.id!=='string'||!valid(w.doc)||seen.has(w.id))continue;seen.add(w.id);documents.push({...structuredClone(w.doc),id:'patch-'+w.id,revision:0});}return {documents,active:seen.has(saved.active)?'patch-'+saved.active:documents[0]?.id||null};};})(globalThis);

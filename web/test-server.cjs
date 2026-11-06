@@ -1,0 +1,6 @@
+const http=require('node:http'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
+const server=spawn(process.execPath,['server.cjs','--no-open'],{cwd:__dirname,env:{...process.env,TENSOR_PORT:'18765'},stdio:['ignore','pipe','pipe']});
+const get=(path,host='127.0.0.1:18765',method='GET')=>new Promise((resolve,reject)=>{const r=http.request({hostname:'127.0.0.1',port:18765,path,method,headers:{Host:host}},s=>{let bytes=0;s.on('data',b=>bytes+=b.length);s.on('end',()=>resolve({status:s.statusCode,mime:s.headers['content-type'],bytes}));});r.on('error',reject);r.end();});
+const timeout=setTimeout(()=>{server.kill();console.error('Server startup timed out');process.exitCode=1;},5000);
+server.stderr.on('data',b=>process.stderr.write(b));
+server.stdout.once('data',async()=>{clearTimeout(timeout);try{assert.equal((await get('/')).status,200);const wasm=await get('/vendor/symengine.wasm');assert.equal(wasm.mime,'application/wasm');assert(wasm.bytes>100000);assert.equal((await get('/%2e%2e/server.cjs')).status,404);assert.equal((await get('/','example.com')).status,403);assert.equal((await get('/','127.0.0.1:18765','POST')).status,405);assert.equal((await get('/kernel.js')).status,200);console.log('Local server checks passed: 7');}catch(e){console.error(e);process.exitCode=1;}finally{server.kill();}});

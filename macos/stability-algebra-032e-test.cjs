@@ -1,0 +1,36 @@
+'use strict';
+const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
+const root=path.join(__dirname,'TensorWorksheetMac/Resources/Engine');
+vm.runInThisContext(fs.readFileSync(path.join(root,'symengine.js'),'utf8'));
+for(const f of ['rational','kernel','tensors','curvature','tensor-extensions','algebra','metrics','algebra-032a','session'])require(path.join(root,f+'.js'));
+(async()=>{
+  const module=await SymEngineModule({wasmBinary:fs.readFileSync(path.join(root,'symengine.wasm'))});
+  const kernel=new TensorKernel(module),session=new WorksheetSession(kernel);
+  const evaluate=s=>kernel.run(s+';').at(-1);
+  let r=evaluate('solve([x+y=3,2*x-y=0],[x,y])');
+  assert.match(r.value,/x = 1/); assert.match(r.value,/y = 2/);
+  r=evaluate('solve([A*x+B*y=C,D*x+E*y=F],[x,y])');
+  assert.ok(r.conditions.some(c=>c.text.includes('A*E - B*D != 0')));
+  assert.throws(()=>evaluate('solve([x+y=3,2*x+2*y=6],[x,y])'),/singular/i);
+  r=evaluate('isolate(A(t)*diff(B(t),t)+B(t)*diff(A(t),t)=C(t),diff(B(t),t))');
+  assert.match(r.value,/diff\(B\(t\),t\) =/);
+  assert.ok(r.conditions.some(c=>c.text.includes('A(t) != 0')));
+  assert.equal(kernel.norm('('+evaluate('subs_simultaneous([x=y,y=x],x-y)').value+')- (y-x)'),'0');
+  assert.equal(kernel.norm('('+evaluate('normal((x^2-1)/(x-1))').value+')-(x+1)'),'0');
+  assert.equal(evaluate('subs_equiv(x+y=H,y+x)').value,'H');
+  assert.equal(evaluate('subs_equiv(x^2=U,x*x)').value,'U');
+  // Immutable cell id references do not depend on visible ordinal numbers.
+  const uuid='ca5165d6-61b9-483c-9341-ab405f2987af';
+  const ref='c_'+uuid.replaceAll('-','');
+  const cells=[{id:uuid,source:'z := 7;'},{id:'cell-two',source:`outputid(${ref})+5;`}];
+  session.layout(cells);session.execute(0);
+  assert.equal(session.execute(1).at(-1).value,'12');
+  session.layout([{id:'inserted-cell',source:'note := 1;'},...cells]);
+  assert.equal(session.execute(0).at(-1).value,'1');
+  assert.equal(session.execute(2).at(-1).value,'12');
+  const restored=new WorksheetSession(new TensorKernel(module));
+  restored.import(session.export());
+  assert.equal(restored.outputID(ref),'7');
+  assert.throws(()=>kernel.run('outputid(c_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);'),/does not exist/i);
+  console.log('PASS v0.32e algebra, domain conditions, derivative isolation, simultaneous substitutions, stable cell IDs');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,12 @@
+'use strict';
+const path=require('path'),fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const dist=path.join(__dirname,'dist');vm.runInThisContext(fs.readFileSync(path.join(dist,'vendor/symengine.js'),'utf8'));
+for(const x of ['rational','kernel','tensors','curvature','tensor-extensions','algebra','metrics','algebra-032a','algebra-033','geometry-audit-034','gr-operators-035','gr-dynamics-036','session','portable'])require(path.join(dist,x+'.js'));
+(async()=>{const wasm=fs.readFileSync(path.join(dist,'vendor/symengine.wasm')),m=await SymEngineModule({wasmBinary:wasm});
+const doc={title:'Travel between Windows and Mac',cells:[{id:'a'.repeat(32),label:'Metric',source:'metric([t,x],[-1,1]);'},{id:'b'.repeat(32),label:'Wave',source:'dalembertian(t^2+x^2);'}]};
+const session=new WorksheetSession(new TensorKernel(m));session.layout(doc.cells);for(let i=0;i<doc.cells.length;i++)session.execute(i);doc.session=session.export();
+const native=TensoriaPortable.exportTW(doc,new Map());assert(native.symbolicState&&native.cells[0].id.length===36);
+const imported=TensoriaPortable.importTW(native),other=new WorksheetSession(new TensorKernel(m));other.import(imported.session);other.layout(imported.cells);
+assert.equal(other.output(2),'0');assert.equal(other.states()[0],'ready');
+console.log('PASS real web session -> native .tw -> web restore with retained results');
+})().catch(e=>{console.error(e);process.exitCode=1});

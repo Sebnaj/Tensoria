@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const dir=path.join(__dirname,'TensorWorksheetMac');
+const panels=fs.readFileSync(path.join(dir,'TensoriaPanels.swift'),'utf8');
+const app=fs.readFileSync(path.join(dir,'TensorWorksheetMacApp.swift'),'utf8');
+assert.match(panels,/Tensoria\.workspaceTheme/);
+for(const label of ['green','cream','white'])assert.match(panels,new RegExp('\\.tag\\("'+label+'"\\)'));
+assert.match(app,/workspaceTheme == "green" \? \.dark : \.light/);
+assert.match(app,/var darkInk = false/);
+assert.match(app,/canvas\.darkInk = darkInk/);
+assert.match(panels,/ScrollViewReader/);
+assert.match(panels,/proxy\.scrollTo\(category/);
+assert.match(panels,/onInsertExample/);
+assert.match(panels,/case "es": return spanish/);
+assert.match(panels,/case "fr": return french/);
+assert.match(panels,/case "hi": return hindi/);
+console.log('v0.32d appearance/help source checks passed (not a macOS runtime check)');

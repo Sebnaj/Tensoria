@@ -1,0 +1,1 @@
+Tensoria v0.32a — open Tensoria.xcodeproj in Xcode. For new algebra commands and limitations, see RELEASE-v0.32a.md. v0.32b is reserved for visual transformation history and broad mathematical validation.

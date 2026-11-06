@@ -1,0 +1,14 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');vm.runInThisContext(fs.readFileSync('dist/vendor/symengine.js','utf8'));require('./dist/rational.js');require('./dist/kernel.js');require('./dist/tensors.js');require('./dist/curvature.js');require('./dist/algebra.js');require('./dist/metrics.js');
+(async()=>{const m=await SymEngineModule({wasmBinary:fs.readFileSync('dist/vendor/symengine.wasm')});let k=new TensorKernel(m),n=0;
+const run=s=>k.run(s).at(-1),eq=(s,v)=>{assert.equal(run(s).value,v);n++;},bad=s=>{assert.throws(()=>run(s));n++;};
+bad('%');bad('%%');eq('10;20;%%+%','30');eq('%%%','10');
+k.reset();eq('a:=2; b:=3; %%*%','6');eq('# comment\n\n%%','3');
+k.reset();eq('x+1; x+2; diff(%%,x)','1');
+k.reset();eq('eq:=x=2; 99; rhs(%%)','2');
+k.reset();eq('[1,2]; 9; %%','[1, 2]');
+k.reset();eq('difalias(t,a); diff(a,t); 7; %%','diff(a(t),t)');
+k.reset();eq('10','10');bad('unknown()');eq('%','10');
+k.reset();run('isolate(c*x=b,x); 9');assert(run('%%').conditions.some(c=>c.text==='c != 0'));n++;bad('subs(c=0,%)');
+eq('restart()','Session restarted');bad('%');eq('1;2;3;4;%%%%','1');bad('%%%%%%%%%%%%%%%%');bad('x%');
+console.log('History checks passed:',n);
+})();

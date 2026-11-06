@@ -1,0 +1,31 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');vm.runInThisContext(fs.readFileSync('dist/vendor/symengine.js','utf8'));require('./dist/rational.js');require('./dist/kernel.js');require('./dist/tensors.js');require('./dist/curvature.js');require('./dist/algebra.js');require('./dist/metrics.js');
+(async()=>{const m=await SymEngineModule({wasmBinary:fs.readFileSync('dist/vendor/symengine.wasm')});let k=new TensorKernel(m),count=0;
+const run=s=>k.run(s).at(-1),value=s=>run(s).value;
+const eq=(s,v)=>{assert.equal(value(s),v,s);count++;};
+const fails=(s,p)=>{assert.throws(()=>value(s),p,s);count++;};
+const zero=s=>eq('simplify('+s+')','0');
+eq('g := collect(a*x+b*x+c*x^2+d*x^2+z,x)','(c + d)*x^2 + (a + b)*x + z');
+eq('g','(c + d)*x^2 + (a + b)*x + z');eq('%','(c + d)*x^2 + (a + b)*x + z');
+zero('g-(a*x+b*x+c*x^2+d*x^2+z)');zero('diff(g,x)-(2*(c+d)*x+a+b)');zero('subs(x=2,g)-(4*(c+d)+2*(a+b)+z)');
+eq('collect(x-x,x)','0');eq('collect(3,x)','3');eq('collect(x^3-x+1,x)','x^3 - x + 1');
+zero('collect((x+y)^4,x)-(x+y)^4');
+eq('collect(a*x*y+b*x*y+c*x+d*x+q,[x,y])','((a + b)*y + c + d)*x + q');
+eq('collect(a*x*y+b*x*y+c*x+d*x+q,[y,x])','((a + b)*x)*y + (c + d)*x + q');
+zero('collect(x/a+x/b,x)-x/a-x/b');zero('collect(sin(y)*x+cos(y)*x,x)-sin(y)*x-cos(y)*x');
+eq('collect([a*x+b*x,x=2*x+3*x],x)','[(a + b)*x, x = (5)*x]');
+eq('collect(x^2+2*x,x)','x^2 + (2)*x');
+fails('collect(x)',/Use collect/);fails('collect(x,[])',/distinct/);fails('collect(x,[x,x])',/distinct/);fails('collect(x,x+y)',/distinct/);fails('collect(x,2)',/distinct/);fails('collect(x,Pi)',/distinct/);
+fails('collect(1/x,x)',/polynomial/);fails('collect(sin(x)+x,x)',/polynomial/);fails('collect(sqrt(x),x)',/polynomial/);fails('collect(x^n,x)',/polynomial/);fails('collect(F(x)+x,x)',/polynomial/);fails('collect(x^129,x)',/polynomial|128/);
+k=new TensorKernel(m);value('difalias([t,z],[Phi,L]);');
+value('f := A*diff(Phi,t,t)+B*diff(Phi,t,t)+C*diff(Phi,t)+D0*diff(Phi,t)+L;');
+eq('h := collect(f,[diff(Phi,t,t),diff(Phi,t)])','(A + B)*diff(Phi(t,z),t,t) + (C + D0)*diff(Phi(t,z),t) + L(t,z)');zero('h-f');zero('diff(h,z)-diff(f,z)');zero('subs(t=u,h)-subs(t=u,f)');
+zero('collect(Phi^2+L*Phi+Phi,Phi)-(Phi^2+L*Phi+Phi)');
+eq('collect(2*diff(Phi,t)^2+3*diff(Phi,t)^2,diff(Phi,t))','(5)*diff(Phi(t,z),t)^2');
+value('eq := f=Phi; grouped := collect(eq,diff(Phi,t,t));');zero('lhs(grouped)-lhs(eq)');zero('rhs(grouped)-rhs(eq)');
+value('sol := isolate(eq,diff(Phi,t,t));');const c=run('collect(rhs(sol),Phi)');assert(c.conditions.length>0);count++;fails('subs(A=-B,collect(sol,Phi))',/nonzero/);
+fails('collect(Phi,t)',/polynomial/);fails('difalias(t,collect)',/reserved/);
+// Fixed, deterministic mixed-polynomial identity checks across degrees and target orders.
+k=new TensorKernel(m);
+for(let n=1;n<=8;n++){value(`f := (x+2*y+3)^${n}; h := collect(f,[x,y]);`);zero('h-f');zero('diff(h,x)-diff(f,x)');zero('subs([x=2,y=3],h)-subs([x=2,y=3],f)');}
+console.log('Collect checks passed:',count);
+})();
