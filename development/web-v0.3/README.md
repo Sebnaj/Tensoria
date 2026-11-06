@@ -21,6 +21,8 @@ Esta versión es un **prototipo de interfaz** que conserva íntegros los archivo
 
 - **Checkpoint 04:** banco geométrico con accesos al inspector, Algebra Trail, biblioteca de métricas y siete comandos de verificación insertables sin ejecución automática. [Detalles](checkpoint-04.md).
 
+- **Checkpoint 05:** centro de respaldo y recuperación con diagnóstico de celdas, estado local y acciones conservadoras delegadas a Web v0.2. [Detalles](checkpoint-05.md).
+
 ### Iniciar la vista previa
 
 Desde la raíz del repositorio:
@@ -40,6 +42,7 @@ node development/web-v0.3/test-ui-v03.cjs
 node development/web-v0.3/test-cell-navigator.cjs
 node development/web-v0.3/test-results.cjs
 node development/web-v0.3/test-science.cjs
+node development/web-v0.3/test-safety.cjs
 node web/test-all.cjs
 ```
 
