@@ -15,6 +15,10 @@ jobs:
       - name: Web regression suite
         working-directory: web
         run: node test-all.cjs
+      - name: Web v0.3 experimental UI unit checks
+        run: |
+          node development/web-v0.3/test-ui-v03.cjs
+          node development/web-v0.3/test-cell-navigator.cjs
   mac-engine:
     runs-on: ubuntu-latest
     steps:
