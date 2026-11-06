@@ -14,6 +14,13 @@ function build(source=path.resolve(root,'../../macos'),destination=path.join(roo
  const matches=contents.match(/MARKETING_VERSION\s*=\s*[^;]+;/g)||[];
  if(matches.length!==2)throw Error('Unexpected Xcode version settings.');
  fs.writeFileSync(project,contents.replace(/MARKETING_VERSION\s*=\s*[^;]+;/g,'MARKETING_VERSION = 0.37.0;'));
+ const eng=path.join(to,'TensorWorksheetMac','Resources','Engine');
+ fs.copyFileSync(path.join(root,'gr-verification-037.js'),path.join(eng,'gr-verification-037.js'));
+ const bridge=path.join(eng,'bridge.cjs');
+ const originalBridge=fs.readFileSync(bridge,'utf8');
+ const marker="'gr-dynamics-036','session'";
+ if(!originalBridge.includes(marker))throw Error('Unexpected bridge load ordering; refusing experimental patch.');
+ fs.writeFileSync(bridge,originalBridge.replace(marker,"'gr-dynamics-036','gr-verification-037','session'"));
  fs.copyFileSync(path.join(root,'package-dmg.sh'),path.join(to,'package-dmg.sh'));
  fs.chmodSync(path.join(to,'package-dmg.sh'),0o755);
  return {from,to,project};
