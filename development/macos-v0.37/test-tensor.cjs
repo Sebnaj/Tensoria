@@ -13,7 +13,7 @@ const {evaluate}=require('./test-harness.cjs');
  assert.match(r[1],/acc_t/);assert.match(r[1],/acc_x/);
  assert.match(r[2],/verified/i);
  assert.equal(r[3],'2*t');
- assert.equal(r[5],'[0,0]');
+ assert.match(r[5],/^\[0,\s*0\]$/);
  r=await evaluate(['loadmetric(schwarzschild);','checkkilling([1,0,0,0]);','checkkilling([0,0,0,1]);'],{seconds:120});
  assert.match(r[1],/verified/i);assert.match(r[2],/verified/i);
  console.log('PASS checkpoint 03: GR dynamics and Killing regression');
