@@ -19,6 +19,7 @@ jobs:
         run: |
           node development/web-v0.3/test-ui-v03.cjs
           node development/web-v0.3/test-cell-navigator.cjs
+          node development/web-v0.3/test-results.cjs
   mac-engine:
     runs-on: ubuntu-latest
     steps:
