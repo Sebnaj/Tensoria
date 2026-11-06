@@ -19,6 +19,8 @@ Esta versión es un **prototipo de interfaz** que conserva íntegros los archivo
 
 - **Checkpoint 03:** explorador de resultados con búsqueda, acciones de copiar resultado/LaTeX y reutilización mediante los botones existentes. Evita reutilizar resultados desactualizados. [Detalles](checkpoint-03.md).
 
+- **Checkpoint 04:** banco geométrico con accesos al inspector, Algebra Trail, biblioteca de métricas y siete comandos de verificación insertables sin ejecución automática. [Detalles](checkpoint-04.md).
+
 ### Iniciar la vista previa
 
 Desde la raíz del repositorio:
@@ -37,6 +39,7 @@ Abre **http://127.0.0.1:8766/**. Se requiere Node.js 18 o posterior y que el ser
 node development/web-v0.3/test-ui-v03.cjs
 node development/web-v0.3/test-cell-navigator.cjs
 node development/web-v0.3/test-results.cjs
+node development/web-v0.3/test-science.cjs
 node web/test-all.cjs
 ```
 
