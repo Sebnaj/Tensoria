@@ -26,7 +26,15 @@ jobs:
           node macos/geometry-audit-034-test.cjs
   dmg:
     if: github.ref_name == 'development/macos-v0.37' || github.head_ref == 'development/macos-v0.37'
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +58,7 @@ jobs:
           shasum -a 256 -c Tensoria-v0.37-*.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Tensoria-v0.37-test-DMG
+          name: Tensoria-v0.37-${{ matrix.arch }}-test-DMG
           path: |
             development/macos-v0.37/.preview/build/Tensoria-v0.37-*.dmg
             development/macos-v0.37/.preview/build/Tensoria-v0.37-*.dmg.sha256
