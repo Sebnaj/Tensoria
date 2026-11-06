@@ -17,6 +17,8 @@ Esta versión es un **prototipo de interfaz** que conserva íntegros los archivo
 
 - **Checkpoint 02:** buscador de celdas por número, nombre o código sin ejecutar cálculos. [Detalles](checkpoint-02.md).
 
+- **Checkpoint 03:** explorador de resultados con búsqueda, acciones de copiar resultado/LaTeX y reutilización mediante los botones existentes. Evita reutilizar resultados desactualizados. [Detalles](checkpoint-03.md).
+
 ### Iniciar la vista previa
 
 Desde la raíz del repositorio:
@@ -34,6 +36,7 @@ Abre **http://127.0.0.1:8766/**. Se requiere Node.js 18 o posterior y que el ser
 ```bash
 node development/web-v0.3/test-ui-v03.cjs
 node development/web-v0.3/test-cell-navigator.cjs
+node development/web-v0.3/test-results.cjs
 node web/test-all.cjs
 ```
 
