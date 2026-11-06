@@ -1,0 +1,57 @@
+name: Experimental Tensoria macOS v0.37 DMG
+on:
+  push:
+    branches: [development/macos-v0.37]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mathematical:
+    if: github.ref_name == 'development/macos-v0.37' || github.head_ref == 'development/macos-v0.37'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Source checkpoint tests
+        run: node development/macos-v0.37/test-all.cjs
+      - name: Baseline GR regressions
+        run: |
+          node macos/gr-operators-035-test.cjs
+          node macos/gr-dynamics-036-test.cjs
+          node macos/geometry-audit-034-test.cjs
+  dmg:
+    if: github.ref_name == 'development/macos-v0.37' || github.head_ref == 'development/macos-v0.37'
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Source checkpoint tests
+        run: node development/macos-v0.37/test-all.cjs
+      - name: Swift source parser
+        run: |
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensorWorksheetMacApp.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaPanels.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaScientificTools.swift
+      - name: Xcode packaging preflight
+        run: bash development/macos-v0.37/.preview/package-dmg.sh --preflight
+      - name: Build app and create test DMG
+        run: bash development/macos-v0.37/.preview/package-dmg.sh
+      - name: Verify DMG checksum
+        run: |
+          cd development/macos-v0.37/.preview/build
+          shasum -a 256 -c Tensoria-v0.37-*.dmg.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tensoria-v0.37-test-DMG
+          path: |
+            development/macos-v0.37/.preview/build/Tensoria-v0.37-*.dmg
+            development/macos-v0.37/.preview/build/Tensoria-v0.37-*.dmg.sha256
+          if-no-files-found: error
