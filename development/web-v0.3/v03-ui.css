@@ -62,3 +62,15 @@ body.v03-inspector-hidden .workspace{margin-right:0}
 .v03-cell-search{display:block;width:calc(100% - 28px);margin:14px;padding:11px;border:1px solid #d7e3d9;border-radius:7px}
 .v03-cell-hit{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .v03-cell-hit code{font:11px/1.4 monospace;color:#577766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* Checkpoint 03: searchable mathematical results. */
+.v03-result-browser-button{font-size:11px;white-space:nowrap;padding:8px 10px}
+.v03-explorer{padding:0}
+.v03-explorer-result{padding:12px 14px;border-bottom:1px solid #e1e6df}
+.v03-explorer-result-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.v03-explorer-result-header strong{font-size:12px}
+.v03-explorer-stale{color:#974e31;background:#fff0e4;padding:3px 7px;border-radius:5px;font-size:10px}
+.v03-explorer-expression{display:block;margin:8px 0;color:#466c53;font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:100px;overflow:auto}
+.v03-explorer-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.v03-explorer-action{font-size:11px;padding:6px 9px}
+.v03-explorer-action:disabled{opacity:.45}
