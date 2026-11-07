@@ -6,6 +6,9 @@ const {build}=require('./build.cjs');
  const expressions=[
   'normal((x^2-1)/(x-1));',
   'cancel((x^2-1)/(x-1));',
+  'normal(a*x+a*y+a*z+a*w);',
+  'normal(a*x+a*y+a*z+a*w+a*q);',
+  'normal(2*x+2*y+2*z+2*w);',
   'normal((a*x+a*y)/(x+y));',
   'normal((x*y+x*z)/(y+z));',
   'normal((x^2-y^2)/(x-y));',
