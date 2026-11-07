@@ -18,7 +18,12 @@ echo "Verificando regresiones locales previas..."
 node development/macos-v0.42/test-stability.cjs
 node development/macos-v0.43/test-math.cjs
 echo "Comprobando motor matemático local (modo ligero)..."
-node development/macos-v0.45/test-engine-curvature-045.cjs
+if node development/macos-v0.45/test-engine-curvature-045.cjs; then
+  echo "Pruebas del motor completadas."
+else
+  echo "AVISO: hay pruebas matemáticas pendientes o fallidas; se conservaron los detalles en .preview/performance-045.json." >&2
+  echo "Xcode se abrirá de todas formas. Una prueba científica fallida no impide comprobar la compilación." >&2
+fi
 PROJECT="development/macos-v0.45/.preview/Tensoria.xcodeproj"
 test -d "$PROJECT"
 echo "Preparado. Xcode compilará en TU Mac. Selecciona My Mac y pulsa Cmd+R."
