@@ -126,7 +126,7 @@ class Equations040 extends Parent {
   }
   const ycoef=this.rational(this.call('differentiate',rest,y));
   const constant=this.rational(this.substitute(rest,y,'0'));
-  if([ycoef,constant].some(v=>this.containsDeep(v,y)||this.containsDeep(v,x)))throw Error('dsolve: variable coefficients or nonlinear dependence are not yet supported.');
+  if(this.containsDeep(ycoef,y)||this.containsDeep(ycoef,x)||this.containsDeep(constant,y))throw Error('dsolve: non-affine dependence or variable coefficient of y is not supported.');
   if(this.rational('('+rest+')-(('+ycoef+')*('+y+')+('+constant+'))')!=='0')throw Error('dsolve: equation is not affine.');
   const a=this.rational('-('+ycoef+')/('+coef+')');
   const b=this.rational('-('+constant+')/('+coef+')');
