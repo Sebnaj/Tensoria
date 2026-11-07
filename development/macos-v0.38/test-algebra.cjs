@@ -21,6 +21,7 @@ const {build}=require('./build.cjs');
  assert.ok(next.outputs.every(x=>!x.error),JSON.stringify(next.outputs));
  // Preserve established exact results. New outputs may be shorter but
  // are never accepted if they differ from the frozen engine algebraically.
+ let improvements=0;
  for(let i=0;i<expressions.length;i++){
   const before=old.outputs[i].results.at(-1)?.value;
   const after=next.outputs[i].results.at(-1)?.value;
@@ -30,7 +31,10 @@ const {build}=require('./build.cjs');
    'simplify(('+after+')-('+before+'));']);
   assert.equal(probe.outputs[1]?.results?.at(-1)?.value,'0','Discrepancy: '+expressions[i]);
   assert.ok(after.length<before.length,'Optimization should shorten result: '+expressions[i]);
+  improvements++;
+  console.log('Improved: '+expressions[i]+' ['+before.length+' to '+after.length+' characters]');
  }
+ console.log('Observed shorter equivalent outputs: '+improvements+' / '+expressions.length);
  const conditions=await evaluate(['cancel((x^2-1)/(x-1));']);
  assert.ok(conditions.outputs[0].results[0].conditions?.length>0,'Excluded denominator must be preserved');
  const failure=await evaluate(['normal(1/(x-x));','2+2;']);
