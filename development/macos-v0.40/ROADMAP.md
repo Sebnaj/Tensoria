@@ -26,7 +26,8 @@ This is **one release**. The previously proposed v0.40 (solve/isolate) and v0.41
 ## Current implementation status (experimental)
 - Added a square linear solver for 1–6 unknowns with symbolic residual checks. Singular and non-unique branches currently return a diagnostic; they are **not** solved parametrically.
 - Added `dsolve(equation,y(t))` for autonomous first-order affine equations with constant coefficients, plus equations y'=p(t) for verified polynomial p of degree up to three, optional single initial condition `y(t0)=value`, and the second-order constant-acceleration family `y''(t)=a` with optional two initial conditions at t=0.
+- Added a verified-branch implementation for the separable nonlinear family `y'=k*y^2`, including the equilibrium solution `y=0` and the nonzero solution with its denominator condition. Runtime confirmation remains pending.
 - Added a runtime test harness and Apple Silicon DMG CI workflow.
-- **Not yet implemented:** general separable nonlinear ODEs, first-order linear equations with nonconstant coefficient of y, general second-order constant-coefficient homogeneous and forced ODEs, full nonlinear system solving, and parametrized singular systems.
+- **Not yet implemented:** other separable nonlinear ODE families, first-order linear equations with nonconstant coefficient of y, general second-order constant-coefficient homogeneous and forced ODEs, full nonlinear system solving, and parametrized singular systems.
 - **Not yet verified:** successful WASM execution, Xcode build, DMG checksum and runtime regression results. No claim of release readiness.
 - Do not merge into main without explicit approval.
