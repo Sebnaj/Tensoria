@@ -32,7 +32,7 @@ class FieldEquations041 extends Parent {
    const variable=ast.args[1];
    if(variable.kind!=='name')throw Error('Differentiation variable must be a symbol.');
    const order=ast.args[2];
-   if(order.kind!=='number'||!/^\\d+$/.test(order.value)||Number(order.value)>4)throw Error('Differentiation order must be an integer from 0 to 4.');
+   if(order.kind!=='number'||!/^\d+$/.test(order.value)||Number(order.value)>4)throw Error('Differentiation order must be an integer from 0 to 4.');
    let lhs=equation.lhs,rhs=equation.rhs;
    for(let n=0;n<Number(order.value);n++){
     lhs=this.derivative(lhs,variable.value);
