@@ -18,6 +18,7 @@ jobs:
           node --check development/macos-v0.41/build.cjs
           node --check development/macos-v0.41/export-tex.cjs
           node --check development/macos-v0.41/test-runtime.cjs
+          node --check development/macos-v0.41/test-export.cjs
       - name: Baseline algebra
         run: node development/macos-v0.38/test-algebra.cjs
       - name: Isolated 0.41 build
@@ -28,9 +29,11 @@ jobs:
         run: node development/macos-v0.41/test-runtime.cjs
       - name: Swift syntax
         run: |
-          swiftc -frontend -parse macos/TensorWorksheetMac/TensorWorksheetMacApp.swift
+          swiftc -frontend -parse development/macos-v0.41/.preview/TensorWorksheetMac/TensorWorksheetMacApp.swift
           swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaPanels.swift
           swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaScientificTools.swift
+      - name: TeX escaping, fidelity and CLI tests
+        run: node development/macos-v0.41/test-export.cjs
       - name: TeX/PDF smoke
         run: |
           printf '{"cells":[{"kind":"calculation","source":"x^2+1","results":[{"latex":"x^2+1"}]}]}' > /tmp/tensoria-v041-sample.json
