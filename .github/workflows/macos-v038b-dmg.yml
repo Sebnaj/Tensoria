@@ -1,0 +1,54 @@
+name: Experimental Tensoria macOS v0.38b arm64 DMG
+on:
+  push:
+    branches: [development/macos-v0.38b]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dmg-arm64:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm Apple Silicon
+        run: test "$(uname -m)" = "arm64"
+      - name: Existing algebra and GR regressions
+        run: |
+          node development/macos-v0.38/test-algebra.cjs
+          node macos/gr-operators-035-test.cjs
+          node macos/gr-dynamics-036-test.cjs
+      - name: Prepare isolated 0.38b preview
+        run: node development/macos-v0.38b/build.cjs
+      - name: Parse Swift sources
+        run: |
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensorWorksheetMacApp.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaPanels.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaScientificTools.swift
+      - name: Check packaging prerequisites
+        run: bash development/macos-v0.38/.preview/package-dmg.sh --preflight
+      - name: Build native app and DMG
+        run: bash development/macos-v0.38/.preview/package-dmg.sh
+      - name: Verify DMG checksum, architecture, version
+        run: |
+          set -euo pipefail
+          cd development/macos-v0.38/.preview/build
+          shasum -a 256 -c Tensoria-v0.38b-arm64-unsigned.dmg.sha256
+          hdiutil verify Tensoria-v0.38b-arm64-unsigned.dmg
+          APP="DerivedData/Build/Products/Release/Tensoria.app"
+          test -d "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "0.38.1"
+          test "$(lipo -archs "$APP/Contents/Resources/Runtime/node")" = "arm64"
+          codesign --verify --deep --strict "$APP"
+      - name: Upload test DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tensoria-v0.38b-arm64-test-DMG
+          path: |
+            development/macos-v0.38/.preview/build/Tensoria-v0.38b-arm64-unsigned.dmg
+            development/macos-v0.38/.preview/build/Tensoria-v0.38b-arm64-unsigned.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30
