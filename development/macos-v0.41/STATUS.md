@@ -12,7 +12,7 @@ Approved target combines the earlier v0.42 (PDE/differential substitutions), v0.
 ## Still required before v0.41 is complete
 - General PDE derivative substitution including mixed partials, differentiation/prolongation of substitution rules and consistency checks.
 - Field equations: tensor-component extraction, robust algebraic/differential redundancy checks, reductions, consistency and conservation verification.
-- Native UI export of full worksheets to .tex and PDF with fidelity and failure handling.
+- Native UI already has Export LaTeX and Export PDF in the inherited macOS application. PDF uses AppKit text printing (not TeX typesetting); improve mathematical fidelity, escaping, pagination and export error handling. The standalone CLI exporter is additional, not a native menu integration.
 - Mathematical golden tests on LTB, Szekeres, Vaidya, Schwarzschild and Minkowski, plus GUI acceptance and successful signed/unsigned experimental ARM64 DMG CI.
 
 Do not merge into main. This branch is experimental. Do not present it as a finished v0.41 release.
