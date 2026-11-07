@@ -49,3 +49,11 @@ Keep this experimental draft PR independent of main. Do not merge without explic
 - **Passing:** JavaScript syntax, baseline algebra, v0.40 regression, v0.41 PDE/field runtime and GR goldens, native Swift parsing, TeX exporter tests, macOS Xcode build, DMG checksums and `hdiutil`, arm64 bundled Node runtime, code-signature verification.
 
 This certifies the implemented, documented bounded command behavior. It does not certify arbitrary 4D research-model EFE systems or substitute for manual GUI acceptance on the user's Mac.
+
+## Matrix rendering and algebraic redundancy fix (review notebook)
+
+- `fieldcomponents` now returns a true nested matrix, and the native result LaTeX is a `pmatrix`, not a flat 4x4 component list. This fixes the representation requested in cells 24/25/27/33/34/38/44/47/49.
+- `independenteqs` and `fieldequations` may omit a polynomial constraint provably implied by an earlier one-symbol equation such as `Lambda=0`. This removes the redundant sphere2 `Lambda*sin(theta)^2=0` relation in cell 30. Non-polynomial or target-denominator cases are conservatively retained.
+- Golden tests check Minkowski 4x4 metric and vanishing Einstein, sphere2 2x2 metric, FLRW 4x4 shape, rendered `pmatrix` TeX, equation consequence detection and the sphere2 cosmological example.
+- **Verified macOS ARM64 run:** https://github.com/Sebnaj/Tensoria/actions/runs/42344132618 (all jobs successful; SHA256/hdiutil/codesign verification and artifact published). Preview binary based on commit `80397479c8301daa70f2df8fcba46adc082a029b`.
+- Closing-tab lifecycle crash remains a separate UI acceptance issue; this build contains the previous patch, but no automated click-to-close GUI test has established that it is fixed on the user's Mac.
