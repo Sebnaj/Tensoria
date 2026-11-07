@@ -1,0 +1,55 @@
+name: Experimental Tensoria macOS v0.38 arm64 DMG
+on:
+  push:
+    branches: [development/macos-v0.38]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dmg-arm64:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Apple Silicon runner
+        run: |
+          test "$(uname -m)" = "arm64"
+          node --version
+      - name: Regression tests for checkpoint 01
+        run: |
+          node development/macos-v0.38/test-algebra.cjs
+          node macos/gr-operators-035-test.cjs
+          node macos/gr-dynamics-036-test.cjs
+      - name: Construct v0.38 isolated source
+        run: node development/macos-v0.38/build.cjs
+      - name: Swift source parse
+        run: |
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensorWorksheetMacApp.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaPanels.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaScientificTools.swift
+      - name: Validate arm64 toolchain and Node
+        run: bash development/macos-v0.38/.preview/package-dmg.sh --preflight
+      - name: Compile Tensoria.app and create arm64 DMG
+        run: bash development/macos-v0.38/.preview/package-dmg.sh
+      - name: Check generated volume, checksum, architecture and version
+        run: |
+          set -euo pipefail
+          cd development/macos-v0.38/.preview/build
+          shasum -a 256 -c Tensoria-v0.38-arm64-unsigned.dmg.sha256
+          hdiutil verify Tensoria-v0.38-arm64-unsigned.dmg
+          APP="DerivedData/Build/Products/Release/Tensoria.app"
+          test -d "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "0.38.0"
+          test "$(lipo -archs "$APP/Contents/Resources/Runtime/node")" = "arm64"
+      - name: Publish DMG download artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tensoria-v0.38-arm64-checkpoint01-test-DMG
+          path: |
+            development/macos-v0.38/.preview/build/Tensoria-v0.38-arm64-unsigned.dmg
+            development/macos-v0.38/.preview/build/Tensoria-v0.38-arm64-unsigned.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30
