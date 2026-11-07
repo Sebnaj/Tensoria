@@ -18,6 +18,8 @@ async function bad(s){const r=await run(s);assert.equal(r.halted,true,s);return 
  await ok('independenteqs([x=1,x=1,x-x=0,y=2])');
  await ok('pdesubstitute(diff(f(t),t)+2,[diff(f(t),t)=3])');
  await ok('pdeprolong(diff(f(t),t)=t,t,2)');
+ await ok('pdecompatibility(diff(f(t,x),t)=x,diff(f(t,x),x)=t,t,x)');
+ await bad('pdecompatibility(diff(f(t,x),t)=x,diff(g(t,x),x)=t,t,x)');
  await ok('fieldreduce([diff(f(t),t)=3,diff(f(t),t)=3],[diff(f(t),t)=3])');
  await bad('pdeprolong(diff(f(t),t)=t,t,5)');
  await bad('pdesubstitute(x,[x=3])');
