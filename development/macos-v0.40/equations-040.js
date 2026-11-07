@@ -94,9 +94,26 @@ class Equations040 extends Parent {
   if(this.rational('('+rest+')-(('+ycoef+')*('+y+')+('+constant+'))')!=='0')throw Error('dsolve: equation is not affine.');
   const a=this.rational('-('+ycoef+')/('+coef+')');
   const b=this.rational('-('+constant+')/('+coef+')');
-  if(this.containsDeep(a,x)||this.containsDeep(b,x))throw Error('dsolve: variable coefficients not supported.');
-  if(a!=='0'&&!/^[+\-\d.()/* ]+$/.test(a))this.activeConditions.add(a);
-  const solution=a==='0'?this.rational('C1+('+b+')*('+x+')'):this.rational('C1*exp(('+a+')*('+x+'))-('+b+')/('+a+')');
+  if(this.containsDeep(a,x))throw Error('dsolve: variable coefficient of y is not yet supported.');
+  let solution;
+  if(a==='0'){
+   // Exact integration of polynomial forcing, bounded to degree <= 3.
+   // Reconstruct the polynomial from its derivatives at x=0, then verify.
+   const coeffs=[],factorials=[1,1,2,6];
+   let derivative=b;
+   for(let degree=0;degree<=3;degree++){
+    coeffs.push(this.rational(this.substitute(derivative,x,'0')));
+    derivative=this.derivative(derivative,x);
+   }
+   if(derivative!=='0')throw Error('dsolve: nonpolynomial forcing or polynomial degree above 3 is not supported.');
+   const reconstruction=this.rational('('+b+')-('+coeffs.map((c,i)=>'('+c+')*('+x+')^'+i+'/'+factorials[i]).join('+')+')');
+   if(reconstruction!=='0')throw Error('dsolve: forcing polynomial reconstruction failed.');
+   solution=this.rational('C1+('+coeffs.map((c,i)=>'('+c+')*('+x+')^'+(i+1)+'/'+(factorials[i]*(i+1))).join('+')+')');
+  }else{
+   if(this.containsDeep(b,x))throw Error('dsolve: nonconstant forcing with nonzero y coefficient is not yet supported.');
+   if(!/^[+\-\d.()/* ]+$/.test(a))this.activeConditions.add(a);
+   solution=this.rational('C1*exp(('+a+')*('+x+'))-('+b+')/('+a+')');
+  }
   let finalSolution=solution;
   if(icArg){
    if(icArg.kind!=='binary'||icArg.op!=='='||icArg.a.kind!=='call'||icArg.a.name!==name||icArg.a.args.length!==1)throw Error('Initial condition must be y(t0)=value.');
