@@ -1,18 +1,42 @@
-# Tensoria v0.41 — experimental, NOT COMPLETE
+# Tensoria v0.41 — bounded PDE/field-system release candidate
 
-Approved target combines the earlier v0.42 (PDE/differential substitutions), v0.44 (field equation systems), and v0.45 (LaTeX/PDF export).
+The v0.41 experimental branch combines the requested PDE substitutions, field equation systems and LaTeX/PDF worksheet export. No changes are merged to main.
 
-## Implemented so far
-- `fieldresiduals([eq,...])`: normalized scalar equation residuals, at most 128 equations.
-- `independenteqs([eq,...])`: removes identically zero equations and exact duplicate/opposite residuals. This is **not** a general independence test or differential ideal reduction.
-- `pdesubstitute(expr,[diff(f(t),t)=rhs,...])`: simultaneous substitutions of function jets, with simple recursion rejection and a 64-rule bound. No prolongation or differential closure.
-- `export-tex.cjs`: separate command-line TeX exporter for worksheet JSON, optional PDF through locally installed pdflatex. **Not yet connected to the native application's export menu**.
-- v0.41 isolated macOS build script and CI.
+## Supported and implemented
 
-## Still required before v0.41 is complete
-- General PDE derivative substitution including mixed partials, differentiation/prolongation of substitution rules and consistency checks.
-- Field equations: tensor-component extraction, robust algebraic/differential redundancy checks, reductions, consistency and conservation verification.
-- Native UI already has Export LaTeX and Export PDF in the inherited macOS application. PDF uses AppKit text printing (not TeX typesetting); improve mathematical fidelity, escaping, pagination and export error handling. The standalone CLI exporter is additional, not a native menu integration.
-- Mathematical golden tests on LTB, Szekeres, Vaidya, Schwarzschild and Minkowski, plus GUI acceptance and successful signed/unsigned experimental ARM64 DMG CI.
+**PDE and differential substitutions**
+- `pdesubstitute`: simultaneous function-jet substitutions with conflicting/cyclic-rule detection (64 rules maximum).
+- `pdeprolong` and `pdeprolongrules`: chain-rule-aware prolongation through mixed partial derivatives; max order 4 and max 64 output rules.
+- `pdecompatibility`, `pdecheck`: necessary commuting-mixed-partial conditions, exact-zero verification and explicit simple contradictions.
+- Unresolved symbolic compatibility conditions remain equations; a nonzero symbolic residual is never silently declared incompatible.
 
-Do not merge into main. This branch is experimental. Do not present it as a finished v0.41 release.
+**Field equations**
+- `fieldcomponents`: all rank-two tensor components in coordinate order, 2–4 dimensions, including Einstein, Ricci, metric `g` and named user tensors.
+- `fieldequations`: complete component equations, vacuum `0`, scalar couplings, tensor sums `Einstein+F` and terms `Lambda*g`.
+- `fieldresiduals`, `independenteqs`, `fieldreduce`: normalized residuals, exact duplicate/zero removal, and verified derivative substitutions.
+- `fieldbasis`: conditional Gaussian elimination for up to 64 affine equations in 1–8 chosen symbols/function jets; detects numeric inconsistencies and reports nonzero-pivot conditions.
+
+**Export**
+- Native macOS **Export LaTeX**: entire worksheet including text, source, typed mathematics, domain conditions, saved-result/stale status, and error diagnostics, with TeX escaping.
+- Native macOS **Export PDF**: math-formatted PDF when MacTeX/`pdflatex` is installed; explicit AppKit text-only fallback otherwise. PDF creation is atomic and prevents partial overwrite on TeX failure.
+- `export-tex.cjs`: offline CLI TeX export and optional PDF, including input bounding, sanitized math, and atomic PDF output.
+
+## Executable acceptance tests
+
+- v0.40 regressions for symbolic solve/dsolve.
+- PDE prolongation, mixed partials, direct/indirect cycles, conflicting rules, compatibility positive/negative.
+- Rank-two Einstein tensor in Minkowski, Schwarzschild vacuum Einstein equations, unit two-sphere `Ricci=g`, cosmological `Einstein+Lambda*g`.
+- Field-basis rank reduction, numerical inconsistency and nonlinear rejection.
+- Math-preserving TeX export/escaping and native Swift parsing plus full ARM64 Xcode compilation, checksum, image and signature verification.
+
+## Explicit mathematical boundaries
+
+This is not a general nonlinear PDE solver, differential Gröbner-basis system, Cartan–Kuranishi completion engine, automated Killing/Noether reduction, or a proof of global integrability. Dropping a duplicate residual is not a declaration that other field equations are functionally independent. `fieldbasis` assumes its nonzero-pivot conditions; singular branches need separate analysis.
+
+The LTB and Szekeres mixed-partial tests validate relevant algebraic primitives, **not** all 4D model field equations. Full LTB, Szekeres I/II and Vaidya metric goldens with arbitrary free functions remain a separate research-grade acceptance task; their solutions must not be guessed. The native math PDF path also depends on a TeX distribution being installed. Manual graphical UI acceptance on the user's Mac is not verified by GitHub Actions.
+
+For user-facing syntax and examples, see [COMMANDS.md](COMMANDS.md).
+
+## Release discipline
+
+Keep this experimental draft PR independent of main. Do not merge without explicit approval. The DMG CI workflow is manual-only to avoid recurring failed-build email notifications.
