@@ -1,5 +1,7 @@
 name: Experimental Tensoria macOS v0.41 arm64 DMG
 on:
+  push:
+    branches: [development/macos-v0.41]
   workflow_dispatch:
 permissions:
   contents: read
