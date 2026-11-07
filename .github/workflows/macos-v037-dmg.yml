@@ -1,9 +1,5 @@
 name: Experimental Tensoria macOS v0.37 DMG
 on:
-  push:
-    branches: [development/macos-v0.37]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

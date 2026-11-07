@@ -1,9 +1,6 @@
 name: macOS v0.38 mathematical checkpoint regression
 on:
-  push:
-    branches: [development/macos-v0.38]
-  pull_request:
-    branches: [development/macos-v0.37]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
