@@ -17,6 +17,9 @@ async function bad(s){const r=await run(s);assert.equal(r.halted,true,s);return 
  await ok('fieldresiduals([x+y=3,x-y=1])');
  await ok('independenteqs([x=1,x=1,x-x=0,y=2])');
  await ok('pdesubstitute(diff(f(t),t)+2,[diff(f(t),t)=3])');
+ await ok('pdeprolong(diff(f(t),t)=t,t,2)');
+ await ok('fieldreduce([diff(f(t),t)=3,diff(f(t),t)=3],[diff(f(t),t)=3])');
+ await bad('pdeprolong(diff(f(t),t)=t,t,5)');
  await bad('pdesubstitute(x,[x=3])');
  await bad('independenteqs([x=1,2])');
  console.log('PASS v0.41 bounded field equation utilities');
