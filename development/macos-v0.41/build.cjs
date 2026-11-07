@@ -33,6 +33,32 @@ const end=native.indexOf('    func cancelCalculation() {',begin);
 if(begin<0||end<0||native.indexOf('    func exportLaTeX() {',begin+1)!==-1)throw Error('Unexpected native export implementation. Refusing to patch.');
 const methods=fs.readFileSync(path.join(__dirname,'native-export-methods.swift.txt'),'utf8');
 native=native.slice(0,begin)+methods+'\n'+native.slice(end);
+
+const closingBegin=native.indexOf('    func closeDocument(_ id: UUID) {');
+const closingEnd=native.indexOf('    func rename(_ title: String, document id: UUID) {',closingBegin);
+if(closingBegin<0||closingEnd<0)throw Error('Unexpected native tab close implementation.');
+const closingMethods=fs.readFileSync(path.join(__dirname,'tab-close-041.swift.txt'),'utf8');
+native=native.slice(0,closingBegin)+closingMethods+'\n'+native.slice(closingEnd);
+const editorStart=native.indexOf('private struct SyntaxEditor: NSViewRepresentable {');
+const editorEnd=native.indexOf('// AppKit line-number gutter.',editorStart);
+if(editorStart<0||editorEnd<0)throw Error('Unexpected native editor implementation.');
+const editorPart=native.slice(editorStart,editorEnd);
+const editorAnchor='    private var backgroundColor: NSColor {';
+if(!editorPart.includes(editorAnchor))throw Error('Unexpected native editor teardown anchor.');
+const teardown=[
+'    static func dismantleNSView(_ scroll: NSScrollView, coordinator: Coordinator) {',
+'        guard let view = scroll.documentView as? NSTextView else { return }',
+'        view.delegate = nil',
+'        if let window = view.window, window.firstResponder === view {',
+'            window.makeFirstResponder(nil)',
+'        }',
+'        scroll.verticalRulerView?.clientView = nil',
+'        scroll.verticalRulerView = nil',
+'    }',
+''
+].join('\n');
+native=native.slice(0,editorStart)+editorPart.replace(editorAnchor,teardown+editorAnchor)+native.slice(editorEnd);
+
 fs.writeFileSync(swift,native);
 console.log('Isolated Tensoria v0.41 preview: '+to);
 module.exports={to,engine,project};
