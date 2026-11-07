@@ -1,12 +1,13 @@
 /* Tensoria v0.40: bounded general square linear-system solver.
  * Existing single-equation solve/isolate remain delegated to v0.39.
- * This module deliberately does not claim to implement dsolve.
+ * dsolve currently covers autonomous affine first-order ODEs.
  */
 (function(root){
 'use strict';
 const Parent=root.TensorKernel;
 class Equations040 extends Parent {
  eval(ast){
+  if(ast.kind==='call'&&ast.name==='dsolve')return this.dsolve040(ast);
   if(ast.kind==='call'&&ast.name==='solve'&&ast.args.length===2&&ast.args[0].kind==='list'&&ast.args[1].kind==='list'){
    const targets=ast.args[1].items.map(a=>this.scalar(super.eval(a)));
    const equations=super.eval(ast.args[0]);
@@ -60,6 +61,34 @@ class Equations040 extends Parent {
   }
   return super.eval(ast);
  }
+ dsolve040(ast){
+  if(ast.args.length!==2)throw Error('Use dsolve(equation, y(t)).');
+  const [eqArg,fnArg]=ast.args;
+  if(fnArg.kind!=='call'||fnArg.args.length!==1||fnArg.args[0].kind!=='name')throw Error('dsolve requires a function y(t).');
+  const name=fnArg.name,x=fnArg.args[0].value;
+  if(this.env.has('C1'))throw Error('C1 is already assigned; restart or clear it before dsolve.');
+  const y=this.jet(name,[x]),yp=this.jet(name,[x],[1]);
+  const eq=super.eval(eqArg);
+  if(!this.isEquation(eq))throw Error('dsolve requires an equation.');
+  const residual=this.rational('('+eq.lhs+')-('+eq.rhs+')');
+  const coef=this.rational(this.call('differentiate',residual,yp));
+  if(coef==='0'||this.containsDeep(coef,y)||this.containsDeep(coef,x))throw Error('dsolve currently supports autonomous first-order affine ODEs.');
+  const rest=this.rational(this.substitute(residual,yp,'0'));
+  const ycoef=this.rational(this.call('differentiate',rest,y));
+  const constant=this.rational(this.substitute(rest,y,'0'));
+  if([ycoef,constant].some(v=>this.containsDeep(v,y)||this.containsDeep(v,x)))throw Error('dsolve: variable coefficients or nonlinear dependence are not yet supported.');
+  if(this.rational('('+rest+')-(('+ycoef+')*('+y+')+('+constant+'))')!=='0')throw Error('dsolve: equation is not affine.');
+  const a=this.rational('-('+ycoef+')/('+coef+')');
+  const b=this.rational('-('+constant+')/('+coef+')');
+  if(this.containsDeep(a,x)||this.containsDeep(b,x))throw Error('dsolve: variable coefficients not supported.');
+  const solution=a==='0'?this.rational('C1+('+b+')*('+x+')'):this.rational('C1*exp(('+a+')*('+x+'))-('+b+')/('+a+')');
+  const derivative=this.derivative(solution,x);
+  const check=this.rational(this.substituteMany(residual,new Map([[yp,derivative],[y,solution]])));
+  if(check!=='0')throw Error('dsolve: symbolic verification failed (residual '+this.text(check)+').');
+  if(!/^[+\\-\\d.()/* ]+$/.test(coef))this.activeConditions.add(coef);
+  return this.equation(y,solution,[...this.activeConditions]);
+ }
+
 }
 root.TensorKernel=Equations040;
 })(globalThis);
