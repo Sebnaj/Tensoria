@@ -1,0 +1,27 @@
+# Tensoria v0.40 — unified equation solving and ODEs
+
+This is **one release**. The previously proposed v0.40 (solve/isolate) and v0.41 (dsolve) are combined into **v0.40**. The version number v0.41 is not a separate deliverable for this scope.
+
+## Scope
+1. Extend existing `solve` for broader linear systems, compatible nonlinear equations, multiple roots, and explicit inconsistent/underdetermined cases. Do not duplicate existing functionality.
+2. Extend existing `isolate` for symbolic functions and derivatives, with explicit coefficient-nonzero conditions and diagnostics for unsupported nonlinear structures.
+3. Add `dsolve` for verified classes: separable first-order ODEs, first-order linear ODEs, and selected second-order constant-coefficient linear ODEs.
+4. Initial conditions only where supported; show integration constants otherwise.
+5. Validate solutions by substitution into original equations, preserving assumptions and singular branches. Reject unsupported equations rather than invent a closed form.
+6. Bound computation time/complexity and avoid regressions to existing tensor/GR operations.
+
+## Mandatory worksheet semantics
+- Run All must perform a full symbolic restart, then evaluate every calculation cell in order from a clean state.
+- Stop on first error, never execute later cells, and never auto-retry.
+- Old displayed results may remain as stale visual references but must never enter new symbolic computations.
+- Retain the persistent metric *catalog* while clearing active metric and all mathematical session state.
+
+## Acceptance criteria
+- Golden tests for linear/nonlinear systems, degeneracies, derivative isolation, each supported ODE family and initial conditions.
+- Negative tests for singular coefficients, division by zero, unsupported ODEs, non-equivalent substitutions, and cancellation.
+- Regression tests for Minkowski, Schwarzschild, Bianchi, geodesics, Killing and existing worksheets.
+- Native Apple Silicon compilation and a verified experimental DMG.
+- Isolate all work on `development/macos-v0.40`; do not merge to `main` without explicit approval.
+
+## Current state
+Scope and branch created; no claim that the new solver or dsolve implementation is complete or tested.
