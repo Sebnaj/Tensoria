@@ -31,3 +31,9 @@ This is **one release**. The previously proposed v0.40 (solve/isolate) and v0.41
 - **Not yet implemented:** other separable nonlinear ODE families, first-order linear equations with nonconstant coefficient of y, general second-order constant-coefficient homogeneous and forced ODEs, full nonlinear system solving, and parametrized singular systems.
 - **Not yet verified:** successful WASM execution, Xcode build, DMG checksum and runtime regression results. No claim of release readiness.
 - Do not merge into main without explicit approval.
+
+## Verified CI build
+- GitHub Actions run [42339812341](https://github.com/Sebnaj/Tensoria/actions/runs/42339812341) completed successfully on macos-15 (arm64).
+- JavaScript syntax, existing algebra regression, v0.40 runtime cases, Swift parser, Xcode preflight, app/DMG packaging, SHA-256 check, hdiutil verification, arm64 Node runtime and codesign verification passed.
+- Artifact: `Tensoria-v0.40-arm64-experimental-DMG` (unsigned, experimental). CI is manual-only to avoid repeated emails.
+- This validates the bounded supported cases; general nonlinear solve, arbitrary separable equations, and general variable-coefficient ODEs remain unsupported. Manual GUI acceptance is not yet confirmed.
