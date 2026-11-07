@@ -50,11 +50,18 @@ async function run(test){
    if(finished)return;finished=true;clearTimeout(timeout);
    if(child.pid){child.kill('SIGKILL');}
    const elapsedMs=Number(process.hrtime.bigint()-start)/1e6;
-   const value=packet?.outputs?.[0]?.results?.at(-1)?.value??'';
-   const verdict=status==='completed'&&packet?.ok===true&&!packet.halted?check(test,value):{verified:false,detail};
+   // After restart() and loadmetric(), the actual probe is in the final cell.
+   const value=packet?.outputs?.at(-1)?.results?.at(-1)?.value??'';
+   const failure=packet?.outputs?.find(x=>x.error)?.error||packet?.error||null;
+   const completed=status==='completed'&&packet?.ok===true&&packet?.halted!==true;
+   const verdict=completed?check(test,value):{
+    verified:false,
+    detail:failure||detail||('Engine rejected request: ok='+String(packet?.ok)+
+      ', halted='+String(packet?.halted)+', failedIndex='+String(packet?.failedIndex)+'.')
+   };
    resolve({id:test.id,source:test.source,status,verified:verdict.verified,
     detail:verdict.detail,elapsedMs:Math.round(elapsedMs),resultLength:String(value).length,
-    failure:packet?.outputs?.find(x=>x.error)?.error||packet?.error||null,
+    failure,failedIndex:packet?.failedIndex??null,halted:packet?.halted??null,
     note:'The JS heap is capped at 1024 MB. Native/WASM memory may require additional OS memory.'});
   }
   const timeout=setTimeout(()=>finish('timeout','Stopped after local time limit '+test.timeMs+' ms.'),test.timeMs);
@@ -69,8 +76,11 @@ async function run(test){
     let message;try{message=JSON.parse(line)}catch(e){finish('invalid-json',String(e));return;}
     if(message.type==='fatal'){finish('fatal',String(message.error||'Engine fatal'));return;}
     if(message.type==='ready'){
+     // Run the metric switch in its own cell, matching the .tw notebooks.
+     // These dedicated benchmarks use no semicolons within expressions.
+     const commands=test.source.split(';').map(s=>s.trim()).filter(Boolean);
      child.stdin.write(JSON.stringify({id:'curvature045',type:'runAll',trackProgress:true,
-      cells:[{id:'benchmark-cell',kind:'calculation',source:test.source}]})+'\n');
+      cells:commands.map((source,i)=>({id:'benchmark-cell-'+i,kind:'calculation',source:source+';'}))})+'\n');
     }
     if(message.type==='progress')progress=message.index;
     if(message.id==='curvature045'){finish('completed',null,message);return;}
@@ -85,7 +95,7 @@ async function run(test){
   console.log('RUN '+test.id+' (local only; limit '+test.timeMs+' ms)');
   const rec=await run(test);
   records.push(rec);
-  console.log((rec.verified?'PASS ':rec.status==='completed'&&test.expect==='resultOnly'?'UNVERIFIED ':'FAIL ')+rec.id+': '+rec.elapsedMs+' ms; '+rec.detail);
+  console.log((rec.verified?'PASS ':rec.status==='completed'&&test.expect==='resultOnly'?'UNVERIFIED ':'FAIL ')+rec.id+': '+rec.elapsedMs+' ms; '+rec.detail+(rec.failedIndex!==null?' [cell '+(rec.failedIndex+1)+']':''));
  }
  const report={version:'0.45',timeUTC:new Date().toISOString(),mode:heavy?'heavy':extended?'extended':'quick',records};
  fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');
