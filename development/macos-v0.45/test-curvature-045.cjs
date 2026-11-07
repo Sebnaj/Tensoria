@@ -190,5 +190,5 @@ for(const sample of caseFLRW){
   close(curv.einstein[i][j],0,.0012,sample.name+' FLRW off-diagonal '+i+','+j);
  console.log('PASS FLRW subfamily of '+sample.name+'; numeric G_tt='+curv.einstein[0][0]+' target='+3*Hubble*Hubble);
 }
-console.log('PASS 0.45 independent numerical Ricci/Einstein tests for 7 metrics/models.');
+console.log('PASS 0.45 independent numerical Ricci/Einstein tests for 8 metrics/models.');
 console.log('CONSTRAINT: finite-difference checks are approximate and do not test arbitrary-function symbolic engine output.');
