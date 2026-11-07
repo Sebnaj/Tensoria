@@ -106,9 +106,16 @@ class FieldEquations041 extends Parent {
   if(ast.kind==='call'&&ast.name==='fieldcomponents'){
    if(ast.args.length!==1)throw Error('Use fieldcomponents(Einstein), fieldcomponents(Ricci), or fieldcomponents(T).');
    const t=this.fieldTensor041(ast.args[0]);
-   const out=[];
-   for(let i=0;i<this.dimension;i++)for(let j=0;j<this.dimension;j++)out.push(this.rational(this.at(t.data,[i,j])));
-   return out;
+   // Preserve tensor rank and row/column positions in the public result.
+   // Returning a flat vector loses the 2D structure and renders as one line.
+   // Nested arrays are formatted as a pmatrix by the existing kernel.tex().
+   const matrix=[];
+   for(let i=0;i<this.dimension;i++){
+    const row=[];
+    for(let j=0;j<this.dimension;j++)row.push(this.rational(this.at(t.data,[i,j])));
+    matrix.push(row);
+   }
+   return matrix;
   }
   if(ast.kind==='call'&&ast.name==='fieldequations'){
    if(ast.args.length<2||ast.args.length>3)throw Error('Use fieldequations(Einstein,0) or fieldequations(Einstein,T,kappa).');
