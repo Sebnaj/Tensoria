@@ -7,21 +7,21 @@ const bridge=path.join(__dirname,'.preview/TensorWorksheetMac/Resources/Engine/b
 function execute(source,timeoutMs=90000){
  return new Promise((resolve,reject)=>{
   let buf='',errorText='',completed=false;
-  const process=spawn(process.argv[0],[bridge],{stdio:['pipe','pipe','pipe']});
+  const child=spawn(process.execPath,[bridge],{stdio:['pipe','pipe','pipe']});
   const timer=setTimeout(()=>finish(new Error('Preset timed out: '+source+'\n'+errorText)),timeoutMs);
   function finish(err,result){
-   if(completed)return;completed=true;clearTimeout(timer);process.kill();
+   if(completed)return;completed=true;clearTimeout(timer);child.kill();
    err?reject(err):resolve(result);
   }
-  process.on('error',finish);
-  process.stderr.on('data',chunk=>errorText+=String(chunk));
-  process.stdout.on('data',chunk=>{
+  child.on('error',finish);
+  child.stderr.on('data',chunk=>errorText+=String(chunk));
+  child.stdout.on('data',chunk=>{
    buf+=String(chunk);
    while(buf.includes('\n')){
     const cut=buf.indexOf('\n'),line=buf.slice(0,cut);buf=buf.slice(cut+1);
     let msg;try{msg=JSON.parse(line);}catch(e){finish(e);return;}
     if(msg.type==='fatal'){finish(new Error(msg.error));return;}
-    if(msg.type==='ready')process.stdin.write(JSON.stringify({
+    if(msg.type==='ready')child.stdin.write(JSON.stringify({
       id:'metric041',type:'runAll',cells:[{id:'metric-test',kind:'calculation',source}]
     })+'\n');
     if(msg.id==='metric041')finish(null,msg);
