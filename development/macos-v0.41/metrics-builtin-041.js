@@ -7,11 +7,11 @@
 if(!Array.isArray(root.DefaultMetrics)||typeof root.validateMetricPreset!=='function')
  throw Error('Metrics v0.41 requires the existing verified metric library.');
 
-const szekI_F='((x-P(z))^2+(y-Q(z))^2+eps*S(z)^2)';
-const szekI_Fz='(-2*(x-P(z))*diff(P(z),z)-2*(y-Q(z))*diff(Q(z),z)+2*eps*S(z)*diff(S(z),z))';
-const szekI_Phi='Phi(t,z)';
-const szekI_A='(diff(Phi(t,z),z)-Phi(t,z)*(('+szekI_Fz+')/('+szekI_F+')-diff(S(z),z)/S(z)))';
-const szekI_B='(2*S(z)*Phi(t,z)/('+szekI_F+'))^2';
+// Kinematic class-I form. The quadratic E = exp(-nu) is an additional
+// Szekeres-Szafron *constraint*, not expanded into the metric matrix;
+// expanding arbitrary P,Q,S derivatives here exhausts the WASM algebra heap.
+const szekI_A='(diff(Phi(t,z),z)+Phi(t,z)*diff(nu(z,x,y),z))';
+const szekI_B='(Phi(t,z)*exp(nu(z,x,y)))^2';
 
 const szekII_C='(1+k0*(x^2+y^2)/4)';
 const szekII_B='(U(z)*(x^2+y^2)/2+V1(z)*x+V2(z)*y+2*W(z))';
@@ -33,8 +33,8 @@ const presets=[
  {name:'szekeresI',label:'Szekeres–Szafron · class I (beta_z ≠ 0)',
  coordinates:['t','z','x','y'],
  metric:'[-1,('+szekI_A+')^2/(eps-k(z)),'+szekI_B+','+szekI_B+']',
- dependencies:[{name:'Phi',args:['t','z']},{name:'P',args:['z']},{name:'Q',args:['z']},{name:'S',args:['z']},{name:'k',args:['z']}],
- notes:'E(z,x,y)=[(x-P)^2+(y-Q)^2+eps*S^2]/(2*S); eps=1,0,-1; e^alpha=(Phi_z-Phi E_z/E)/sqrt(eps-k), e^beta=Phi/E. Field evolution and beta_z != 0 are not imposed.'},
+ dependencies:[{name:'Phi',args:['t','z']},{name:'nu',args:['z','x','y']},{name:'k',args:['z']}],
+ notes:'Memory-safe kinematic class I: e^alpha=(Phi_z+Phi nu_z)/sqrt(eps-k), e^beta=Phi exp(nu). For exact Szekeres-Szafron class I, exp(-nu) must equal [(x-P(z))²+(y-Q(z))²+eps*S(z)²]/(2*S(z)). This quadratic constraint and field evolution are not imposed automatically; eps=1,0,-1.'},
  {name:'szekeresII',label:'Szekeres–Szafron · class II (beta_z = 0)',
  coordinates:['t','z','x','y'],
  metric:'[-1,'+szekII_A+','+szekII_T+','+szekII_T+']',
