@@ -121,8 +121,8 @@ class Equations040 extends Parent {
     const check=this.rational(this.substituteMany(residual,new Map([[yp,derivative],[y,candidate]])));
     if(check!=='0')throw Error('Nonlinear separable branch could not be verified: '+this.text(check));
    }
-   this.activeConditions.add('('+k+')*('+x+')+C1');
-   return branches.map((candidate,i)=>this.equation(y,candidate,i?[...this.activeConditions]:[]));
+   const nonzeroConditions=[...this.activeConditions,'('+k+')*('+x+')+C1'];
+   return branches.map((candidate,i)=>this.equation(y,candidate,i?nonzeroConditions:[...this.activeConditions]));
   }
   const ycoef=this.rational(this.call('differentiate',rest,y));
   const constant=this.rational(this.substitute(rest,y,'0'));
