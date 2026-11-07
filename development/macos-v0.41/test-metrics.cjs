@@ -36,7 +36,7 @@ function execute(source,timeoutMs=90000){
  const available=menu.outputs[0].results.at(-1).value;
  const cases=[
   {name:'szekeresszafron',coordinates:['t','z','x','y'],requirements:{'1,1':['alpha','exp'],'2,2':['beta','exp']}},
-  {name:'szekeresI',coordinates:['t','z','x','y'],requirements:{'1,1':['Phi','k(z)','P(z)','S(z)'],'2,2':['Phi','S(z)']}},
+  {name:'szekeresI',coordinates:['t','z','x','y'],requirements:{'1,1':['Phi','k(z)','nu'],'2,2':['Phi','nu']}},
   {name:'szekeresII',coordinates:['t','z','x','y'],requirements:{'1,1':['lambda','Phi','U(z)'],'2,2':['Phi','k0']}},
   {name:'ltb',coordinates:['t','r','theta','phi'],requirements:{'1,1':['R','k(r)'],'2,2':['R']}},
   {name:'kerr',coordinates:['t','r','theta','phi'],requirements:{'0,3':['M','a','r'],'1,1':['M','a'],'3,0':['M','a']}},
