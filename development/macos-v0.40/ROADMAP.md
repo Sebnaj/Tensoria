@@ -23,5 +23,10 @@ This is **one release**. The previously proposed v0.40 (solve/isolate) and v0.41
 - Native Apple Silicon compilation and a verified experimental DMG.
 - Isolate all work on `development/macos-v0.40`; do not merge to `main` without explicit approval.
 
-## Current state
-Scope and branch created; no claim that the new solver or dsolve implementation is complete or tested.
+## Current implementation status (experimental)
+- Added a square linear solver for 1–6 unknowns with symbolic residual checks. Singular and non-unique branches currently return a diagnostic; they are **not** solved parametrically.
+- Added `dsolve(equation,y(t))` for autonomous first-order affine equations with constant coefficients, optional single initial condition `y(t0)=value`, and the special second-order family `y''(t)=0` without initial conditions.
+- Added a runtime test harness and Apple Silicon DMG CI workflow.
+- **Not yet implemented:** general separable nonlinear ODEs, first-order linear equations with variable coefficients, general second-order constant-coefficient ODEs, full nonlinear system solving, and parametrized singular systems.
+- **Not yet verified:** successful WASM execution, Xcode build, DMG checksum and runtime regression results. No claim of release readiness.
+- Do not merge into main without explicit approval.
