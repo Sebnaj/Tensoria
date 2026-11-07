@@ -31,7 +31,7 @@ class FieldEquations041 extends Parent {
    if(!Array.isArray(rules)||rules.length>64||!rules.every(r=>this.isEquation(r)))throw Error('Provide a list of at most 64 substitution equations.');
    const mapping=new Map();
    for(const r of rules){
-    if(!/^TWJET\\d+$/.test(r.lhs))throw Error('Each PDE rule must have a function or derivative on its left.');
+    if(!/^TWJET\d+$/.test(r.lhs))throw Error('Each PDE rule must have a function or derivative on its left.');
     if(mapping.has(r.lhs))throw Error('Repeated PDE substitution target.');
     if(this.containsDeep(r.rhs,r.lhs))throw Error('Recursive PDE substitution is unsupported.');
     mapping.set(r.lhs,r.rhs);
