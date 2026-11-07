@@ -15,11 +15,16 @@ class Algebra038 extends Parent {
       // cancellations missed by direct rational reduction.
       const factored=this.factorTerms(original);
       if(!factored||factored===original||factored.length>Math.min(12000,guard))return original;
-      const candidate=this.rational(factored);
-      if(!candidate||candidate.length>=original.length||candidate.length>guard)return original;
-      // This is a strict equality check, not a heuristic print transformation.
-      if(this.norm('('+candidate+')-('+original+')')!=='0')return original;
-      return candidate;
+      const candidates=[factored,this.rational(factored)];
+      let best=original;
+      for(const candidate of candidates){
+        if(!candidate||candidate.length>=best.length||candidate.length>guard)continue;
+        // Avoid manufacturing new poles when a factorization introduces a
+        // denominator that wasn't part of the baseline result.
+        if(!/[\\/]/.test(original)&&(/[\\/]/.test(candidate)||/\\^[ \\t]*-/.test(candidate)))continue;
+        if(this.norm('('+candidate+')-('+original+')')==='0')best=candidate;
+      }
+      return best;
     }catch{
       // The baseline expression is always preferred over a failed optimization.
       return original;
