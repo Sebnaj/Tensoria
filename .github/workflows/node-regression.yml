@@ -1,7 +1,8 @@
 name: Mathematical regression
+# During the private development phase, prevent double billing on push and PR events.
+# Run explicitly from Actions > Mathematical regression > Run workflow.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
