@@ -11,7 +11,7 @@ The v0.41 experimental branch combines the requested PDE substitutions, field eq
 - Unresolved symbolic compatibility conditions remain equations; a nonzero symbolic residual is never silently declared incompatible.
 
 **Field equations**
-- `fieldcomponents`: all rank-two tensor components in coordinate order, 2–4 dimensions, including Einstein, Ricci, metric `g` and named user tensors.
+- `fieldcomponents`: rank-two tensor components as a nested 2D matrix rendered via native LaTeX pmatrix, 2–4 dimensions, including Einstein, Ricci, metric `g` and named user tensors.
 - `fieldequations`: complete component equations, vacuum `0`, scalar couplings, tensor sums `Einstein+F` and terms `Lambda*g`.
 - `fieldresiduals`, `independenteqs`, `fieldreduce`: normalized residuals, exact duplicate/zero removal, and verified derivative substitutions.
 - `fieldbasis`: conditional Gaussian elimination for up to 64 affine equations in 1–8 chosen symbols/function jets; detects numeric inconsistencies and reports nonzero-pivot conditions.
