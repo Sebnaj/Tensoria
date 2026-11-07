@@ -5,14 +5,37 @@
 'use strict';
 const Parent=root.TensorKernel;
 class FieldEquations041 extends Parent {
+ fieldHasTensor041(ast){
+  if(ast?.kind==='name')return ['g','Einstein','Ricci'].includes(ast.value)||this.tensors.has(ast.value);
+  if(ast?.kind==='binary'&&['+','-'].includes(ast.op))return this.fieldHasTensor041(ast.a)&&this.fieldHasTensor041(ast.b);
+  if(ast?.kind==='binary'&&ast.op==='*')return this.fieldHasTensor041(ast.a)!==this.fieldHasTensor041(ast.b);
+  return false;
+ }
  fieldTensor041(ast){
-  if(ast.kind!=='name')throw Error('Tensor must be a name, such as Einstein, Ricci, or a defined rank-two tensor.');
+  if(!this.dimension||this.dimension<2||this.dimension>4)throw Error('Field component extraction requires a metric and dimension 2–4.');
+  if(ast?.kind==='binary'&&['+','-'].includes(ast.op)){
+   const left=this.fieldTensor041(ast.a),right=this.fieldTensor041(ast.b);
+   if(left.variance.join(',')!==right.variance.join(','))throw Error('Tensor addition requires matching index variance.');
+   const data=this.build(2,ix=>this.rational('('+this.at(left.data,ix)+')'+ast.op+'('+this.at(right.data,ix)+')'));
+   return {data,variance:left.variance,conditions:[...left.conditions,...right.conditions]};
+  }
+  if(ast?.kind==='binary'&&ast.op==='*'){
+   const a=this.fieldHasTensor041(ast.a),b=this.fieldHasTensor041(ast.b);
+   if(a===b)throw Error('Tensor scaling requires exactly one rank-two tensor and one scalar.');
+   const tensor=this.fieldTensor041(a?ast.a:ast.b);
+   const factor=this.scalar(this.eval(a?ast.b:ast.a));
+   const data=this.build(2,ix=>this.rational('('+factor+')*('+this.at(tensor.data,ix)+')'));
+   return {data,variance:tensor.variance,conditions:[...tensor.conditions]};
+  }
+  if(ast?.kind!=='name')throw Error('Use a rank-two tensor name or a linear combination, such as Einstein+Lambda*g.');
   let t;
-  if(ast.value==='Einstein'||ast.value==='Ricci')t=this.curvatureTensor(ast.value);
+  if(ast.value==='g'){
+   this.metricData(false);
+   t={data:this.geometry.matrix,variance:[false,false],conditions:this.geometry.conditions||[]};
+  }else if(ast.value==='Einstein'||ast.value==='Ricci')t=this.curvatureTensor(ast.value);
   else t=this.tensors.get(ast.value);
   if(!t)throw Error('Undefined tensor '+ast.value+'.');
   if(t.variance?.length!==2)throw Error('Field component extraction requires a rank-two tensor.');
-  if(!this.dimension||this.dimension>4)throw Error('Field component extraction supports dimensions 2 through 4.');
   for(const condition of t.conditions||[])this.activeConditions.add(condition);
   return t;
  }
