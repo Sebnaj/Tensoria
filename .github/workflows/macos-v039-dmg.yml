@@ -1,0 +1,56 @@
+name: Experimental Tensoria macOS v0.39 arm64 DMG
+on:
+  push:
+    branches: [development/macos-v0.39]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-and-dmg:
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Apple Silicon
+        run: test "$(uname -m)" = "arm64"
+      - name: Existing algebra and geometry regression tests
+        run: |
+          node development/macos-v0.38/test-algebra.cjs
+          node macos/geometry-audit-034-test.cjs
+          node macos/gr-operators-035-test.cjs
+          node macos/gr-dynamics-036-test.cjs
+      - name: Unified v0.39 regression tests
+        run: node development/macos-v0.39/test-unified.cjs
+      - name: Create isolated v0.39 source
+        run: node development/macos-v0.39/build.cjs
+      - name: Swift parser
+        run: |
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensorWorksheetMacApp.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaPanels.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaScientificTools.swift
+      - name: Xcode packaging preflight
+        run: bash development/macos-v0.38/.preview/package-dmg.sh --preflight
+      - name: Compile app and DMG
+        run: bash development/macos-v0.38/.preview/package-dmg.sh
+      - name: Verify DMG and app
+        run: |
+          set -euo pipefail
+          cd development/macos-v0.38/.preview/build
+          shasum -a 256 -c Tensoria-v0.39-arm64-unsigned.dmg.sha256
+          hdiutil verify Tensoria-v0.39-arm64-unsigned.dmg
+          APP="DerivedData/Build/Products/Release/Tensoria.app"
+          test -d "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "0.39.0"
+          test "$(lipo -archs "$APP/Contents/Resources/Runtime/node")" = "arm64"
+          codesign --verify --deep --strict "$APP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tensoria-v0.39-arm64-experimental-DMG
+          path: |
+            development/macos-v0.38/.preview/build/Tensoria-v0.39-arm64-unsigned.dmg
+            development/macos-v0.38/.preview/build/Tensoria-v0.39-arm64-unsigned.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30
