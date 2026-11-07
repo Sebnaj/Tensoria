@@ -62,15 +62,26 @@ class Equations040 extends Parent {
   return super.eval(ast);
  }
  dsolve040(ast){
-  if(ast.args.length!==2)throw Error('Use dsolve(equation, y(t)).');
-  const [eqArg,fnArg]=ast.args;
+  if(ast.args.length!==2&&ast.args.length!==3)throw Error('Use dsolve(equation, y(t)[, y(t0)=value]).');
+  const [eqArg,fnArg,icArg]=ast.args;
   if(fnArg.kind!=='call'||fnArg.args.length!==1||fnArg.args[0].kind!=='name')throw Error('dsolve requires a function y(t).');
   const name=fnArg.name,x=fnArg.args[0].value;
   if(this.env.has('C1'))throw Error('C1 is already assigned; restart or clear it before dsolve.');
-  const y=this.jet(name,[x]),yp=this.jet(name,[x],[1]);
+  const y=this.jet(name,[x]),yp=this.jet(name,[x],[1]),ypp=this.jet(name,[x],[2]);
   const eq=super.eval(eqArg);
   if(!this.isEquation(eq))throw Error('dsolve requires an equation.');
   const residual=this.rational('('+eq.lhs+')-('+eq.rhs+')');
+  if(this.containsDeep(residual,ypp)){
+   if(icArg)throw Error('Initial conditions for second-order equations require two independent conditions; not supported in this form.');
+   if(this.env.has('C2'))throw Error('C2 is already assigned.');
+   const c2=this.rational(this.call('differentiate',residual,ypp));
+   const rem=this.rational(this.substitute(residual,ypp,'0'));
+   if(c2==='0'||this.containsDeep(c2,y)||this.containsDeep(c2,yp)||this.containsDeep(c2,x)||rem!=='0')throw Error('Second-order dsolve currently supports only y second derivative equal to zero.');
+   const solution='C1+C2*('+x+')';
+   const residualCheck=this.rational(this.substituteMany(residual,new Map([[ypp,this.derivative(this.derivative(solution,x),x)],[yp,this.derivative(solution,x)],[y,solution]])));
+   if(residualCheck!=='0')throw Error('Second-order dsolve verification failed.');
+   return this.equation(y,this.rational(solution),[...this.activeConditions]);
+  }
   const coef=this.rational(this.call('differentiate',residual,yp));
   if(coef==='0'||this.containsDeep(coef,y)||this.containsDeep(coef,x))throw Error('dsolve currently supports autonomous first-order affine ODEs.');
   const rest=this.rational(this.substitute(residual,yp,'0'));
@@ -83,11 +94,23 @@ class Equations040 extends Parent {
   if(this.containsDeep(a,x)||this.containsDeep(b,x))throw Error('dsolve: variable coefficients not supported.');
   if(a!=='0'&&!/^[+\-\d.()/* ]+$/.test(a))this.activeConditions.add(a);
   const solution=a==='0'?this.rational('C1+('+b+')*('+x+')'):this.rational('C1*exp(('+a+')*('+x+'))-('+b+')/('+a+')');
-  const derivative=this.derivative(solution,x);
-  const check=this.rational(this.substituteMany(residual,new Map([[yp,derivative],[y,solution]])));
+  let finalSolution=solution;
+  if(icArg){
+   if(icArg.kind!=='binary'||icArg.op!=='='||icArg.a.kind!=='call'||icArg.a.name!==name||icArg.a.args.length!==1)throw Error('Initial condition must be y(t0)=value.');
+   const t0=this.scalar(super.eval(icArg.a.args[0])),v=this.scalar(super.eval(icArg.b));
+   if(this.containsDeep(t0,x)||this.containsDeep(v,x))throw Error('Initial condition must specify a fixed independent-variable value.');
+   const at0=this.rational(this.substitute(solution,x,t0));
+   const coefficient=this.rational(this.call('differentiate',at0,'C1'));
+   const offset=this.rational(this.substitute(at0,'C1','0'));
+   if(coefficient==='0')throw Error('Initial condition does not determine C1.');
+   const c1=this.rational('(('+v+')-('+offset+'))/('+coefficient+')');
+   finalSolution=this.rational(this.substitute(solution,'C1',c1));
+  }
+  const derivative=this.derivative(finalSolution,x);
+  const check=this.rational(this.substituteMany(residual,new Map([[yp,derivative],[y,finalSolution]])));
   if(check!=='0')throw Error('dsolve: symbolic verification failed (residual '+this.text(check)+').');
-  if(!/^[+\\-\\d.()/* ]+$/.test(coef))this.activeConditions.add(coef);
-  return this.equation(y,solution,[...this.activeConditions]);
+  if(!/^[+\-\d.()/* ]+$/.test(coef))this.activeConditions.add(coef);
+  return this.equation(y,finalSolution,[...this.activeConditions]);
  }
 
 }
