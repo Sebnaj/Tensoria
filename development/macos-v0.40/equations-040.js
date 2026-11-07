@@ -72,15 +72,18 @@ class Equations040 extends Parent {
   if(!this.isEquation(eq))throw Error('dsolve requires an equation.');
   const residual=this.rational('('+eq.lhs+')-('+eq.rhs+')');
   if(this.containsDeep(residual,ypp)){
-   if(icArg)throw Error('Initial conditions for second-order equations require two independent conditions; not supported in this form.');
+   if(icArg)throw Error('Second-order initial conditions are not supported in this release.');
    if(this.env.has('C2'))throw Error('C2 is already assigned.');
    const c2=this.rational(this.call('differentiate',residual,ypp));
    const rem=this.rational(this.substitute(residual,ypp,'0'));
-   if(c2==='0'||this.containsDeep(c2,y)||this.containsDeep(c2,yp)||this.containsDeep(c2,x)||rem!=='0')throw Error('Second-order dsolve currently supports only y second derivative equal to zero.');
-   const solution='C1+C2*('+x+')';
+   if(c2==='0'||this.containsDeep(c2,y)||this.containsDeep(c2,yp)||this.containsDeep(c2,x))throw Error('Unsupported second-order leading coefficient.');
+   if(this.containsDeep(rem,y)||this.containsDeep(rem,yp)||this.containsDeep(rem,x))throw Error('Second-order dsolve supports constant acceleration only.');
+   const accel=this.rational('-('+rem+')/('+c2+')');
+   const solution=this.rational('C1+C2*('+x+')+('+accel+')*('+x+')^2/2');
    const residualCheck=this.rational(this.substituteMany(residual,new Map([[ypp,this.derivative(this.derivative(solution,x),x)],[yp,this.derivative(solution,x)],[y,solution]])));
    if(residualCheck!=='0')throw Error('Second-order dsolve verification failed.');
-   return this.equation(y,this.rational(solution),[...this.activeConditions]);
+   if(!/^[+\\-\\d.()/* ]+$/.test(c2))this.activeConditions.add(c2);
+   return this.equation(y,solution,[...this.activeConditions]);
   }
   const coef=this.rational(this.call('differentiate',residual,yp));
   if(coef==='0'||this.containsDeep(coef,y)||this.containsDeep(coef,x))throw Error('dsolve currently supports autonomous first-order affine ODEs.');
