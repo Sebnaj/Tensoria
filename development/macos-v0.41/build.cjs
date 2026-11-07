@@ -19,6 +19,13 @@ let script=fs.readFileSync(pkg,'utf8');
 if(!script.includes('Tensoria-v0.40-${MACHINE}-unsigned.dmg'))throw Error('Unexpected DMG name');
 script=script.replace('Tensoria-v0.40-${MACHINE}-unsigned.dmg','Tensoria-v0.41-${MACHINE}-unsigned.dmg').replace("Tensoria 0.40'","Tensoria 0.41'");
 fs.writeFileSync(pkg,script);
+// Field/tensor commands must depend on the active metric during Run Affected.
+const sessionFile=path.join(engine,'session.js');
+let session=fs.readFileSync(sessionFile,'utf8');
+const oldDeps='checkcontractedbianchi|riccisquared';
+if(!session.includes(oldDeps))throw Error('Unexpected session dependency tracking.');
+session=session.replace(oldDeps,'fieldcomponents|fieldequations|fieldreduce|pdesubstitute|pdeprolong|pdeprolongrules|pdecompatibility|pdecheck|'+oldDeps);
+fs.writeFileSync(sessionFile,session);
 const swift=path.join(to,'TensorWorksheetMac','TensorWorksheetMacApp.swift');
 let native=fs.readFileSync(swift,'utf8');
 const begin=native.indexOf('    func exportLaTeX() {');
