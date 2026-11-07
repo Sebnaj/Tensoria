@@ -81,6 +81,7 @@ class Equations040 extends Parent {
   const a=this.rational('-('+ycoef+')/('+coef+')');
   const b=this.rational('-('+constant+')/('+coef+')');
   if(this.containsDeep(a,x)||this.containsDeep(b,x))throw Error('dsolve: variable coefficients not supported.');
+  if(a!=='0'&&!/^[+\-\d.()/* ]+$/.test(a))this.activeConditions.add(a);
   const solution=a==='0'?this.rational('C1+('+b+')*('+x+')'):this.rational('C1*exp(('+a+')*('+x+'))-('+b+')/('+a+')');
   const derivative=this.derivative(solution,x);
   const check=this.rational(this.substituteMany(residual,new Map([[yp,derivative],[y,solution]])));
