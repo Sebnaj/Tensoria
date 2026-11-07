@@ -88,7 +88,7 @@ struct ShortcutChoice: Codable, Equatable {
         case "cmdControl": prefix = "⌘⌃"
         default: prefix = "⌘"
         }
-        return prefix + (key == "return" ? "↩" : key.uppercased())
+        return prefix + (key == "return" ? "↩" : key == "delete" ? "⌫" : key.uppercased())
     }
 }
 
@@ -98,7 +98,7 @@ struct ShortcutChoice: Codable, Equatable {
         ("runAffected", "Run Affected"), ("stop", "Stop Calculation"),
         ("insertAbove", "Insert Cell Above"), ("insertBelow", "Insert Cell Below"),
         ("convertText", "Convert to Text Cell"), ("convertCalculation", "Convert to Calculation Cell"),
-        ("find", "Find and Replace")
+        ("find", "Find and Replace"), ("deleteCell", "Delete Selected Cell")
     ]
     static let defaults: [String: ShortcutChoice] = [
         "runCell": ShortcutChoice(key: "return", modifier: "cmd"),
@@ -109,7 +109,8 @@ struct ShortcutChoice: Codable, Equatable {
         "insertBelow": ShortcutChoice(key: "j", modifier: "cmd"),
         "convertText": ShortcutChoice(key: "y", modifier: "cmd"),
         "convertCalculation": ShortcutChoice(key: "m", modifier: "cmdShift"),
-        "find": ShortcutChoice(key: "f", modifier: "cmd")
+        "find": ShortcutChoice(key: "f", modifier: "cmd"),
+        "deleteCell": ShortcutChoice(key: "delete", modifier: "cmd")
     ]
     @Published private(set) var choices: [String: ShortcutChoice]
 
@@ -124,7 +125,7 @@ struct ShortcutChoice: Codable, Equatable {
     }
     func keyboardShortcut(_ action: String) -> KeyboardShortcut {
         let value = choice(action)
-        let key: KeyEquivalent = value.key == "return" ? .return : KeyEquivalent(Character(value.key))
+        let key: KeyEquivalent = value.key == "return" ? .return : value.key == "delete" ? KeyEquivalent("\u{7F}") : KeyEquivalent(Character(value.key))
         let flags: EventModifiers
         switch value.modifier {
         case "cmdShift": flags = [.command, .shift]
@@ -136,12 +137,12 @@ struct ShortcutChoice: Codable, Equatable {
     }
     // Fixed macOS document actions may not be overridden by worksheet shortcuts.
     func validate(_ pending: [String: ShortcutChoice]) -> String? {
-        let system = Set(["cmd:n", "cmd:o", "cmd:s", "cmdShift:s", "cmd:q", "cmd:w", "cmd:h", "cmd:m", "cmd:,", "cmd:z", "cmdShift:z", "cmd:c", "cmd:v", "cmd:x", "cmd:a", "cmd:p"])
+        let system = Set(["cmd:t", "cmd:1", "cmd:2", "cmd:3", "cmd:4", "cmd:5", "cmd:6", "cmd:7", "cmd:8", "cmd:9", "cmd:n", "cmd:o", "cmd:s", "cmdShift:s", "cmd:q", "cmd:w", "cmd:h", "cmd:m", "cmd:,", "cmd:z", "cmdShift:z", "cmd:c", "cmd:v", "cmd:x", "cmd:a", "cmd:p"])
         var used = Set<String>()
         for action in Self.actions {
             guard let item = pending[action.id] else { return "Missing shortcut for \(action.title)." }
-            let validKey = item.key == "return" || (item.key.count == 1 && item.key.first?.isASCII == true && item.key.first?.isWhitespace == false)
-            guard validKey else { return "Use one character or 'return' for \(action.title)." }
+            let validKey = item.key == "return" || item.key == "delete" || (item.key.count == 1 && item.key.first?.isASCII == true && item.key.first?.isWhitespace == false)
+            guard validKey else { return "Use one character, 'return', or 'delete' for \(action.title)." }
             guard ["cmd", "cmdShift", "cmdOption", "cmdControl"].contains(item.modifier) else { return "Invalid modifier." }
             let signature = item.signature
             if system.contains(signature) { return "\(item.display) conflicts with a reserved macOS document shortcut." }
@@ -175,7 +176,7 @@ struct ShortcutPreferencesView: View {
                 Text("Keyboard Shortcuts").font(.title2.bold())
                 Spacer()
             }
-            Text("Edit the key and modifier for each worksheet action. Menu shortcuts update immediately after Save.")
+            Text("Edit the key and modifier for each worksheet action. Type delete for ⌫. ⌘T and ⌘1–⌘9 are reserved for tabs. Menu shortcuts update after Save.")
                 .font(.callout).foregroundStyle(.secondary)
             Form {
                 ForEach(ShortcutSettings.actions, id: \.id) { action in

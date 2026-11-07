@@ -157,6 +157,7 @@ final class EngineBridge {
     @Published var documents: [WorksheetDocument] = [WorksheetDocument()]
     @Published var selectedID: UUID?
     @Published var selectedCellID: UUID?
+    @Published var editingCellID: UUID?
     @Published var cursorAtEndCellID: UUID?
     @Published var status = "Ready · native SwiftUI interface"
     @Published var busy = false
@@ -451,10 +452,15 @@ final class EngineBridge {
     var current: WorksheetDocument? { guard let i = selectedIndex else { return nil }; return documents[i] }
     var currentCells: [CalculationCell] { current?.cells ?? [] }
 
+    func selectTab(at index: Int) {
+        guard !busy, documents.indices.contains(index) else { return }
+        select(documents[index].id)
+    }
     func select(_ id: UUID) {
         guard let document = documents.first(where: { $0.id == id }) else { return }
         guard selectedID != id else { return }
         selectedID = id
+        editingCellID = nil
         selectedCellID = document.cells.first?.id
         scientificInspection = nil
         identityReport = nil
@@ -479,6 +485,7 @@ final class EngineBridge {
         let doc = WorksheetDocument(title: "Untitled Worksheet \(nextNumber)", cells: [CalculationCell()])
         documents.append(doc)
         selectedID = doc.id
+        editingCellID = nil
         selectedCellID = doc.cells.first?.id
         scientificInspection = nil
         identityReport = nil
@@ -490,10 +497,14 @@ final class EngineBridge {
 
     /// Callbacks from an NSTextView can arrive while SwiftUI is removing a
     /// previous tab. Never allow them to select a cell of another document.
+    func endEditingCell(_ cellID: UUID, in documentID: UUID) {
+        if selectedID == documentID && editingCellID == cellID { editingCellID = nil }
+    }
     func focusCell(_ cellID: UUID, in documentID: UUID) {
         guard selectedID == documentID,
               documents.first(where: { $0.id == documentID })?.cells.contains(where: { $0.id == cellID }) == true else { return }
         if selectedCellID != cellID { selectedCellID = cellID }
+        editingCellID = cellID
     }
     func closeDocument(_ id: UUID) {
         // Closing an editor while a request is in flight can leave callbacks
@@ -520,6 +531,7 @@ final class EngineBridge {
             : WorksheetDocument(title: "Untitled Worksheet 1", cells: [CalculationCell()])
         if wasSelected {
             selectedID = survivor.id
+            editingCellID = nil
             selectedCellID = survivor.cells.first?.id
             cursorAtEndCellID = nil
             scientificInspection = nil
@@ -589,11 +601,21 @@ final class EngineBridge {
         status = kind == .text ? "Converted to text cell" : "Converted to calculation cell"
         scheduleRecovery()
     }
+    func removeSelectedCell() {
+        guard editingCellID == nil, let id = selectedCellID else { return }
+        removeCell(id)
+    }
     func removeCell(_ cellID: UUID) {
-        guard let i = selectedIndex, documents[i].cells.count > 1 else { return }
+        guard !busy, let i = selectedIndex,
+              let j = documents[i].cells.firstIndex(where: { $0.id == cellID }),
+              documents[i].cells.count > 1 else { return }
         undoSnapshots[documents[i].id] = documents[i].cells
-        documents[i].cells.removeAll { $0.id == cellID }; documents[i].modified = true
-        selectedCellID = documents[i].cells.first?.id
+        documents[i].cells.remove(at: j)
+        documents[i].modified = true
+        editingCellID = nil
+        selectedCellID = documents[i].cells[min(j, documents[i].cells.count - 1)].id
+        invalidateSymbolicState(documentIndex: i)
+        status = "Cell removed · Undo Cell Removal restores it."
         scheduleRecovery()
     }
     func updateSource(_ source: String, id: UUID) {
@@ -634,10 +656,14 @@ final class EngineBridge {
         guard let target else { return }
         do {
             let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            try encoder.encode(documents[i]).write(to: target, options: .atomic)
-            documents[i].fileURL = target
-            documents[i].title = target.deletingPathExtension().lastPathComponent
-            documents[i].modified = false
+            // Encode the exact saved state, not the pre-save dirty snapshot.
+            // Only update the live document after the atomic write succeeds.
+            var savedDocument = documents[i]
+            savedDocument.fileURL = target
+            savedDocument.title = target.deletingPathExtension().lastPathComponent
+            savedDocument.modified = false
+            try encoder.encode(savedDocument).write(to: target, options: .atomic)
+            documents[i] = savedDocument
             status = "Saved \(target.lastPathComponent)"
             createCheckpoint(label: "Saved " + target.lastPathComponent)
             NSDocumentController.shared.noteNewRecentDocumentURL(target)
@@ -1092,6 +1118,7 @@ final class EngineBridge {
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button(ui("New Worksheet", "Nuevo cuaderno")) { model?.newDocument() }.keyboardShortcut("n")
+                Button(ui("New Tab", "Nueva pestaña")) { model?.newDocument() }.keyboardShortcut("t")
                 Button(ui("Open Worksheet…", "Abrir cuaderno…")) { model?.open() }.keyboardShortcut("o")
                 Divider()
                 Button(ui("Save", "Guardar")) { model?.save() }.keyboardShortcut("s")
@@ -1104,6 +1131,13 @@ final class EngineBridge {
                 Divider()
                 Button(ui("Export PDF…", "Exportar PDF…")) { model?.exportPDF() }
                 Button(ui("Export LaTeX…", "Exportar LaTeX…")) { model?.exportLaTeX() }
+            }
+            CommandMenu(ui("Tabs", "Pestañas")) {
+                ForEach(0..<9, id: \.self) { index in
+                    Button("Select Tab \(index + 1)") { model?.selectTab(at: index) }
+                        .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+                        .disabled(model?.documents.indices.contains(index) != true || model?.busy == true)
+                }
             }
             CommandMenu(ui("Calculation", "Cálculo")) {
                 Button("Run Cell") { model?.runSelectedCell() }.keyboardShortcut(shortcuts.keyboardShortcut("runCell"))
@@ -1125,6 +1159,9 @@ final class EngineBridge {
                 Button("Convert to Calculation Cell") { model?.convertSelectedCell(to: .calculation) }
                     .keyboardShortcut(shortcuts.keyboardShortcut("convertCalculation"))
                     .disabled(model?.busy == true)
+                Button("Delete Selected Cell") { model?.removeSelectedCell() }
+                    .keyboardShortcut(shortcuts.keyboardShortcut("deleteCell"))
+                    .disabled(model?.busy == true || model?.editingCellID != nil || model?.selectedCellID == nil || (model?.currentCells.count ?? 0) <= 1)
                 Button("Undo Cell Removal") { model?.undoCellRemoval() }.disabled(model?.canUndoCellRemoval != true)
             }
             CommandMenu(ui("Workspace", "Espacio de trabajo")) {
@@ -1512,6 +1549,7 @@ struct WorksheetWindow: View {
                             Button { model.select(doc.id) } label: {
                                 Text(doc.title).lineLimit(1).font(.system(size: 12, weight: doc.id == model.selectedID ? .semibold : .regular))
                             }.buttonStyle(.plain)
+                                .onTapGesture(count: 2) { nameEditID = doc.id; editedName = doc.title }
                             if doc.modified { Circle().fill(gold).frame(width: 5, height: 5) }
                             Button { model.closeDocument(doc.id) } label: { Image(systemName: "xmark").font(.system(size: 9)) }
                                 .buttonStyle(.plain).help("Close worksheet")
@@ -1637,6 +1675,7 @@ struct WorksheetWindow: View {
             if cell.kind == .text {
                 SyntaxEditor(text: model.sourceBinding(id: cell.id, documentID: documentID),
                              onFocus: { model.focusCell(cell.id, in: documentID) },
+                             onBlur: { model.endEditingCell(cell.id, in: documentID) },
                              onMoveBetweenCells: { if model.selectedID == documentID { model.moveCellSelection(by: $0) } },
                              isSelected: model.selectedCellID == cell.id,
                              moveCaretToEnd: model.cursorAtEndCellID == cell.id,
@@ -1663,6 +1702,7 @@ struct WorksheetWindow: View {
             } else {
                 SyntaxEditor(text: model.sourceBinding(id: cell.id, documentID: documentID),
                              onFocus: { model.focusCell(cell.id, in: documentID) },
+                             onBlur: { model.endEditingCell(cell.id, in: documentID) },
                              onMoveBetweenCells: { if model.selectedID == documentID { model.moveCellSelection(by: $0) } },
                              isSelected: model.selectedCellID == cell.id,
                              moveCaretToEnd: model.cursorAtEndCellID == cell.id,
@@ -2448,6 +2488,7 @@ private struct NativeMathView: NSViewRepresentable {
 private struct SyntaxEditor: NSViewRepresentable {
     @Binding var text: String
     var onFocus: () -> Void
+    var onBlur: () -> Void
     var onMoveBetweenCells: (Int) -> Void
     var isSelected: Bool
     var moveCaretToEnd: Bool = false
@@ -2594,6 +2635,7 @@ private struct SyntaxEditor: NSViewRepresentable {
             return true
         }
         func textDidBeginEditing(_ notification: Notification) { parent.onFocus() }
+        func textDidEndEditing(_ notification: Notification) { parent.onBlur() }
         func textDidChange(_ notification: Notification) {
             guard let view = notification.object as? NSTextView else { return }
             let newText = view.string
