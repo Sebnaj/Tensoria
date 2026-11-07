@@ -22,6 +22,8 @@ async function fail(source){const r=await run([source]);assert.equal(r.halted,tr
  await success('dsolve(diff(y(t),t)=2*y(t),y(t))');
  await success('dsolve(diff(y(t),t)=3,y(t))');
  await success('dsolve(diff(y(t),t)=2*y(t)+3,y(t))');
+ await success('dsolve(diff(y(t),t)=2*y(t),y(t),y(0)=3)');
+ await success('dsolve(diff(y(t),t,t)=0,y(t))');
  await fail('dsolve(diff(y(t),t)=y(t)^2,y(t))');
  console.log('Tensoria v0.40 symbolic runtime tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
