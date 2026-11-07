@@ -907,9 +907,12 @@ final class EngineBridge {
             activeCalculationIndex = index
             let cells = documents[i].cells.map { ["id": $0.id.uuidString, "source": $0.kind == .text ? "" : $0.source, "kind": $0.kind.rawValue] }
             if index == nil {
-                for j in documents[i].cells.indices {
-                    documents[i].cells[j].results = []; documents[i].cells[j].error = nil
-                    documents[i].cells[j].stale = documents[i].cells[j].kind == .calculation
+                // Do not erase successful outputs before Execute All. If a later
+                // cell fails or the engine is cancelled, preserve previous
+                // values for inspection, but mark them stale until recomputed.
+                for j in documents[i].cells.indices where documents[i].cells[j].kind == .calculation {
+                    documents[i].cells[j].error = nil
+                    documents[i].cells[j].stale = true
                 }
             }
             var payload: [String: Any] = ["id": requestID,
