@@ -54,6 +54,12 @@ async function bad(s){const r=await run(s);assert.equal(r.halted,true,s);return 
  assert.equal(await result('loadmetric(minkowskicart);fieldequations(Einstein+0*g,0)'),'[]');
  assert.equal(await result('loadmetric(sphere2);fieldequations(Ricci-g,0)'),'[]','Unit 2-sphere satisfies Ricci_ab = g_ab');
  assert.equal(await result('loadmetric(sphere2);fieldresiduals(fieldequations(Ricci-g,0))'),'[]');
+ const sphereLambda=await result('loadmetric(sphere2);fieldequations(Einstein+Lambda*g,0)');
+ assert.equal((sphereLambda.match(/ = 0/g)||[]).length,1,'Only Lambda = 0 is independent on S2: '+sphereLambda);
+ assert.ok(sphereLambda.includes('Lambda'));
+ assert.equal(await result('independenteqs([u=0,u*v=0])'),'[u = 0]');
+ assert.equal((await result('independenteqs([u=0,u+v=0])')).match(/ = 0/g).length,2);
+ 
  assert.equal(await result('pdecheck(diff(Phi(t,z),t)=2*t*z,diff(Phi(t,z),z)=t^2,t,z)'),'Mixed-partial compatibility verified: 0 = 0.');
  assert.equal(await result('pdesubstitute(diff(R(t,r),t,r),pdeprolongrules([diff(R(t,r),t)=t*r],[r]))'),'t');
 
