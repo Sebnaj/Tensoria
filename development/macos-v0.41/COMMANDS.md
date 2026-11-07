@@ -13,7 +13,7 @@ The commands below run in the symbolic worksheet after `development/macos-v0.41/
 
 ## Field equations
 
-- `fieldcomponents(Einstein)`, `fieldcomponents(Ricci)`, or `fieldcomponents(T)` returns the complete row-major list of a rank-two tensor's components (dimensions 2–4), with indices ranging from coordinate 1 through dimension.
+- `fieldcomponents(Einstein)`, `fieldcomponents(Ricci)`, or `fieldcomponents(T)` returns a proper 2D matrix of a rank-two tensor's components (dimensions 2–4), with rows and columns preserved, with indices ranging from coordinate 1 through dimension.
 - `fieldequations(Einstein,0)` generates vacuum Einstein component equations and removes exactly zero and exactly duplicated/opposite residuals.
 - `fieldequations(Einstein+Lambda*g,T,kappa)` supports a sum of covariant rank-two tensors and scalar multiples, including cosmological or Codazzi corrections. The metric is available as `g` in this command.\n- `fieldequations(Einstein,T,kappa)` generates `G_ab=kappa*T_ab` for a previously defined covariant rank-two `T`. Both sides must use matching index variance; units and sign convention are the user's responsibility.
 - `fieldbasis([eq1,...],[x,y,...])` performs condition-aware Gaussian elimination of equations proved affine in up to eight chosen variables or derivative symbols, retaining a basis and detecting numeric contradictions. A symbolic pivot introduces an explicit nonzero branch condition. It does **not** explore singular parameter branches.\n- `fieldresiduals([eq1,eq2,...])` evaluates `lhs-rhs` for a list of equations.
