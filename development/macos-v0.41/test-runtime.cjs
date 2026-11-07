@@ -43,6 +43,11 @@ async function bad(s){const r=await run(s);assert.equal(r.halted,true,s);return 
  const sphere=await result('loadmetric(sphere2);fieldcomponents(Ricci)');
  assert.ok(sphere.includes('1'),'The unit 2-sphere Ricci tensor must be nonzero: '+sphere);
  await bad('fieldequations(Einstein,T)');
+ const basis=await result('fieldbasis([x+y=2,2*x+2*y=4,x-y=0],[x,y])');
+ assert.equal((basis.match(/ = 0/g)||[]).length,2,'Two independent linear constraints expected: '+basis);
+ await bad('fieldbasis([x+y=2,2*x+2*y=5],[x,y])');
+ await bad('fieldbasis([x^2=2],[x])');
+
  
  console.log('PASS v0.41 bounded field equation utilities');
 })().catch(e=>{console.error(e);process.exitCode=1;});
