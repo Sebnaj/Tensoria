@@ -14,11 +14,15 @@ Independent arbitrary functions alpha(t,z,x,y), beta(t,z,x,y). No beta_z restric
 
 Coordinates: (t,z,x,y).
 
-ds²=-dt²+((Phi_z-Phi E_z/E)²/(eps-k(z))) dz² + (Phi²/E²)(dx²+dy²).
+ds²=-dt²+((Phi_z+Phi*nu_z)²/(eps-k(z))) dz² + Phi(t,z)²*exp(2*nu(z,x,y))*(dx²+dy²).
 
-E(z,x,y)=((x-P(z))²+(y-Q(z))²+eps*S(z)²)/(2*S(z)), Phi=Phi(t,z).
+Declared symbolic functions: Phi(t,z), nu(z,x,y), k(z). eps is the discrete parameter epsilon in {-1,0,+1}. This is the **compact kinematic class-I ansatz** before applying all field equations.
 
-Declared functions: Phi(t,z), P(z), Q(z), S(z), k(z). Parameter eps denotes epsilon in {-1,0,+1}. E and E_z are explicitly **expanded in the metric entries**, rather than introduced as an unconstrained new function. Assumptions beta_z != 0, eps-k>0 and the field evolution are not imposed by the loader.
+To recover the canonical exact Szekeres-Szafron class I subfamily, additionally impose
+
+exp(-nu(z,x,y)) = [(x-P(z))²+(y-Q(z))²+eps*S(z)²] / (2*S(z)).
+
+The quadratic relation, beta_z != 0, eps-k>0, and the evolution equations are NOT imposed automatically by loadmetric. This compact form avoids overflowing the symbolic WASM runtime when expanding P,Q,S derivatives during metric initialization.
 
 ## Class II (loadmetric(szekeresII))
 
