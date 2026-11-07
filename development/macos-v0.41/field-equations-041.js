@@ -45,13 +45,26 @@ class FieldEquations041 extends Parent {
  }
  independent041(equations){
   if(!Array.isArray(equations)||equations.length>128||!equations.every(x=>this.isEquation(x)))throw Error('Provide a list of at most 128 equations.');
-  const seen=new Set(),out=[];
+  const seen=new Set(),out=[],zeroSymbols=[];
   for(const eq of equations){
    const residual=this.fieldResidual041(eq);
    if(residual==='0')continue;
    const opposite=this.rational('-('+residual+')');
    if(seen.has(residual)||seen.has(opposite))continue;
+   // A previously retained equation q=0 makes every polynomial multiple
+   // of q redundant, even when geometric factors differ by coordinates.
+   // collect() rejects q-dependent denominators and non-polynomial powers,
+   // avoiding a false conclusion after division by a vanishing expression.
+   const implied=zeroSymbols.some(q=>{
+    try{
+     const polynomial=this.collect(residual,[q]);
+     const constant=this.rational(this.substituteMany(polynomial,new Map([[q,'0']])));
+     return constant==='0';
+    }catch{return false;}
+   });
+   if(implied)continue;
    seen.add(residual);out.push(eq);
+   if(/^[A-Za-z_][A-Za-z_0-9]*$/.test(residual))zeroSymbols.push(residual);
   }
   return out;
  }
