@@ -43,6 +43,10 @@ async function bad(s){const r=await run(s);assert.equal(r.halted,true,s);return 
  assert.equal(await result('loadmetric(schwarzschild);fieldequations(Einstein,0)'),'[]','Schwarzschild must satisfy vacuum Einstein equations');
  assert.equal(await result('loadmetric(minkowskicart);fieldequations(Einstein+0*g,0)'),'[]');
  assert.equal(await result('loadmetric(sphere2);fieldequations(Ricci-g,0)'),'[]','Unit 2-sphere satisfies Ricci_ab = g_ab');
+ assert.equal(await result('loadmetric(sphere2);fieldresiduals(fieldequations(Ricci-g,0))'),'[]');
+ assert.equal(await result('pdecheck(diff(Phi(t,z),t)=2*t*z,diff(Phi(t,z),z)=t^2,t,z)'),'Mixed-partial compatibility verified: 0 = 0.');
+ assert.equal(await result('pdesubstitute(diff(R(t,r),t,r),pdeprolongrules([diff(R(t,r),t)=t*r],[r]))'),'t');
+
  const cosmological=await result('loadmetric(minkowskicart);fieldequations(Einstein+Lambda*g,0)');
  assert.ok(cosmological.includes('Lambda'),'Cosmological term should be preserved: '+cosmological);
  const scaled=await result('loadmetric(minkowskicart);fieldcomponents(Lambda*g)');
