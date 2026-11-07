@@ -41,6 +41,14 @@ async function bad(s){const r=await run(s);assert.equal(r.halted,true,s);return 
  assert.equal(await result('loadmetric(minkowskicart);fieldequations(Einstein,0)'),'[]');
  assert.equal(await result('loadmetric(minkowskicart);fieldequations(Einstein,Ricci)'),'[]');
  assert.equal(await result('loadmetric(schwarzschild);fieldequations(Einstein,0)'),'[]','Schwarzschild must satisfy vacuum Einstein equations');
+ assert.equal(await result('loadmetric(minkowskicart);fieldequations(Einstein+0*g,0)'),'[]');
+ assert.equal(await result('loadmetric(sphere2);fieldequations(Ricci-g,0)'),'[]','Unit 2-sphere satisfies Ricci_ab = g_ab');
+ const cosmological=await result('loadmetric(minkowskicart);fieldequations(Einstein+Lambda*g,0)');
+ assert.ok(cosmological.includes('Lambda'),'Cosmological term should be preserved: '+cosmological);
+ const scaled=await result('loadmetric(minkowskicart);fieldcomponents(Lambda*g)');
+ assert.ok(scaled.includes('Lambda'),'Scaled metric must retain Lambda: '+scaled);
+ await bad('loadmetric(minkowskicart);fieldcomponents(g+1)');
+
  const sphere=await result('loadmetric(sphere2);fieldcomponents(Ricci)');
  assert.ok(sphere.includes('1'),'The unit 2-sphere Ricci tensor must be nonzero: '+sphere);
  await bad('fieldequations(Einstein,T)');
