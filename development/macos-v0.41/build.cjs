@@ -24,7 +24,7 @@ const sessionFile=path.join(engine,'session.js');
 let session=fs.readFileSync(sessionFile,'utf8');
 const oldDeps='checkcontractedbianchi|riccisquared';
 if(!session.includes(oldDeps))throw Error('Unexpected session dependency tracking.');
-session=session.replace(oldDeps,'fieldcomponents|fieldequations|fieldreduce|pdesubstitute|pdeprolong|pdeprolongrules|pdecompatibility|pdecheck|'+oldDeps);
+session=session.replace(oldDeps,'fieldcomponents|fieldequations|fieldbasis|fieldreduce|pdesubstitute|pdeprolong|pdeprolongrules|pdecompatibility|pdecheck|'+oldDeps);
 fs.writeFileSync(sessionFile,session);
 const swift=path.join(to,'TensorWorksheetMac','TensorWorksheetMacApp.swift');
 let native=fs.readFileSync(swift,'utf8');
