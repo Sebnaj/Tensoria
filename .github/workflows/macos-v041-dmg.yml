@@ -1,0 +1,61 @@
+name: Experimental Tensoria macOS v0.41 arm64 DMG
+on:
+  push:
+    branches: [development/macos-v0.41]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-and-dmg:
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax
+        run: |
+          node --check development/macos-v0.41/field-equations-041.js
+          node --check development/macos-v0.41/build.cjs
+          node --check development/macos-v0.41/export-tex.cjs
+          node --check development/macos-v0.41/test-runtime.cjs
+      - name: Baseline algebra
+        run: node development/macos-v0.38/test-algebra.cjs
+      - name: Isolated 0.41 build
+        run: node development/macos-v0.41/build.cjs
+      - name: 0.40 runtime regression
+        run: node development/macos-v0.40/test-runtime.cjs
+      - name: 0.41 runtime regression
+        run: node development/macos-v0.41/test-runtime.cjs
+      - name: Swift syntax
+        run: |
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensorWorksheetMacApp.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaPanels.swift
+          swiftc -frontend -parse macos/TensorWorksheetMac/TensoriaScientificTools.swift
+      - name: TeX/PDF smoke
+        run: |
+          printf '{"cells":[{"kind":"calculation","source":"x^2+1","results":[{"latex":"x^2+1"}]}]}' > /tmp/tensoria-v041-sample.json
+          node development/macos-v0.41/export-tex.cjs /tmp/tensoria-v041-sample.json /tmp/tensoria-v041-sample.tex
+          test -s /tmp/tensoria-v041-sample.tex
+      - name: Package preflight
+        run: bash development/macos-v0.41/.preview/package-dmg.sh --preflight
+      - name: Build DMG
+        run: bash development/macos-v0.41/.preview/package-dmg.sh
+      - name: Verify DMG
+        run: |
+          set -euo pipefail
+          cd development/macos-v0.41/.preview/build
+          shasum -a 256 -c Tensoria-v0.41-arm64-unsigned.dmg.sha256
+          hdiutil verify Tensoria-v0.41-arm64-unsigned.dmg
+          APP="DerivedData/Build/Products/Release/Tensoria.app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "0.41.0"
+          test "$(lipo -archs "$APP/Contents/Resources/Runtime/node")" = "arm64"
+          codesign --verify --deep --strict "$APP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tensoria-v0.41-arm64-experimental-DMG
+          path: |
+            development/macos-v0.41/.preview/build/Tensoria-v0.41-arm64-unsigned.dmg
+            development/macos-v0.41/.preview/build/Tensoria-v0.41-arm64-unsigned.dmg.sha256
+          if-no-files-found: error
