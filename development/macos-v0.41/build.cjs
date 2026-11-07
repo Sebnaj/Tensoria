@@ -9,11 +9,21 @@ let pbx=fs.readFileSync(project,'utf8');
 if((pbx.match(/MARKETING_VERSION\s*=\s*0\.40\.0;/g)||[]).length!==2)throw Error('Unexpected v0.40 project version');
 fs.writeFileSync(project,pbx.replace(/MARKETING_VERSION\s*=\s*0\.40\.0;/g,'MARKETING_VERSION = 0.41.0;'));
 const engine=path.join(to,'TensorWorksheetMac','Resources','Engine');
+
+// Permit derivative expressions in metric presets, required for LTB and Szekeres I.
+const metricsFile=path.join(engine,'metrics.js');
+let metricSource=fs.readFileSync(metricsFile,'utf8');
+const allowedFunctions="'sqrt','abs','gamma'";
+if(!metricSource.includes(allowedFunctions))throw Error('Unexpected built-in metric validator.');
+metricSource=metricSource.replace(allowedFunctions,"'sqrt','abs','gamma','diff'");
+fs.writeFileSync(metricsFile,metricSource);
+fs.copyFileSync(path.join(__dirname,'metrics-builtin-041.js'),path.join(engine,'metrics-builtin-041.js'));
+
 fs.copyFileSync(path.join(__dirname,'field-equations-041.js'),path.join(engine,'field-equations-041.js'));
 const bridge=path.join(engine,'bridge.cjs');
 const source=fs.readFileSync(bridge,'utf8');
-if(!source.includes("'equations-040','session'"))throw Error('Unexpected v0.40 overlay order');
-fs.writeFileSync(bridge,source.replace("'equations-040','session'","'equations-040','field-equations-041','session'"));
+if(!source.includes("'equations-040','session'")||!source.includes("'metrics','algebra-032a'"))throw Error('Unexpected v0.40 overlay order');
+fs.writeFileSync(bridge,source.replace("'metrics','algebra-032a'","'metrics','metrics-builtin-041','algebra-032a'").replace("'equations-040','session'","'equations-040','field-equations-041','session'"));
 const pkg=path.join(to,'package-dmg.sh');
 let script=fs.readFileSync(pkg,'utf8');
 if(!script.includes('Tensoria-v0.40-${MACHINE}-unsigned.dmg'))throw Error('Unexpected DMG name');
@@ -58,6 +68,24 @@ const teardown=[
 ''
 ].join('\n');
 native=native.slice(0,editorStart)+editorPart.replace(editorAnchor,teardown+editorAnchor)+native.slice(editorEnd);
+
+
+// Keep Popular metrics and custom-library collision guards in sync with engine defaults.
+const oldBuiltin='["minkowskicart", "minkowskispherical", "schwarzschild", "flrwflat", "sphere2"]';
+const newBuiltin='["minkowskicart", "minkowskispherical", "schwarzschild", "flrwflat", "sphere2", "szekeresszafron", "szekeresi", "szekeresii", "ltb", "kerr", "vaidya"]';
+if(native.split(oldBuiltin).length!==3)throw Error('Unexpected native built-in metric name guards.');
+native=native.split(oldBuiltin).join(newBuiltin);
+const menuAnchor='                            metricMenuEntry("sphere2", display: "Two-sphere")';
+const addedMetrics=[
+'                            metricMenuEntry("szekeresszafron", display: "Szekeres–Szafron · general")',
+'                            metricMenuEntry("szekeresI", display: "Szekeres–Szafron I")',
+'                            metricMenuEntry("szekeresII", display: "Szekeres–Szafron II")',
+'                            metricMenuEntry("ltb", display: "Lemaître–Tolman–Bondi")',
+'                            metricMenuEntry("kerr", display: "Kerr · Boyer–Lindquist")',
+'                            metricMenuEntry("vaidya", display: "Vaidya · ingoing")'
+].join('\n');
+if(native.split(menuAnchor).length!==2)throw Error('Unexpected popular metrics UI menu.');
+native=native.replace(menuAnchor,menuAnchor+'\n'+addedMetrics);
 
 fs.writeFileSync(swift,native);
 console.log('Isolated Tensoria v0.41 preview: '+to);
