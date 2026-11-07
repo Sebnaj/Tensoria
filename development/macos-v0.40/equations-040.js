@@ -72,14 +72,29 @@ class Equations040 extends Parent {
   if(!this.isEquation(eq))throw Error('dsolve requires an equation.');
   const residual=this.rational('('+eq.lhs+')-('+eq.rhs+')');
   if(this.containsDeep(residual,ypp)){
-   if(icArg)throw Error('Second-order initial conditions are not supported in this release.');
+   if(icArg&&(!Array.isArray(icArg.items)||icArg.kind!=='list'||icArg.items.length!==2))throw Error('Second-order initial conditions require [y(t0)=a,diff(y(t),t)=b] at t0=0; general initial points are not yet supported.');
    if(this.env.has('C2'))throw Error('C2 is already assigned.');
    const c2=this.rational(this.call('differentiate',residual,ypp));
    const rem=this.rational(this.substitute(residual,ypp,'0'));
    if(c2==='0'||this.containsDeep(c2,y)||this.containsDeep(c2,yp)||this.containsDeep(c2,x))throw Error('Unsupported second-order leading coefficient.');
    if(this.containsDeep(rem,y)||this.containsDeep(rem,yp)||this.containsDeep(rem,x))throw Error('Second-order dsolve supports constant acceleration only.');
    const accel=this.rational('-('+rem+')/('+c2+')');
-   const solution=this.rational('C1+C2*('+x+')+('+accel+')*('+x+')^2/2');
+   let solution=this.rational('C1+C2*('+x+')+('+accel+')*('+x+')^2/2');
+   if(icArg){
+    // Initial conditions at zero only. The two independent conditions
+    // uniquely determine the integration constants.
+    const conditions=icArg.items;
+    const first=conditions[0],second=conditions[1];
+    if(first.kind!=='binary'||first.op!=='='||first.a.kind!=='call'||first.a.name!==name||first.a.args.length!==1||
+       this.scalar(super.eval(first.a.args[0]))!=='0')throw Error('First condition must be y(0)=a.');
+    if(second.kind!=='binary'||second.op!=='='||second.a.kind!=='call'||second.a.name!=='diff'||second.a.args.length!==2||
+       second.a.args[0].kind!=='call'||second.a.args[0].name!==name||
+       this.scalar(super.eval(second.a.args[0].args[0]))!=='0'||second.a.args[1].kind!=='name'||second.a.args[1].value!==x)
+       throw Error('Second condition must be diff(y(0),t)=b.');
+    const y0=this.scalar(super.eval(first.b)),v0=this.scalar(super.eval(second.b));
+    if(this.containsDeep(y0,x)||this.containsDeep(v0,x))throw Error('Initial values must not depend on '+x+'.');
+    solution=this.rational('('+y0+')+('+v0+')*('+x+')+('+accel+')*('+x+')^2/2');
+   }
    const residualCheck=this.rational(this.substituteMany(residual,new Map([[ypp,this.derivative(this.derivative(solution,x),x)],[yp,this.derivative(solution,x)],[y,solution]])));
    if(residualCheck!=='0')throw Error('Second-order dsolve verification failed.');
    if(!/^[+\\-\\d.()/* ]+$/.test(c2))this.activeConditions.add(c2);
