@@ -46,7 +46,7 @@ function evaluate(ast,env,functions){
 function metric(name,env,functions={}){
  const preset=presets.get(name);assert.equal(preset.coordinates.length,4);
  const value=evaluate(context.parseTensor(preset.metric),env,functions);
- const m=value[0] instanceof Array?value:value.map((v,i)=>Array.from({length:4},(_,j)=>i===j?v:0));
+ const m=Array.isArray(value[0])?value:value.map((v,i)=>Array.from({length:4},(_,j)=>i===j?v:0));
  assert.equal(m.length,4);
  assert.ok(m.every(row=>row.length===4));
  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
@@ -82,7 +82,11 @@ near(gV[1][1],0,'Ingoing Vaidya g_rr');
 const invRR=-gV[0][0]/(gV[0][1]**2);
 near(invRR,fV,'Vaidya inverse g^rr');
 near(rV*(1-invRR)/2,Ms(v),'Vaidya Misner-Sharp mass');
-near(2*0.07/(rV*rV),2*0.07/(rV*rV),'Vaidya source benchmark 2 dM/dv/r^2');
+const hV=1e-5;
+const gvPlus=metric('vaidya',{v:v+hV,r:rV,theta,phi:0},{M:Ms});
+const gvMinus=metric('vaidya',{v:v-hV,r:rV,theta,phi:0},{M:Ms});
+const dvGvv=(gvPlus[0][0]-gvMinus[0][0])/(2*hV);
+near(dvGvv/rV,2*0.07/(rV*rV),'Vaidya null flux target, inferred from metric derivative (not computed Einstein tensor)');
 
 const tL=0.8,rL=3.6, R=(t,r)=>r*(1+0.1*t)+0.04*r*r;
 const k=r=>0.09*r/(1+r);
@@ -95,7 +99,7 @@ near(misnerSharpFromMetric,radial/2*(Rt*Rt+k(rL)),'LTB geometric Misner-Sharp ma
 
 const x=.6,y=-.4,z=1.6,t=.7;
 const PhiI=(t,z)=>(1+0.12*t)*(1.4+0.3*z);
-const nu=(z,x,y)=>-Math.log((1+x*x+y*y+1)/2);
+const nu=(z,x,y)=>-Math.log((1+x*x+y*y)/2);
 const gI=metric('szekeresI',{t,z,x,y,eps:1},{Phi:PhiI,nu,k});
 const PhiIz=0.3*(1+0.12*t),F=PhiI(t,z);
 near(gI[1][1],PhiIz**2/(1-k(z)),'Szekeres I spherical subfamily radial = LTB');
