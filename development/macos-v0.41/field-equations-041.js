@@ -47,7 +47,7 @@ class FieldEquations041 extends Parent {
    if(!Array.isArray(rules)||rules.length>64||!rules.every(e=>this.isEquation(e)))throw Error('fieldreduce requires a list of substitution equations.');
    const mapping=new Map();
    for(const rule of rules){
-    if(!/^TWJET\\d+$/.test(rule.lhs))throw Error('fieldreduce rules require a function or derivative target.');
+    if(!/^TWJET\d+$/.test(rule.lhs))throw Error('fieldreduce rules require a function or derivative target.');
     if(mapping.has(rule.lhs)||this.containsDeep(rule.rhs,rule.lhs))throw Error('Repeated or recursive reduction rule.');
     mapping.set(rule.lhs,rule.rhs);
    }
