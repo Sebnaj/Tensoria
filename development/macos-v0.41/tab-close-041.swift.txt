@@ -1,0 +1,73 @@
+    func closeDocument(_ id: UUID) {
+        guard !busy else {
+            status = "Stop the current calculation before closing a worksheet."
+            return
+        }
+        guard let document = documents.first(where: { $0.id == id }) else { return }
+        if document.modified {
+            let alert = NSAlert()
+            alert.messageText = "Close modified worksheet?"
+            alert.informativeText = "Unsaved changes will be lost."
+            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: "Discard Changes")
+            // Never run a nested modal event loop while SwiftUI is handling
+            // a tab's close button. A sheet returns control before teardown.
+            if let window = NSApp.keyWindow {
+                alert.beginSheetModal(for: window) { [weak self] response in
+                    guard response == .alertSecondButtonReturn else { return }
+                    self?.finishClosingDocument(id)
+                }
+                return
+            }
+            if alert.runModal() != .alertSecondButtonReturn { return }
+        }
+        finishClosingDocument(id)
+    }
+
+    private func finishClosingDocument(_ id: UUID) {
+        guard !busy, let index = documents.firstIndex(where: { $0.id == id }) else { return }
+        let wasSelected = selectedID == id
+        var surviving = documents.filter { $0.id != id }
+        if surviving.isEmpty {
+            surviving = [WorksheetDocument(title: "Untitled Worksheet 1", cells: [CalculationCell()])]
+        }
+        let nextIndex = min(index, surviving.count - 1)
+        let survivor = surviving[nextIndex]
+        if wasSelected {
+            // Make AppKit commit and resign its editing session while the
+            // original document and its model binding still exist.
+            if let window = NSApp.keyWindow,
+               window.firstResponder is NSTextView {
+                window.makeFirstResponder(nil)
+            }
+            editingCellID = nil
+            cursorAtEndCellID = nil
+        }
+        // Stop the old process without clearing the surviving session.
+        bridges[id]?.stop()
+        bridges.removeValue(forKey: id)
+        undoSnapshots.removeValue(forKey: id)
+        scientificRequests = scientificRequests.filter { $0.value != id }
+        // Do not publish selectedID for a new last-tab replacement before
+        // that replacement is present in documents. Update together without
+        // SwiftUI's tab-removal animation or an intermediate empty array.
+        withTransaction(Transaction(animation: nil)) {
+            documents = surviving
+            if wasSelected {
+                selectedID = survivor.id
+                selectedCellID = survivor.cells.first?.id
+                scientificInspection = nil
+                identityReport = nil
+                scientificCheckpoints = []
+            }
+        }
+        status = "Worksheet closed"
+        scheduleRecovery()
+        if wasSelected {
+            // History I/O must not run synchronously inside SwiftUI teardown.
+            DispatchQueue.main.async { [weak self] in
+                guard self?.selectedID == survivor.id else { return }
+                self?.loadCheckpoints()
+            }
+        }
+    }
