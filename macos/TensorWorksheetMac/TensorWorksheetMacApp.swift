@@ -496,6 +496,12 @@ final class EngineBridge {
         if selectedCellID != cellID { selectedCellID = cellID }
     }
     func closeDocument(_ id: UUID) {
+        // Closing an editor while a request is in flight can leave callbacks
+        // targeting a removed document. Finish/cancel the request first.
+        guard !busy else {
+            status = "Stop the current calculation before closing a worksheet."
+            return
+        }
         guard let i = documents.firstIndex(where: { $0.id == id }) else { return }
         if documents[i].modified {
             let alert = NSAlert()
@@ -505,11 +511,28 @@ final class EngineBridge {
             alert.addButton(withTitle: "Discard Changes")
             if alert.runModal() != .alertSecondButtonReturn { return }
         }
-        if runningDocument == id { cancelCalculation() }
-        bridges[id]?.stop(); bridges.removeValue(forKey: id)
+        // Move selection to a surviving document *before* removing the old
+        // SwiftUI/AppKit editor hierarchy. Avoid select(), which performs
+        // synchronous checkpoint I/O during the view teardown.
+        let wasSelected = selectedID == id
+        let survivor = documents.count > 1
+            ? documents[i == documents.count - 1 ? i - 1 : i + 1]
+            : WorksheetDocument(title: "Untitled Worksheet 1", cells: [CalculationCell()])
+        if wasSelected {
+            selectedID = survivor.id
+            selectedCellID = survivor.cells.first?.id
+            cursorAtEndCellID = nil
+            scientificInspection = nil
+            identityReport = nil
+            scientificCheckpoints = []
+        }
+        bridges[id]?.stop()
+        bridges.removeValue(forKey: id)
+        undoSnapshots.removeValue(forKey: id)
         documents.remove(at: i)
-        if documents.isEmpty { newDocument() }
-        else if selectedID == id { select(documents[min(i, documents.count - 1)].id) }
+        if documents.isEmpty { documents.append(survivor) }
+        if wasSelected { loadCheckpoints() }
+        status = "Worksheet closed"
         scheduleRecovery()
     }
     func rename(_ title: String, document id: UUID) {
@@ -612,7 +635,9 @@ final class EngineBridge {
         do {
             let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             try encoder.encode(documents[i]).write(to: target, options: .atomic)
-            documents[i].fileURL = target; documents[i].modified = false
+            documents[i].fileURL = target
+            documents[i].title = target.deletingPathExtension().lastPathComponent
+            documents[i].modified = false
             status = "Saved \(target.lastPathComponent)"
             createCheckpoint(label: "Saved " + target.lastPathComponent)
             NSDocumentController.shared.noteNewRecentDocumentURL(target)
