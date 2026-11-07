@@ -20,6 +20,8 @@ function build(source=path.resolve(here,'../../macos'),destination=path.join(her
  const marker="'gr-verification-037','session'";
  if(!old.includes(marker))throw Error('Unexpected v0.37 engine ordering.');
  fs.writeFileSync(bridge,old.replace(marker,"'gr-verification-037','algebra-038','session'"));
+ fs.copyFileSync(path.join(here,'package-dmg.sh'),path.join(to,'package-dmg.sh'));
+ fs.chmodSync(path.join(to,'package-dmg.sh'),0o755);
  return {from,to,bridge,engine,project};
 }
 if(require.main===module)console.log('Tensoria v0.38 isolated source: '+build().to);
