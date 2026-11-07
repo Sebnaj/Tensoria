@@ -21,6 +21,10 @@ async function fail(source){const r=await run([source]);assert.equal(r.halted,tr
  await fail('solve([x+y=1,x+y=2],[x,y])');
  await success('dsolve(diff(y(t),t)=2*y(t),y(t))');
  await success('dsolve(diff(y(t),t)=3,y(t))');
+ await success('dsolve(diff(y(t),t)=t,y(t))');
+ await success('dsolve(diff(y(t),t)=t^2+2*t+1,y(t))');
+ await success('dsolve(diff(y(t),t)=t^3,y(t),y(0)=2)');
+ await fail('dsolve(diff(y(t),t)=t^4,y(t))');
  await success('dsolve(diff(y(t),t)=2*y(t)+3,y(t))');
  await success('dsolve(diff(y(t),t)=2*y(t),y(t),y(0)=3)');
  await success('dsolve(diff(y(t),t,t)=0,y(t))');
