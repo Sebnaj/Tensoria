@@ -6,6 +6,7 @@ command -v node >/dev/null 2>&1 || { echo "Instala Node.js en tu Mac." >&2; exit
 command -v xcodebuild >/dev/null 2>&1 || { echo "Instala Xcode y selecciónalo en xcode-select." >&2; exit 1; }
 echo "Verificando identidades geométricas independientes (sin Xcode ni WASM)..."
 node development/macos-v0.44/test-goldens-044.cjs
+node development/macos-v0.44/test-notebooks-044.cjs
 echo "Generando proyecto Xcode local..."
 node development/macos-v0.44/build.cjs
 echo "Ejecutando regresiones previas de estabilidad y algebra..."
