@@ -103,6 +103,57 @@ class FieldEquations041 extends Parent {
    }
    return this.independent041(equations);
   }
+  if(ast.kind==='call'&&ast.name==='fieldbasis'){
+   if(ast.args.length!==2||ast.args[1].kind!=='list')throw Error('Use fieldbasis([equation,...],[target,...]).');
+   const equations=this.eval(ast.args[0]);
+   const vars=ast.args[1].items.map(a=>this.scalar(this.eval(a)));
+   if(!Array.isArray(equations)||!equations.length||equations.length>64||!equations.every(e=>this.isEquation(e)))throw Error('fieldbasis requires 1 to 64 equations.');
+   if(!vars.length||vars.length>8||new Set(vars).size!==vars.length||vars.some(v=>!/^[a-zA-Z_]\w*$/.test(v)))throw Error('fieldbasis requires 1 to 8 distinct symbolic targets or derivatives.');
+   const matrix=[];
+   for(const equation of equations){
+    const residual=this.fieldResidual041(equation);
+    const row=vars.map(v=>this.rational(this.call('differentiate',residual,v)));
+    if(row.some(a=>vars.some(v=>this.containsDeep(a,v))))throw Error('fieldbasis: nonlinear target dependence.');
+    const constant=this.rational(this.substituteMany(residual,new Map(vars.map(v=>[v,'0']))));
+    if(vars.some(v=>this.containsDeep(constant,v)))throw Error('fieldbasis: constant depends on targets.');
+    const reconstructed=this.rational('('+residual+')-('+row.map((c,i)=>'('+c+')*('+vars[i]+')').join('+')+'+('+constant+'))');
+    if(reconstructed!=='0')throw Error('fieldbasis: linear decomposition could not be verified.');
+    matrix.push([...row,constant]);
+   }
+   const n=vars.length, numeric=e=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?$/.test(e);
+   let rank=0;
+   for(let col=0;col<n&&rank<matrix.length;col++){
+    let pivot=-1;
+    // Prefer a numeric pivot, so symbolic branch restrictions are not
+    // introduced when a simple nonzero coefficient is available.
+    for(let row=rank;row<matrix.length;row++){
+     if(matrix[row][col]==='0')continue;
+     if(pivot<0||numeric(matrix[row][col])){pivot=row;if(numeric(matrix[row][col]))break;}
+    }
+    if(pivot<0)continue;
+    if(pivot!==rank)[matrix[pivot],matrix[rank]]=[matrix[rank],matrix[pivot]];
+    const p=matrix[rank][col];
+    if(!numeric(p))this.activeConditions.add(p);
+    for(let row=rank+1;row<matrix.length;row++){
+     const f=matrix[row][col];
+     if(f==='0')continue;
+     for(let k=col+1;k<=n;k++){
+      matrix[row][k]=this.rational('('+p+')*('+matrix[row][k]+')-('+f+')*('+matrix[rank][k]+')');
+      if(matrix[row][k].length>15000)throw Error('fieldbasis: symbolic elimination complexity limit exceeded.');
+     }
+     matrix[row][col]='0';
+    }
+    rank++;
+   }
+   const output=[];
+   for(const row of matrix){
+    if(row.every(x=>x==='0'))continue;
+    if(row.slice(0,n).every(x=>x==='0')&&numeric(row[n]))throw Error('fieldbasis: inconsistent linear constraints.');
+    const lhs=this.rational(row.slice(0,n).map((c,i)=>'('+c+')*('+vars[i]+')').join('+')+'+('+row[n]+')');
+    output.push(this.equation(lhs,'0',[...this.activeConditions]));
+   }
+   return output;
+  }
   if(ast.kind==='call'&&ast.name==='fieldresiduals'){
    if(ast.args.length!==1||ast.args[0].kind!=='list')throw Error('Use fieldresiduals([equation,...]).');
    const eqs=this.eval(ast.args[0]);
