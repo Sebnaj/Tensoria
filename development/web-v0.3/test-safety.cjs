@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const api=require('./v03-safety.js');
+const empty=api.assess({});
+assert.equal(empty.cells,0);assert.deepEqual(empty.warnings,['draft']);
+const problems=api.assess({cells:3,stale:1,errors:2,pending:1,busy:true,storageAvailable:false,draftPresent:false,saveLabel:'Not saved'});
+assert.deepEqual(problems.warnings,['busy','stale','errors','pending','storage','draft']);
+assert.equal(problems.saveLabel,'Not saved');
+assert.equal(api.assess({cells:2,draftPresent:true}).warnings.length,0);
+assert.equal(api.assess({cells:-4,stale:-1,errors:-1,pending:-1,draftPresent:true}).cells,0);
+const src=fs.readFileSync(path.join(__dirname,'v03-safety.js'),'utf8');
+new vm.Script(src);assert.ok(!src.includes('innerHTML'));assert.ok(!src.includes('localStorage.setItem'));
+console.log('PASS checkpoint 05 backup audit and nonmutating safety center');
