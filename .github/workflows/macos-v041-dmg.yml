@@ -18,11 +18,15 @@ jobs:
           node --check development/macos-v0.41/build.cjs
           node --check development/macos-v0.41/export-tex.cjs
           node --check development/macos-v0.41/test-runtime.cjs
+          node --check development/macos-v0.41/metrics-builtin-041.js
+          node --check development/macos-v0.41/test-metrics.cjs
           node --check development/macos-v0.41/test-export.cjs
       - name: Baseline algebra
         run: node development/macos-v0.38/test-algebra.cjs
       - name: Isolated 0.41 build
         run: node development/macos-v0.41/build.cjs
+      - name: Six GR built-in metric tests
+        run: node development/macos-v0.41/test-metrics.cjs
       - name: 0.40 runtime regression
         run: node development/macos-v0.40/test-runtime.cjs
       - name: 0.41 runtime regression
