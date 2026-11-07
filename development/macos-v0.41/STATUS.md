@@ -40,3 +40,12 @@ For user-facing syntax and examples, see [COMMANDS.md](COMMANDS.md).
 ## Release discipline
 
 Keep this experimental draft PR independent of main. Do not merge without explicit approval. The DMG CI workflow is manual-only to avoid recurring failed-build email notifications.
+
+## Latest validated ARM64 build
+
+- **GitHub Actions run:** [42341794173](https://github.com/Sebnaj/Tensoria/actions/runs/42341794173), successful on macos-15/arm64.
+- **Validated source SHA:** `3cb180b3795231a27ca85daef84bfb3578cac21a`. Subsequent workflow-only changes disable automatic build emails and do not change application source.
+- **Artifact:** `Tensoria-v0.41-arm64-experimental-DMG` (unsigned, GitHub Actions artifact, integrity verified).
+- **Passing:** JavaScript syntax, baseline algebra, v0.40 regression, v0.41 PDE/field runtime and GR goldens, native Swift parsing, TeX exporter tests, macOS Xcode build, DMG checksums and `hdiutil`, arm64 bundled Node runtime, code-signature verification.
+
+This certifies the implemented, documented bounded command behavior. It does not certify arbitrary 4D research-model EFE systems or substitute for manual GUI acceptance on the user's Mac.
