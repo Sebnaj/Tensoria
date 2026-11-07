@@ -57,3 +57,12 @@ This certifies the implemented, documented bounded command behavior. It does not
 - Golden tests check Minkowski 4x4 metric and vanishing Einstein, sphere2 2x2 metric, FLRW 4x4 shape, rendered `pmatrix` TeX, equation consequence detection and the sphere2 cosmological example.
 - **Verified macOS ARM64 run:** https://github.com/Sebnaj/Tensoria/actions/runs/42344132618 (all jobs successful; SHA256/hdiutil/codesign verification and artifact published). Preview binary based on commit `80397479c8301daa70f2df8fcba46adc082a029b`.
 - Closing-tab lifecycle crash remains a separate UI acceptance issue; this build contains the previous patch, but no automated click-to-close GUI test has established that it is fixed on the user's Mac.
+
+## Six preinstalled GR metric presets (2026-11-06)
+
+- Added `szekeresszafron`, `szekeresI`, `szekeresII`, `ltb`, `kerr`, and `vaidya` to the existing metric catalog and macOS Popular metrics list via isolated v0.41 build. No main-branch changes.
+- The Szekeres-Szafron general preset retains arbitrary exponential `alpha(t,z,x,y)` and `beta(t,z,x,y)` BEFORE imposing either class's beta-z condition. Class I uses the compact `nu(z,x,y)` form due a WASM memory access violation triggered by expanding P,Q,S quadratics during load. The standard quadratic `exp(-nu)` constraint remains for subsequent manual enforcement; the loader does not falsely claim to impose it. Class II uses the U,V1,V2,W and lambda canonical ansatz.
+- Kerr in Boyer-Lindquist has a nonzero g_(t phi); Vaidya uses advanced coordinate v and g_(v r)=+1. LTB uses k(r)=-2E(r), with R(t,r).
+- The six metric runtime integration tests all passed on macOS arm64, including coordinate order, symbolic function dependencies, symmetric offdiagonal components, and matrix-form display.
+- **Validated run:** https://github.com/Sebnaj/Tensoria/actions/runs/42344750346 (completed success). Artifact `Tensoria-v0.41-arm64-experimental-DMG` verified by SHA256, hdiutil, version check, bundled arm64 node, and codesign verification. Exact SHA-256 of the exported DMG: `0df3a88aedaeabe0c98b23a5597da50ece963a10b3ab0a6dc04006df0044693c`.
+- [Complete formula and assumption reference](PRESET-METRICS.md). No general 4D curvature golden proof for arbitrary Kerr or Szekeres free functions is claimed. Manual GUI acceptance remains.
