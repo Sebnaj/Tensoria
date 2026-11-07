@@ -40,6 +40,7 @@ async function bad(s){const r=await run(s);assert.equal(r.halted,true,s);return 
  assert.equal((flat.match(/\b0\b/g)||[]).length,16,'Minkowski Einstein tensor must have 16 zero components: '+flat);
  assert.equal(await result('loadmetric(minkowskicart);fieldequations(Einstein,0)'),'[]');
  assert.equal(await result('loadmetric(minkowskicart);fieldequations(Einstein,Ricci)'),'[]');
+ assert.equal(await result('loadmetric(schwarzschild);fieldequations(Einstein,0)'),'[]','Schwarzschild must satisfy vacuum Einstein equations');
  const sphere=await result('loadmetric(sphere2);fieldcomponents(Ricci)');
  assert.ok(sphere.includes('1'),'The unit 2-sphere Ricci tensor must be nonzero: '+sphere);
  await bad('fieldequations(Einstein,T)');
