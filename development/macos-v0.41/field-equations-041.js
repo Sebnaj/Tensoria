@@ -40,6 +40,22 @@ class FieldEquations041 extends Parent {
    }
    return this.equation(lhs,rhs,[...this.activeConditions]);
   }
+  if(ast.kind==='call'&&ast.name==='pdecompatibility'){
+   if(ast.args.length!==4)throw Error('Use pdecompatibility(diff(f(t,x),t)=A,diff(f(t,x),x)=B,t,x).');
+   const e1=super.eval(ast.args[0]),e2=super.eval(ast.args[1]);
+   if(!this.isEquation(e1)||!this.isEquation(e2))throw Error('Compatibility requires two equations.');
+   const v1=ast.args[2],v2=ast.args[3];
+   if(v1.kind!=='name'||v2.kind!=='name'||v1.value===v2.value)throw Error('Provide two distinct coordinate names.');
+   if(!/^TWJET\d+$/.test(e1.lhs)||!/^TWJET\d+$/.test(e2.lhs))throw Error('Equations must isolate partial derivatives.');
+   const j1=this.jets.get(e1.lhs),j2=this.jets.get(e2.lhs);
+   if(!j1||!j2||j1.name!==j2.name||j1.coords.join('|')!==j2.coords.join('|'))throw Error('Derivative rules must concern the same function and coordinates.');
+   const axis1=j1.coords.findIndex(c=>c===v1.value),axis2=j1.coords.findIndex(c=>c===v2.value);
+   if(axis1<0||axis2<0||axis1===axis2)throw Error('Both differentiation variables must be function coordinates.');
+   const first=[...j1.orders],second=[...j2.orders];
+   if(first[axis1]!==1||second[axis2]!==1||first.some((v,i)=>i!==axis1&&v!==0)||second.some((v,i)=>i!==axis2&&v!==0))throw Error('Requires two first partial derivative equations.');
+   const left=this.derivative(e1.rhs,v2.value),right=this.derivative(e2.rhs,v1.value);
+   return this.equation(left,right,[...this.activeConditions]);
+  }
   if(ast.kind==='call'&&ast.name==='fieldreduce'){
    if(ast.args.length!==2)throw Error('Use fieldreduce([eq,...],[derivative=expression,...]).');
    const equations=super.eval(ast.args[0]),rules=super.eval(ast.args[1]);
