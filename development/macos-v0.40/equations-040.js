@@ -103,6 +103,27 @@ class Equations040 extends Parent {
   const coef=this.rational(this.call('differentiate',residual,yp));
   if(coef==='0'||this.containsDeep(coef,y)||this.containsDeep(coef,x))throw Error('dsolve currently supports autonomous first-order affine ODEs.');
   const rest=this.rational(this.substitute(residual,yp,'0'));
+  // Separable nonlinear family y' = k*y^2, k constant.
+  // Include the equilibrium branch y=0, lost by division by y^2.
+  if(this.containsDeep(this.rational(this.call('differentiate',rest,y)),y)){
+   if(icArg)throw Error('Initial conditions for nonlinear separable ODEs are not yet supported.');
+   if(this.containsDeep(coef,x)||this.containsDeep(coef,y))throw Error('Nonconstant leading coefficient is not supported for separable ODEs.');
+   const q=this.rational('('+this.call('differentiate',this.call('differentiate',rest,y),y)+')/2');
+   if(q==='0'||this.containsDeep(q,x)||this.containsDeep(q,y))throw Error('Unsupported nonlinear separable equation.');
+   const remainder=this.rational('('+rest+')-('+q+')*('+y+')^2');
+   if(remainder!=='0')throw Error('Only the pure quadratic separable family y prime = k*y^2 is supported.');
+   const k=this.rational('-('+q+')/('+coef+')');
+   if(k==='0')throw Error('Quadratic coefficient is zero; use the affine solver.');
+   const nonzero=this.rational('-1/(('+k+')*('+x+')+C1)');
+   const branches=['0',nonzero];
+   for(const candidate of branches){
+    const derivative=this.derivative(candidate,x);
+    const check=this.rational(this.substituteMany(residual,new Map([[yp,derivative],[y,candidate]])));
+    if(check!=='0')throw Error('Nonlinear separable branch could not be verified: '+this.text(check));
+   }
+   this.activeConditions.add('('+k+')*('+x+')+C1');
+   return branches.map((candidate,i)=>this.equation(y,candidate,i?[...this.activeConditions]:[]));
+  }
   const ycoef=this.rational(this.call('differentiate',rest,y));
   const constant=this.rational(this.substitute(rest,y,'0'));
   if([ycoef,constant].some(v=>this.containsDeep(v,y)||this.containsDeep(v,x)))throw Error('dsolve: variable coefficients or nonlinear dependence are not yet supported.');
