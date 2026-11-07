@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "id": "f0440000-0000-4000-8000-00000000c357",
+  "title": "Tensoria v0.44 | Minkowski — control geométrico",
+  "cells": [
+    {
+      "id": "f0440000-0000-4000-8000-00000000c351",
+      "source": "# Control: Minkowski cartesiano. Firma (-,+,+,+); g=diag(-1,1,1,1). Curvatura y tensor de Einstein exactamente nulos.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c352",
+      "source": "restart();",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c353",
+      "source": "loadmetric(minkowskicart);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c354",
+      "source": "fieldcomponents(g);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c355",
+      "source": "# Resultado esperado: matriz 4x4 diagonal. La ecuación G_ab=0 es exacta; esta prueba es ligera.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c356",
+      "source": "fieldcomponents(Einstein);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}

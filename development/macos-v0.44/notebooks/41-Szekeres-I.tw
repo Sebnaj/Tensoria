@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "f0440000-0000-4000-8000-00000000c382",
+  "title": "Tensoria v0.44 | Szekeres–Szafron clase I",
+  "cells": [
+    {
+      "id": "f0440000-0000-4000-8000-00000000c37d",
+      "source": "# Clase I compacta. Coordenadas (t,z,x,y). No impone automáticamente la relación cuadrática de exp(-nu).",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c37e",
+      "source": "restart();",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c37f",
+      "source": "loadmetric(szekeresI);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c380",
+      "source": "fieldcomponents(g);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c381",
+      "source": "# Esperado: g_zz=(Phi_z+Phi*nu_z)^2/(eps-k(z)); g_xx=g_yy=Phi^2*exp(2nu). Para subfamilia esférica con eps=1, nu=-log((1+x^2+y^2)/2) independiente de z: g_zz=Phi_z^2/(1-k(z)), y la 2-esfera aparece en coordenadas estereográficas. No expandir P,Q,S en el motor sin presupuesto de memoria.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}

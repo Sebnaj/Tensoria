@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "f0440000-0000-4000-8000-00000000c37c",
+  "title": "Tensoria v0.44 | Szekeres–Szafron — forma general",
+  "cells": [
+    {
+      "id": "f0440000-0000-4000-8000-00000000c377",
+      "source": "# Szekeres–Szafron general antes de bifurcar en clase I o II. Coordenadas (t,z,x,y), alpha y beta arbitrarias.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c378",
+      "source": "restart();",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c379",
+      "source": "loadmetric(szekeresszafron);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c37a",
+      "source": "fieldcomponents(g);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c37b",
+      "source": "# Esperado: g=diag(-1,exp(2*alpha),exp(2*beta),exp(2*beta)). beta_z puede ser distinto de cero. No son soluciones particulares hasta imponer materia y ecuaciones dinámicas.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}

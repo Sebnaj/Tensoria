@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "f0440000-0000-4000-8000-00000000c364",
+  "title": "Tensoria v0.44 | FLRW plana — control",
+  "cells": [
+    {
+      "id": "f0440000-0000-4000-8000-00000000c35f",
+      "source": "# Control: FLRW espacialmente plana. Coordenadas (t,x,y,z). a(t) es libre: NO implica vacío ni curvatura nula.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c360",
+      "source": "restart();",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c361",
+      "source": "loadmetric(flrwflat);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c362",
+      "source": "fieldcomponents(g);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c363",
+      "source": "# Resultado esperado: g=diag(-1,a(t)^2,a(t)^2,a(t)^2). No pedir G_ab=0 en general.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}

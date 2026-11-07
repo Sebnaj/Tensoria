@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "f0440000-0000-4000-8000-00000000c370",
+  "title": "Tensoria v0.44 | Vaidya — ingoing v",
+  "cells": [
+    {
+      "id": "f0440000-0000-4000-8000-00000000c36b",
+      "source": "# Vaidya entrante en coordenadas avanzadas (v,r,theta,phi); M(v) libre. ds²=-(1-2M(v)/r)dv²+2dvdr+r²dOmega².",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c36c",
+      "source": "restart();",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c36d",
+      "source": "loadmetric(vaidya);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c36e",
+      "source": "fieldcomponents(g);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c36f",
+      "source": "# Esperado: g_vr=g_rv=+1, g_rr=0, g^rr=1-2M(v)/r, masa MS=M(v).\n# Meta de curvatura (no calculada en este Run All): R=0 y G_vv=2*dM(v)/dv/r², con G=8*pi*T. Para ejecutar manualmente: scalar(); y einstein(1,1);. No debe exigirse vacío si dM/dv !=0.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}
