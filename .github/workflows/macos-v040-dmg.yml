@@ -14,6 +14,11 @@ jobs:
           node-version: '22'
       - name: Check Apple Silicon
         run: test "$(uname -m)" = "arm64"
+      - name: JavaScript syntax checks
+        run: |
+          node --check development/macos-v0.40/equations-040.js
+          node --check development/macos-v0.40/build.cjs
+          node --check development/macos-v0.40/test-runtime.cjs
       - name: Existing algebra regression
         run: node development/macos-v0.38/test-algebra.cjs
       - name: Create isolated v0.40 source
