@@ -37,6 +37,7 @@ const {build}=require('./build.cjs');
   improvements++;
   console.log('Improved: '+expressions[i]+' ['+before.length+' to '+after.length+' characters]');
  }
+ assert.ok(improvements>=2,'Expected demonstrated common-factor reductions');
  console.log('Observed shorter equivalent outputs: '+improvements+' / '+expressions.length);
  const conditions=await evaluate(['cancel((x^2-1)/(x-1));']);
  assert.ok(conditions.outputs[0].results[0].conditions?.length>0,'Excluded denominator must be preserved');
