@@ -12,6 +12,12 @@ function run(source){return new Promise((resolve,reject)=>{
  child.stdout.on('data',x=>{buf+=x;while(buf.includes('\n')){const end=buf.indexOf('\n'),line=buf.slice(0,end);buf=buf.slice(end+1);let msg;try{msg=JSON.parse(line);}catch(e){return finish(e);}if(msg.type==='fatal')return finish(Error(msg.error));if(msg.type==='ready')child.stdin.write(JSON.stringify({id:'v041',type:'runAll',cells:[{id:'c0',kind:'calculation',source}]})+'\n');if(msg.id==='v041')return finish(null,msg);}});
 });}
 async function ok(s){const r=await run(s);assert.equal(r.halted,false,s+': '+JSON.stringify(r.outputs));return r;}
+async function result(s){
+ const packet=await ok(s);
+ const value=packet.outputs[0]?.results?.at(-1)?.value;
+ assert.equal(typeof value,'string','Expected a printable result for '+s);
+ return value;
+}
 async function bad(s){const r=await run(s);assert.equal(r.halted,true,s);return r;}
 (async()=>{
  await ok('fieldresiduals([x+y=3,x-y=1])');
@@ -24,5 +30,19 @@ async function bad(s){const r=await run(s);assert.equal(r.halted,true,s);return 
  await bad('pdeprolong(diff(f(t),t)=t,t,5)');
  await bad('pdesubstitute(x,[x=3])');
  await bad('independenteqs([x=1,2])');
+ assert.equal(await result('pdesubstitute(diff(f(t,x),t,x),pdeprolongrules([diff(f(t,x),t)=x],[x]))'),'1');
+ assert.equal(await result('pdecheck(diff(f(t,x),t)=x,diff(f(t,x),x)=t,t,x)'),'Mixed-partial compatibility verified: 0 = 0.');
+ await bad('pdecheck(diff(f(t,x),t)=x,diff(f(t,x),x)=2*t,t,x)');
+ await bad('pdesubstitute(diff(f(t),t),[diff(f(t),t)=diff(g(t),t),diff(g(t),t)=diff(f(t),t)])');
+ await bad('pdesubstitute(diff(f(t),t),[diff(f(t),t)=1,diff(f(t),t)=2])');
+ assert.equal(await result('fieldreduce([diff(f(t,x),t,x)=1],pdeprolongrules([diff(f(t,x),t)=x],[x]))'),'[]');
+ const flat=await result('loadmetric(minkowskicart);fieldcomponents(Einstein)');
+ assert.equal((flat.match(/\b0\b/g)||[]).length,16,'Minkowski Einstein tensor must have 16 zero components: '+flat);
+ assert.equal(await result('loadmetric(minkowskicart);fieldequations(Einstein,0)'),'[]');
+ assert.equal(await result('loadmetric(minkowskicart);fieldequations(Einstein,Ricci)'),'[]');
+ const sphere=await result('loadmetric(sphere2);fieldcomponents(Ricci)');
+ assert.ok(sphere.includes('1'),'The unit 2-sphere Ricci tensor must be nonzero: '+sphere);
+ await bad('fieldequations(Einstein,T)');
+ 
  console.log('PASS v0.41 bounded field equation utilities');
 })().catch(e=>{console.error(e);process.exitCode=1;});
