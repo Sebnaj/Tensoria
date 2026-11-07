@@ -87,6 +87,38 @@ const addedMetrics=[
 if(native.split(menuAnchor).length!==2)throw Error('Unexpected popular metrics UI menu.');
 native=native.replace(menuAnchor,menuAnchor+'\n'+addedMetrics);
 
+// TENSORIA_V041_NSSELECTIONARRAY_FIX
+// During tab close SwiftUI can update a nonempty NSTextView with an empty string.
+// AppKit's NSSelectionArray rejects an empty selection array. Preserve a single,
+// valid NSRange in UTF-16 coordinates, including empty text and NSNotFound.
+const unsafeEditorSelection041 = [
+  '        if view.string != text {',
+  '            let selection = view.selectedRanges',
+  '            view.string = text',
+  '            view.selectedRanges = selection.filter {',
+  '                $0.rangeValue.location + $0.rangeValue.length <= (text as NSString).length',
+  '            }',
+  '            context.coordinator.highlight(view)',
+  '        }'
+].join('\n');
+const safeEditorSelection041 = [
+  '        if view.string != text {',
+  '            let previous = view.selectedRange()',
+  '            view.string = text',
+  '            let utf16Length = (text as NSString).length',
+  '            let insertion = previous.location == NSNotFound',
+  '                ? utf16Length',
+  '                : min(max(0, previous.location), utf16Length)',
+  '            let count = min(max(0, previous.length), utf16Length - insertion)',
+  '            view.setSelectedRange(NSRange(location: insertion, length: count))',
+  '            context.coordinator.highlight(view)',
+  '        }'
+].join('\n');
+if(native.split(unsafeEditorSelection041).length !== 2) {
+  throw Error('Unexpected SyntaxEditor selection implementation; unsafe to patch.');
+}
+native = native.replace(unsafeEditorSelection041, safeEditorSelection041);
+
 fs.writeFileSync(swift,native);
 console.log('Isolated Tensoria v0.41 preview: '+to);
 module.exports={to,engine,project};

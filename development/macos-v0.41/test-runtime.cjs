@@ -3,6 +3,30 @@ const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const path=require('node:path');
 const bridge=path.join(__dirname,'.preview/TensorWorksheetMac/Resources/Engine/bridge.cjs');
+
+const fs=require('node:fs');
+// Source-level regression for the native tab-close crash in macOS 27.
+// The actual NSTextView lifecycle still requires manual GUI acceptance.
+const swiftPreview=fs.readFileSync(path.join(__dirname,'.preview/TensorWorksheetMac/TensorWorksheetMacApp.swift'),'utf8');
+const editorBegin=swiftPreview.indexOf('private struct SyntaxEditor: NSViewRepresentable {');
+const editorEnd=swiftPreview.indexOf('// AppKit line-number gutter.',editorBegin);
+assert.ok(editorBegin>=0&&editorEnd>editorBegin,'Could not inspect native editor');
+const editor041=swiftPreview.slice(editorBegin,editorEnd);
+assert.ok(editor041.includes('let previous = view.selectedRange()'),'The native editor must capture its prior selection');
+assert.ok(editor041.includes('previous.location == NSNotFound'),'The native editor must handle NSNotFound');
+assert.ok(editor041.includes('let utf16Length = (text as NSString).length'),'The selection must use UTF-16 lengths');
+assert.ok(editor041.includes('view.setSelectedRange(NSRange(location: insertion, length: count))'),'The native editor must keep a valid nonempty selection array');
+assert.ok(!editor041.includes('view.selectedRanges = selection.filter'),'Unsafe selection filtering would crash on empty input');
+function clampEditorSelection041(location,selectionLength,utf16Length) {
+ const insertion=location===Number.MAX_SAFE_INTEGER?utf16Length:Math.min(Math.max(0,location),utf16Length);
+ return {location:insertion,length:Math.min(Math.max(0,selectionLength),utf16Length-insertion)};
+}
+assert.deepEqual(clampEditorSelection041(20,1,0),{location:0,length:0},'Closing a populated tab');
+assert.deepEqual(clampEditorSelection041(5,20,3),{location:3,length:0},'Shortened input');
+assert.deepEqual(clampEditorSelection041(1,2,5),{location:1,length:2},'Retained selection');
+assert.deepEqual(clampEditorSelection041(Number.MAX_SAFE_INTEGER,0,4),{location:4,length:0},'NSNotFound');
+assert.deepEqual(clampEditorSelection041(100,0,2),{location:2,length:0},'Out-of-range insertion');
+
 function run(source){return new Promise((resolve,reject)=>{
  const child=spawn(process.execPath,[bridge],{stdio:['pipe','pipe','pipe']});
  let buf='',stderr='',done=false;

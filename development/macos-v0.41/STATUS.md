@@ -66,3 +66,12 @@ This certifies the implemented, documented bounded command behavior. It does not
 - The six metric runtime integration tests all passed on macOS arm64, including coordinate order, symbolic function dependencies, symmetric offdiagonal components, and matrix-form display.
 - **Validated run:** https://github.com/Sebnaj/Tensoria/actions/runs/42344750346 (completed success). Artifact `Tensoria-v0.41-arm64-experimental-DMG` verified by SHA256, hdiutil, version check, bundled arm64 node, and codesign verification. Exact SHA-256 of the exported DMG: `0df3a88aedaeabe0c98b23a5597da50ece963a10b3ab0a6dc04006df0044693c`.
 - [Complete formula and assumption reference](PRESET-METRICS.md). No general 4D curvature golden proof for arbitrary Kerr or Szekeres free functions is claimed. Manual GUI acceptance remains.
+
+## Native tab-close crash, crash report 2026-11-07 00:09 (pending GUI acceptance)
+
+- Reproduced macOS crash report shows SIGABRT / NSException from AppKit NSSelectionArray, invoked by setSelectedRanges inside SyntaxEditor.updateNSView during WorkspaceModel.finishClosingDocument.
+- The prior native close-document and teardown mitigations remain. The last outstanding local ZIP fix is now integrated into the v0.41 isolated build overlay, marked TENSORIA_V041_NSSELECTIONARRAY_FIX.
+- The editor now preserves one clamped UTF-16 NSRange by setSelectedRange, including empty source strings and NSNotFound; it never passes an empty selection array after a document/cell update.
+- The v0.41 test-runtime.cjs includes assertions that inspect the generated Swift preview and verify clamping edge cases.
+- This is a **source-level fix**. Compilation on Apple Silicon and actual close-tab GUI acceptance remain required; no updated DMG is claimed or built. Only the development branch is affected, main stays intact.
+- CI/Actions remain manual-only. The next DMG is reserved for an authorized checkpoint or critical fix; no workflow is triggered by this source update.
