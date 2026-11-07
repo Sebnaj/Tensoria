@@ -1,0 +1,25 @@
+name: macOS v0.38 mathematical checkpoint regression
+on:
+  push:
+    branches: [development/macos-v0.38]
+  pull_request:
+    branches: [development/macos-v0.37]
+permissions:
+  contents: read
+jobs:
+  algebra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check isolated preview and exact algebra regressions
+        run: node development/macos-v0.38/test-algebra.cjs
+      - name: Run frozen mathematical engine tests
+        run: |
+          node macos/algebra-032a-test.cjs
+          node macos/algebra-033-test.cjs
+          node macos/gr-operators-035-test.cjs
+          node macos/gr-dynamics-036-test.cjs
