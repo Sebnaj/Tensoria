@@ -13,4 +13,6 @@
 
 The test compares baseline and preview outputs, checks residual equality for any changes, preserves nonzero conditions and requires Execute All to halt on division-by-zero.
 
-**Pending:** verify that benchmark cases actually improve string length, and expand verified algebraic coverage; native Xcode acceptance required later. Do not merge into `main`.
+**Measured improvement in GitHub Actions:** 2 of 11 tested expressions became shorter without changing their exact symbolic value: four-term and five-term sums sharing a factor (21→19 and 27→23 characters respectively). The other nine cases retained the established representation. This is a targeted factoring improvement, **not** a solution to general rational canonicalization or the Schwarzschild Weyl² display problem.
+
+**Pending:** expand verified algebraic coverage and validate on macOS; native Xcode acceptance required later. Do not merge into `main`.
