@@ -4,6 +4,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'../..');
 const context={DefaultMetrics:[],validateMetricPreset:p=>p};
 vm.runInNewContext(fs.readFileSync(path.join(root,'macos/TensorWorksheetMac/Resources/Engine/kernel.js'),'utf8'),context);
+vm.runInNewContext(fs.readFileSync(path.join(root,'macos/TensorWorksheetMac/Resources/Engine/metrics.js'),'utf8'),context);
+context.validateMetricPreset=p=>p; // Node VM isolation keeps validation separate from this numeric oracle.
 vm.runInNewContext(fs.readFileSync(path.join(root,'development/macos-v0.41/metrics-builtin-041.js'),'utf8'),context);
 const presets=new Map(context.DefaultMetrics.map(x=>[x.name,x]));
 const required=['kerr','vaidya','ltb','szekeresszafron','szekeresI','szekeresII'];
