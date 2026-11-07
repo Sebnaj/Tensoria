@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {build}=require('../macos-v0.38/build.cjs');
+const {to,project}=build();
+let p=fs.readFileSync(project,'utf8');
+const found=p.match(/MARKETING_VERSION\s*=\s*0\.38\.0;/g)||[];
+if(found.length!==2)throw Error('Expected v0.38 Xcode baseline version');
+fs.writeFileSync(project,p.replace(/MARKETING_VERSION\s*=\s*0\.38\.0;/g,'MARKETING_VERSION = 0.39.0;'));
+const pkg=path.join(to,'package-dmg.sh');
+let s=fs.readFileSync(pkg,'utf8');
+if(!s.includes('Tensoria-v0.38-${MACHINE}-unsigned.dmg'))throw Error('Unexpected DMG package template');
+s=s.replace('Tensoria-v0.38-${MACHINE}-unsigned.dmg','Tensoria-v0.39-${MACHINE}-unsigned.dmg').replace("Tensoria 0.38'","Tensoria 0.39'");
+fs.writeFileSync(pkg,s);
+console.log('Isolated Tensoria v0.39 preview: '+to);
