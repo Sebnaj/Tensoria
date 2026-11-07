@@ -1,9 +1,5 @@
 name: Experimental Tensoria macOS v0.37 DMG
 on:
-  push:
-    branches: [development/macos-v0.37]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -63,3 +59,4 @@ jobs:
             development/macos-v0.37/.preview/build/Tensoria-v0.37-*.dmg
             development/macos-v0.37/.preview/build/Tensoria-v0.37-*.dmg.sha256
           if-no-files-found: error
+          retention-days: 7

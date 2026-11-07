@@ -6,7 +6,7 @@ permissions:
 jobs:
   test-and-dmg:
     runs-on: macos-15
-    timeout-minutes: 55
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -64,3 +64,4 @@ jobs:
             development/macos-v0.41/.preview/build/Tensoria-v0.41-arm64-unsigned.dmg
             development/macos-v0.41/.preview/build/Tensoria-v0.41-arm64-unsigned.dmg.sha256
           if-no-files-found: error
+          retention-days: 7

@@ -1,7 +1,5 @@
 name: Experimental Tensoria macOS v0.39 arm64 DMG
 on:
-  push:
-    branches: [development/macos-v0.39]
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,4 +51,4 @@ jobs:
             development/macos-v0.38/.preview/build/Tensoria-v0.39-arm64-unsigned.dmg
             development/macos-v0.38/.preview/build/Tensoria-v0.39-arm64-unsigned.dmg.sha256
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
