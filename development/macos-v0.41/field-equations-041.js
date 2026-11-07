@@ -178,13 +178,13 @@ class FieldEquations041 extends Parent {
    return output;
   }
   if(ast.kind==='call'&&ast.name==='fieldresiduals'){
-   if(ast.args.length!==1||ast.args[0].kind!=='list')throw Error('Use fieldresiduals([equation,...]).');
+   if(ast.args.length!==1)throw Error('Use fieldresiduals([equation,...]) or fieldresiduals(fieldequations(...)).');
    const eqs=this.eval(ast.args[0]);
    if(!Array.isArray(eqs)||eqs.length>128)throw Error('At most 128 equations per reduction.');
    return eqs.map(e=>this.fieldResidual041(e));
   }
   if(ast.kind==='call'&&ast.name==='independenteqs'){
-   if(ast.args.length!==1||ast.args[0].kind!=='list')throw Error('Use independenteqs([equation,...]).');
+   if(ast.args.length!==1)throw Error('Use independenteqs([equation,...]) or independenteqs(fieldequations(...)).');
    return this.independent041(this.eval(ast.args[0]));
   }
   if(ast.kind==='call'&&ast.name==='pdeprolong'){
