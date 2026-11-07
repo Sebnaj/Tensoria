@@ -656,10 +656,14 @@ final class EngineBridge {
         guard let target else { return }
         do {
             let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            try encoder.encode(documents[i]).write(to: target, options: .atomic)
-            documents[i].fileURL = target
-            documents[i].title = target.deletingPathExtension().lastPathComponent
-            documents[i].modified = false
+            // Encode the exact saved state, not the pre-save dirty snapshot.
+            // Only update the live document after the atomic write succeeds.
+            var savedDocument = documents[i]
+            savedDocument.fileURL = target
+            savedDocument.title = target.deletingPathExtension().lastPathComponent
+            savedDocument.modified = false
+            try encoder.encode(savedDocument).write(to: target, options: .atomic)
+            documents[i] = savedDocument
             status = "Saved \(target.lastPathComponent)"
             createCheckpoint(label: "Saved " + target.lastPathComponent)
             NSDocumentController.shared.noteNewRecentDocumentURL(target)
