@@ -14,6 +14,8 @@ echo "Validando estructura de los diez notebooks..."
 node development/macos-v0.44/test-notebooks-044.cjs
 echo "Generando proyecto Xcode local v0.45..."
 node development/macos-v0.45/build.cjs
+echo "Verificando que Riemann por componente NO genere 256 componentes..."
+node development/macos-v0.45/test-lazy-riemann-045.cjs
 echo "Verificando regresiones locales previas..."
 node development/macos-v0.42/test-stability.cjs
 node development/macos-v0.43/test-math.cjs
