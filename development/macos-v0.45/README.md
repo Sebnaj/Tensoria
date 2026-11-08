@@ -1,6 +1,6 @@
 # Tensoria v0.45 — validación científica y diagnóstico de rendimiento
 
-Esta versión **consolida v0.44 sin agregar comandos redundantes**. Su propósito es disponer de pruebas independientes de curvatura, contrastes contra el motor simbólico y un modo seguro de detectar cálculos costosos en la Mac.
+Esta versión **consolida v0.44 sin agregar comandos redundantes** e incorpora una optimización focalizada para Riemann por componente. Su propósito es disponer de pruebas independientes de curvatura, contrastes contra el motor simbólico y un modo seguro de detectar cálculos costosos en la Mac.
 
 **Herencia:** v0.42 (cierre de pestañas, recuperación .tw y ejecución segura), v0.43 (álgebra, sistemas de campo/EDP) y v0.44 (seis métricas y diez notebooks de geometría).
 
@@ -15,6 +15,27 @@ Comprueba:
 - **Importante:** el límite FLRW usado para LTB demuestra una identidad de geometría. **No** implica que el ansatz arbitrario de prueba satisfaga las ecuaciones dinámicas de polvo sin presión.
 
 Estos casos se ejecutan en Node.js local sin Xcode ni WASM, pero no prueban las ecuaciones simbólicas con funciones libres arbitrarias.
+
+## Optimización focalizada tras revisión de Kerr
+
+En las pruebas del Mac, `fieldcomponents(g)` y `christoffel(2,1,1)` se calcularon, pero `riemann(2,1,2,1)` alcanzó el límite de 120,000 caracteres durante `expand()`; `RicciScalar()` superó el tiempo máximo de 180 segundos.
+
+Se detectó un fallo de ejecución **independiente de la simplificación**: la implementación anterior de `riemann(i,j,k,l)` llamaba a `curvatureTensor('Riemann')` antes de elegir una componente, construyendo las **256 entradas** de un tensor (1,3) en 4D. `build.cjs` aplica ahora un parche aislado: para cuatro índices validados llama directamente a `this.riemann(...ix)`. `riemann()` sin índices conserva el comportamiento anterior. No se modificaron las fórmulas geométricas, reglas de signos, valores matemáticos ni los límites de protección.
+
+La prueba rápida `test-lazy-riemann-045.cjs` verifica mediante un motor simulado que la ruta indexada NO llama a `curvatureTensor`. Esto **solo prueba el despacho**, no la curvatura de Kerr. El cambio aún debe pasar compilación y verificación matemática en el Mac.
+
+```bash
+node development/macos-v0.45/test-lazy-riemann-045.cjs
+```
+
+**Plan para una segunda etapa (NO implementada):** álgebra de expresiones compactas con subexpresiones comunes, simplificación racional dirigida y estructuras de matriz por bloques; después, tetradas de Cartan y tetradas nulas Newman–Penrose con pruebas cruzadas y convenciones explícitas. No sustituir expresiones por respuestas conocidas de Kerr: deben derivarse de la métrica o tetrada suministrada.
+
+Referencias de diseño:
+- [xAct: xTensor / xCoba](https://xact.es/xTensor/), que separa índices abstractos de componentes; [xPerm](https://xact.es/xPerm/index.html), canonicalización por grupos de simetría.
+- [Cadabra canonicalise y meld](https://cadabra.science/manual/meld.html), reducción tensorial por simetrías.
+- [SageManifolds](https://doc.sagemath.org/html/en/reference/manifolds/sage/manifolds/differentiable/levi_civita_connection.html), conexiones y simetrías de la curvatura.
+- [Maple DifferentialGeometry / NPSpinCoefficients](https://www.maplesoft.com/support/help/maple/view.aspx?path=DifferentialGeometry%2FTensor%2FNPSpinCoefficients), formalismo tetrádico.
+- [SymPy Best Practices](https://docs.sympy.org/latest/explanation/best-practices.html), simplificación dirigida frente a heurística global.
 
 ## Contraste real con el motor y rendimiento
 
@@ -38,7 +59,7 @@ node development/macos-v0.45/test-engine-curvature-045.cjs --heavy --i-understan
 - Los resultados pesados sin un oráculo matemático completo se registran como **no verificados**, aunque el motor devuelva una expresión.
 - Una simplificación simbólica no demostrada tampoco cuenta como resultado matemático validado.
 
-Esto nos permite identificar fallos concretos de precisión, rendimiento y uso de memoria **antes** de modificar algoritmos centrales. No se han realizado optimizaciones de las operaciones simbólicas sin evidencia de un caso patológico reproducible.
+Esto nos permite identificar fallos concretos de precisión, rendimiento y uso de memoria **antes** de modificar algoritmos centrales. La ruta de `riemann(i,j,k,l)` se ha corregido después de reproducir un problema de materialización prematura. La expansión algebraica general continúa pendiente.
 
 ## Proyecto local para Xcode
 
