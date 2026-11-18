@@ -32,7 +32,7 @@ if(!swift.includes('Text("ver. 0.50")') || !swift.includes('private static func 
 fs.writeFileSync(swiftFile,swift);
 const pkg=path.join(to,'package-dmg.sh');
 let sh=fs.readFileSync(pkg,'utf8');
-sh=exact(sh,'Tensoria-v0.46-${MACHINE}-unsigned.dmg','Tensoria-v0.50-${MACHINE}-unsigned.dmg',1,'DMG filename');
+sh=exact(sh,'Tensoria-v0.46e-${MACHINE}-unsigned.dmg','Tensoria-v0.50-${MACHINE}-unsigned.dmg',1,'DMG filename');
 sh=exact(sh,"-volname 'Tensoria 0.46'","-volname 'Tensoria 0.50'",1,'DMG volume name');
 fs.writeFileSync(pkg,sh);
 console.log('PASS: v0.50 distribution packaging on EXACT v0.46LF baseline; mathematical engine unchanged.');
