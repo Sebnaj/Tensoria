@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const dist=path.join(__dirname,'..','dist');
+const m=JSON.parse(fs.readFileSync(path.join(dist,'engine-manifest-050.json'),'utf8'));
+const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+assert.equal(hash(path.join(dist,'vendor','symengine.wasm')),m.wasmSha256);
+for(const [name,expected]of Object.entries(m.moduleHashes))assert.equal(hash(path.join(dist,name+'.js')),expected,'Mathematical module changed: '+name);
+for(const name of ['metric-studio-050b.js','panels-050b.js','markdown-050.js','portable.js'])assert(fs.statSync(path.join(dist,name)).size>100);
+const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
+assert(html.includes('WEB · 0.50'));
+for(const name of ['metric-studio-050b.js','panels-050b.js'])assert(html.includes('src="'+name+'"'));
+console.log('PASS exact v0.50 math-module SHA-256 hashes, WASM and Web 0.50 interface package');

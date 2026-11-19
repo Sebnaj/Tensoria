@@ -1,43 +1,61 @@
-# Tensoria v0.36
+# Tensoria macOS 0.50 — inicio rápido
 
-See [README-v0.36.md](README-v0.36.md) and [RELEASE-v0.36.md](RELEASE-v0.36.md) for new features, tests and limitations.
+**Tensoria** es una aplicación nativa de macOS para trabajar con álgebra simbólica, tensores, geometría diferencial y relatividad general usando hojas de cálculo científicas.
 
-# Tensoria v0.35 — Component differential geometry and metric library
+> **Empieza aquí (2 minutos)** y consulta el [manual de macOS](MANUAL-0.50.md) sólo cuando necesites operaciones avanzadas. Para usar Tensoria en Windows/Linux/macOS mediante navegador, visita [Web 0.50](../web/README.md).
 
-Built from the complete v0.34 macOS Xcode project. **Not compiled or UI-tested on macOS** in this environment.
+## 1. Instalar con DMG (recomendado)
 
-## Mathematical additions
+1. Obtén el **DMG de Tensoria macOS 0.50 para Apple Silicon (arm64)** del artefacto de la compilación correspondiente, si continúa disponible, o del paquete de distribución entregado.
+2. Ábrelo y arrastra **Tensoria.app** a **Aplicaciones**.
+3. Abre **Tensoria** desde Aplicaciones. Si macOS advierte que el desarrollador no está identificado, utiliza **clic derecho → Abrir** y confirma si reconoces el origen. El DMG de esta entrega tiene firma de prueba y **no está notarizado**.
 
-- Existing `Weyl{_a _b _c _d}`, `weyl(i,j,k,l)`, `checkbianchi()` and `checkbianchi2()` are **reused**, not duplicated.
-- `riccisquared()` computes \(R_{ab}R^{ab}\).
-- `weylsquared()` uses the curvature decomposition to compute \(C_{abcd}C^{abcd}\) in four dimensions; in three dimensions it returns zero as an algebraic identity. The 2D command explicitly rejects an undefined decomposition. It can exceed the underlying CAS expression limit on complex metrics.
-- `divergence(T{^a ...})` contracts the Levi-Civita covariant derivative with the **first upper index**, for component tensors of rank 1–3. It is not a general abstract-index rewrite engine.
-- `dalembertian(phi)` and `laplacian(phi)` both implement \(g^{ab}\nabla_a\nabla_b\phi\); on Lorentzian metrics this is the d'Alembertian, on Riemannian metrics the Laplace–Beltrami operator.
-- `checkcontractedbianchi()` tests the n components \(\nabla_aG^a{}_b=0\) with symbolic residuals. Failure to reduce a residual is **not** a proof that Bianchi fails.
+No necesitas Xcode para usar el DMG. La aplicación empaqueta su ejecución; para compilar el código fuente de esta rama sí necesitas Xcode. **Esta entrega corresponde a Apple Silicon**, no a un instalador universal Intel.
 
-## Saving named metrics from a worksheet
+## 2. Primer cálculo
 
-```
-metric([t,x],[-1,1]);
-savemetric(flat2);
-listmetrics();
+En una hoja nueva escribe y ejecuta:
+
+```text
+loadmetric(sphere2);
+scalar();
 ```
 
-A newly opened worksheet can then execute `loadmetric(flat2)` after the Swift app persists the result in `TensoriaCustomMetrics` UserDefaults. The metric includes its coordinate names, component formulas and declared arbitrary functions. The engine validates the metric before registering it, and the Swift app only persists definitions reported by **successfully executed** cells. Names are case-insensitively unique across built-in and custom metrics. `savemetric(FLAT2)` fails once `flat2` exists; there is **no overwrite** or auto-suffix. Names are checked before any change; maximum 100 custom metrics, 2–4 coordinates, and a 12,000-character metric expression. Existing GUI import/export and catalog editing remain available.
+El resultado debe ser `2` para la esfera unitaria. Otro ejemplo sencillo es:
 
-**Non-idempotent operation:** `savemetric()` intentionally fails when reexecuted after a successful save, including a subsequent Execute All. Use separate setup worksheets or remove the save command after the first successful registration. A restarted existing worksheet using a saved snapshot may retain an earlier catalog: open a new worksheet for an immediate fresh `loadmetric(name)` test.
+```text
+loadmetric(minkowskicart);
+fieldcomponents(Einstein);
+```
 
-## Mathematical reference tests
+En una **hoja nueva** se espera una matriz de ceros. Si cambias de métricas con coordenadas distintas dentro de una misma hoja, ejecuta `restart()` o crea una hoja separada.
 
-- Minkowski: Ricci² = 0, Weyl² = 0, \(\Box(t^2-x^2)=-4\).
-- Unit sphere: Ricci² = 2, \(\Delta\cos\theta=-2\cos\theta\); contracted Bianchi holds; 2D Weyl² explicitly unsupported.
-- Schwarzschild: Weyl² = Kretschmann = \(48M^2/r^6\).
-- Symmetric and rank-2 metric inverse divergence test; uniqueness and Execute All stop-on-error tests.
-- Prior regression suite includes Minkowski spherical, FLRW, Schwarzschild and session dependencies.
+## 3. Trabajo habitual
 
-## Explicit limitations
+- Usa **⌘ Enter** para ejecutar la celda activa y los botones de la aplicación para ejecutar varias celdas.
+- Crea **varias hojas** para trabajar con geometrías distintas sin mezclar las definiciones.
+- Desde la biblioteca de métricas puedes cargar Schwarzschild, FLRW, Kerr y otras geometrías; Metric Studio permite crear presets y ecuaciones asociadas.
+- Usa **Markdown** para escribir explicaciones y fórmulas con LaTeX; los atajos disponibles aparecen en la sección de Keyboard shortcuts. Nota: el `$x$` aislado es una limitación conocida del renderizador macOS 0.50; `Texto $x$` y `$$x$$` funcionan.
+- Los paneles científicos facilitan la inspección de objetos, historial y tiempos de ejecución.
+- Usa **Stop** si un cálculo es demasiado costoso. No interpretes un cálculo detenido como un resultado matemático obtenido.
 
-- The existing Kerr stress test may still hit the 120,000-character expression limit. This release **does not claim** an optimized Kerr Kretschmann calculation, nor a validated Stop Calculation cancellation. The size-limit diagnostic now identifies the safety limit and distinguishes it from user cancellation.
-- No independent 4D auditing of Vaidya, Kerr, LTB or Szekeres. No general Hodge dual, tetrads, ADM, Killing vector solver, or complete arbitrary tensor contraction engine is claimed.
-- French and Hindi UI translations remain under review, with some native menus incompletely localized as previously reported.
-- Native build and interactive usage require testing on macOS Xcode. Source `swiftc -frontend -parse` cannot perform SwiftUI/AppKit type checking.
+## 4. Guardar y compartir
+
+Guarda tu hoja como archivo **`.tw`** desde los controles de archivo de Tensoria. Ese formato conserva celdas, código y la información simbólica disponible. Haz copias de seguridad de tus `.tw` en otra carpeta o unidad. Es posible intercambiarlos con **Tensoria Web 0.50**; antes de utilizar esta compatibilidad para trabajo importante, prueba una ida y vuelta con una copia.
+
+## 5. Errores frecuentes
+
+| Síntoma | Qué hacer |
+| --- | --- |
+| macOS bloquea la primera apertura | Clic derecho en Tensoria.app → **Abrir** (sólo si confías en el archivo). |
+| Cambio de métrica falla | Abre otra hoja o ejecuta `restart()` antes de definir nuevas coordenadas. |
+| `$x$` aislado no se muestra | Usa `Texto $x$` o `$$x$$`. Es un pendiente conocido de macOS 0.50. |
+| Kerr tarda o agota límites simbólicos | Detén con **Stop** y evalúa componentes o simplificaciones parciales. |
+| Reinstalación y documentos previos | Conserva tus `.tw` antes de reemplazar la aplicación. |
+
+## Leer más
+
+- [Manual de macOS 0.50](MANUAL-0.50.md): interfaz, métricas, ecuaciones, guardado y límites.
+- [Manual de cálculo tensorial](../web/TENSORS.md) · [Curvatura](../web/CURVATURE.md).
+- [Diferencias frente a Web 0.50](../web/README-WEB-PARITY.md).
+- [Código fuente de la distribución macOS 0.50](../development/macos-v0.50/README.md).

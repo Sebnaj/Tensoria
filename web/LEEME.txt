@@ -1,0 +1,33 @@
+TENSORIA WEB v0.50 - Distribucion independiente para navegador
+1. Descomprime el ZIP completo.
+2. Mac: ejecuta bash Start-Tensor.command (o doble clic tras autorizar el archivo).
+   Windows: Start-Tensoria-Windows.cmd
+   Linux: sh Start-Tensoria-Linux.sh
+3. Abre http://127.0.0.1:8765/ si no se abre automáticamente.
+4. Deja abierta la ventana de Terminal hasta terminar; Ctrl+C detiene el servidor.
+
+Necesita Node.js, pero no Xcode, Python, npm ni internet.
+Copia de seguridad: Exportar .tw o JSON desde el navegador.
+El motor matematico y SymEngine WASM son exactamente los de Tensoria macOS v0.50.
+La interfaz web utiliza componentes del navegador, no SwiftUI/AppKit.
+Las ecuaciones asociadas se definen como eqF := F(x) = 1+x^2.
+Solo sirve contenido en 127.0.0.1; no se envian calculos a servidores.
+
+NOVEDAD: CONVERSION DE CELDAS Y ATAJOS CONFIGURABLES
+- En el encabezado de una celda pulsa «→ Markdown» o «→ Calculation» para cambiar su tipo.
+- Keyboard shortcuts: Convert cell to Markdown / Convert cell to calculation.
+- Por defecto: Mod+Alt+Shift+M y Mod+Alt+Shift+C (Mod=Command en Mac, Ctrl en Windows/Linux).
+- Los atajos se pueden cambiar o dejar vacios. Se conservan en este navegador.
+- Los atajos reservados por el navegador o el sistema no siempre llegan a Tensoria.
+- Al transformar una celda de calculo en Markdown se invalidan los resultados de la hoja.
+  Las fuentes se conservan; pulsa Run all para reconstruir el estado matematico.
+- No modifica el motor matematico de la version Web 0.50 ni el DMG de macOS.
+
+TENSORIA WEB v0.50
+- Metric Studio: editor matricial simetrico, previsualizacion ds^2 y clonacion de presets.
+- Panels: Objects, History, Performance. Sin prometer metricas de memoria del navegador.
+- .tw: conserva celdas, Markdown, resultados nativos guardados y snapshot compatible si existe.
+- Si no hay snapshot compatible, los resultados importados se marcan como historicos/stale; Run all permite recalcular.
+- Probar con un archivo .tw real de macOS antes de asumir equivalencia completa.
+- El motor simbolico SymEngine y los modulos de calculo permanecen INTACTOS.
+- No requiere compilación en GitHub para usar el paquete.

@@ -31,3 +31,54 @@ body[data-tensoria-theme="white"] .workspace{background:#fff;min-height:100vh}
 
 /* Text/Markdown note cells are preserved as nonexecutable native .tw cells. */
 .text-cell .input-wrap{background:#f9f8f2}.text-cell .prompt{color:#b29a6d}.text-cell .cell-num{background:#f1eadb}.text-cell .output{border:0;background:#f9f8f2}
+
+/* 0.50 integrated Markdown cells */
+.markdown-preview-050{padding:13px 16px;min-height:26px;cursor:text;line-height:1.65;overflow-x:auto;white-space:normal}
+.markdown-preview-050 p{margin:5px 0}
+.markdown-preview-050 h1,.markdown-preview-050 h2,.markdown-preview-050 h3{margin:9px 0 6px}
+.markdown-preview-050 .markdown-blank-line{height:.7em}
+.markdown-preview-050 .markdown-list-item::before{content:"• ";opacity:.8}
+.markdown-preview-050 .markdown-math-inline{display:inline;vertical-align:baseline}
+.markdown-preview-050 .markdown-math-block{display:block;text-align:center;overflow-x:auto}
+
+/* Web 0.50: accessible per-cell conversion independent of browser shortcuts. */
+.cell-head .cell-convert-050{white-space:nowrap;padding:4px 8px;border-radius:5px;background:#edf3ee;color:#356b50;font-size:11px}
+.cell-head .cell-convert-050:hover{background:#dfece2;color:#214c36}
+.cell-head .cell-convert-050:focus-visible{outline:2px solid #356b50;outline-offset:2px}
+
+/* Tensoria Web 0.50b — Metric Studio and native-like scientific panels. */
+.inspector-tabs-050b{display:flex;gap:5px;padding:9px 10px;border-bottom:1px solid var(--line,#e2e6e6);position:sticky;top:0;background:var(--panel,#f8f9f6);z-index:2}
+.inspector-tabs-050b button{border:1px solid #c6d4c9;border-radius:6px;padding:7px 5px;flex:1;min-width:0;font-size:12px;cursor:pointer}
+.inspector-tabs-050b button[aria-pressed="true"]{background:#306e52;color:#fff;border-color:#306e52}
+.inspector-section-050b[hidden]{display:none}
+.inspector-section-050b{overflow:auto;max-height:calc(100vh - 90px);padding-bottom:14px}
+.inspector-objects-050b{padding-bottom:5px}
+.panel-tensors-050b,.inspector-section-050b[data-panel="history"],.inspector-section-050b[data-panel="performance"]{padding:12px;font-size:13px}
+.object-row-050b{display:grid;gap:3px;padding:9px 0;border-bottom:1px solid #ddd}
+.object-row-050b small{opacity:.7}
+.panel-history-entry-050b{border:1px solid #d5e3d9;padding:10px;border-radius:8px;margin-bottom:10px;display:grid;gap:6px}
+.panel-history-entry-050b pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;margin:0}
+.panel-history-code-050b{overflow-wrap:anywhere;white-space:pre-wrap}
+.panel-history-actions-050b{display:flex;gap:6px;flex-wrap:wrap}
+.panel-action-050b{border:1px solid #9db9ab;border-radius:6px;padding:6px 8px;cursor:pointer;background:transparent}
+.performance-row-050b{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #dce4dc;padding:10px 0}
+.performance-row-050b strong{text-align:right}
+.panel-footnote-050b{font-size:11px;line-height:1.6;opacity:.72}
+.metric-studio-050b{margin:10px 0;padding:12px;border-radius:9px;background:#f6f8f5;border:1px solid #cfdbd4}
+.metric-studio-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.metric-studio-top label{font-size:12px;display:flex;align-items:center;gap:6px}
+.metric-studio-top select{width:auto;min-width:130px}
+.studio-help{font-size:12px;color:#536557;margin:9px 0}
+.metric-matrix-grid{overflow-x:auto;margin-top:7px}
+.metric-matrix-table{border-collapse:collapse;width:100%;table-layout:fixed}
+.metric-matrix-table th{font-size:11px;padding:4px;text-align:center}
+.metric-matrix-table td{padding:3px}
+.metric-matrix-table input{box-sizing:border-box;width:100%;font:12px monospace;min-width:64px;padding:7px 3px;text-align:center;background:white;border:1px solid #bacbbe;border-radius:4px}
+.metric-matrix-table input:disabled{opacity:.65;background:#e5ece6}
+.metric-studio-preview{display:grid;gap:8px;max-height:200px;overflow:auto;padding:10px;margin-top:9px;background:white;border-radius:6px;font-size:12px}
+.metric-studio-preview code{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.metric-warning{color:#8e3c16}
+.metric-equation-preview{display:grid;gap:5px;padding:8px 0}
+.metric-equation-preview code{white-space:pre-wrap;overflow-wrap:anywhere}
+#metricDialog{width:min(92vw,840px);max-height:90vh;overflow:auto}
+@media(max-width:820px){#metricDialog{width:95vw}.inspector-section-050b{max-height:none}}
