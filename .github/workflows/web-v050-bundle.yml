@@ -1,10 +1,5 @@
 name: Tensoria Web 0.50 - native engine parity and standalone browser package
 on:
-  push:
-    branches: [development/web-v0.50]
-    paths:
-      - development/web-v0.50/**
-      - .github/workflows/web-v050-bundle.yml
   workflow_dispatch:
 permissions:
   contents: read
