@@ -3,6 +3,16 @@
 // Does not change the native project or the existing web/dist folder.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const here=__dirname;
+// Reconstruct the same LF overlays used by the verified macOS 0.50 release.
+const overlay=path.resolve(here,'../macos-v0.46lf/build.cjs');
+if(!fs.existsSync(overlay)){
+ const archive=path.resolve(here,'../macos-v0.50/v046lf-payload.tar.xz');
+ const digest=crypto.createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
+ if(digest!=='5e3b347988b33613bdfaffc5e1685da485e5ce75f73c490ff210da83f7adf4cc')
+  throw Error('Native v0.46LF overlay payload checksum mismatch');
+ require('node:child_process').execFileSync('tar',['-xJf',archive],{cwd:path.resolve(here,'../..')});
+ if(!fs.existsSync(overlay))throw Error('Native LF payload is incomplete');
+}
 const native=require('../macos-v0.50/build.cjs');
 const engine=path.join(native.to,'TensorWorksheetMac','Resources','Engine');
 const source=path.resolve(here,'../../web/dist');
