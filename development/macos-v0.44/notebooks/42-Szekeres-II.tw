@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "id": "f0440000-0000-4000-8000-00000000c389",
+  "title": "Tensoria v0.44 | Szekeres–Szafron clase II",
+  "cells": [
+    {
+      "id": "f0440000-0000-4000-8000-00000000c383",
+      "source": "# Clase II. Coordenadas (t,z,x,y). Phi solo depende de t. C=1/(1+k0*(x²+y²)/4).",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c384",
+      "source": "restart();",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c385",
+      "source": "loadmetric(szekeresII);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c386",
+      "source": "fieldcomponents(g);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c387",
+      "source": "# Esperado: g_xx=g_yy=Phi(t)^2*C^2 y beta_z=0. En el límite k0=0, lambda=0, U=V1=V2=0, W=1/2: g_zz=g_xx=g_yy=Phi(t)^2, FLRW plano. Las ecuaciones dinámicas NO se imponen automáticamente.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c388",
+      "source": "diff(Phi(t),z);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}

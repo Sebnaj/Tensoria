@@ -1,0 +1,17 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { build } = require('../macos-v0.38/build.cjs');
+const result = build();
+const project = result.project;
+const source = fs.readFileSync(project, 'utf8');
+const versions = source.match(/MARKETING_VERSION\s*=\s*0\.38\.0;/g) || [];
+if (versions.length !== 2) throw Error('Expected two v0.38 marketing-version entries');
+fs.writeFileSync(project, source.replace(/MARKETING_VERSION\s*=\s*0\.38\.0;/g, 'MARKETING_VERSION = 0.38.1;'));
+const packageFile = path.join(result.to, 'package-dmg.sh');
+let packageSource = fs.readFileSync(packageFile, 'utf8');
+if (!packageSource.includes('Tensoria-v0.38-${MACHINE}-unsigned.dmg')) throw Error('Unexpected v0.38 DMG filename');
+packageSource = packageSource.replace('Tensoria-v0.38-${MACHINE}-unsigned.dmg', 'Tensoria-v0.38b-${MACHINE}-unsigned.dmg');
+packageSource = packageSource.replace("Tensoria 0.38'","Tensoria 0.38b'");
+fs.writeFileSync(packageFile, packageSource);
+console.log('Tensoria v0.38b preview prepared: ' + result.to);

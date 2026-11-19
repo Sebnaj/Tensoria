@@ -1,5 +1,5 @@
 /* Browser-specific scientific tool panels, searchable Help 2.0 and provisional localization.
- * Mathematical commands and state live in the shared v0.36 engine modules. */
+ * Mathematical commands and state live in the unchanged native v0.50 engine modules. */
 (function(){
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -7,10 +7,10 @@ const lang=byId('uiLanguage'),level=byId('symbolicLevel');
 lang.value=localStorage.getItem('tensoria-ui-language')||'auto';
 level.value=localStorage.getItem('tensoria-simplification')||'basic';
 const labels={
- en:{run:'▶   Run all',affected:'Run affected',newWorksheet:'New',saveWorksheet:'Save worksheet',import:'Import',export:'Export ↓',helpNav:'⌘   Command reference',metricsNav:'g   Popular metrics',toolsNav:'∑   Scientific tools',settingsNav:'⚙   Settings'},
- es:{run:'▶   Ejecutar todo',affected:'Ejecutar dependientes',newWorksheet:'Nuevo',saveWorksheet:'Guardar worksheet',import:'Importar',export:'Exportar ↓',helpNav:'⌘   Referencia de comandos',metricsNav:'g   Métricas populares',toolsNav:'∑   Herramientas científicas',settingsNav:'⚙   Preferencias'},
- fr:{run:'▶   Tout exécuter',affected:'Exécuter les dépendances',newWorksheet:'Nouveau',saveWorksheet:'Enregistrer la feuille',import:'Importer',export:'Exporter ↓',helpNav:'⌘   Référence des commandes',metricsNav:'g   Métriques usuelles',toolsNav:'∑   Outils scientifiques',settingsNav:'⚙   Paramètres'},
- hi:{run:'▶   सब चलाएँ',affected:'निर्भर गणनाएँ चलाएँ',newWorksheet:'नया',saveWorksheet:'वर्कशीट सहेजें',import:'आयात करें',export:'निर्यात करें ↓',helpNav:'⌘   कमांड संदर्भ',metricsNav:'g   प्रमुख मेट्रिक',toolsNav:'∑   वैज्ञानिक उपकरण',settingsNav:'⚙   सेटिंग्स'}
+ en:{run:'▶   Run all',affected:'Run affected',newWorksheet:'New',saveWorksheet:'Save worksheet',import:'Import',export:'Export ↓',helpNav:'⌘   Command reference',metricsNav:'g   Metric Studio',toolsNav:'∑   Scientific tools',settingsNav:'⚙   Settings'},
+ es:{run:'▶   Ejecutar todo',affected:'Ejecutar dependientes',newWorksheet:'Nuevo',saveWorksheet:'Guardar worksheet',import:'Importar',export:'Exportar ↓',helpNav:'⌘   Referencia de comandos',metricsNav:'g   Metric Studio',toolsNav:'∑   Herramientas científicas',settingsNav:'⚙   Preferencias'},
+ fr:{run:'▶   Tout exécuter',affected:'Exécuter les dépendances',newWorksheet:'Nouveau',saveWorksheet:'Enregistrer la feuille',import:'Importer',export:'Exporter ↓',helpNav:'⌘   Référence des commandes',metricsNav:'g   Studio des métriques',toolsNav:'∑   Outils scientifiques',settingsNav:'⚙   Paramètres'},
+ hi:{run:'▶   सब चलाएँ',affected:'निर्भर गणनाएँ चलाएँ',newWorksheet:'नया',saveWorksheet:'वर्कशीट सहेजें',import:'आयात करें',export:'निर्यात करें ↓',helpNav:'⌘   कमांड संदर्भ',metricsNav:'g   मेट्रिक स्टूडियो',toolsNav:'∑   वैज्ञानिक उपकरण',settingsNav:'⚙   सेटिंग्स'}
 };
 function translate(){const chosen=lang.value,language=chosen==='auto'?(navigator.language||'en').slice(0,2):chosen,words=labels[language]||labels.en;document.documentElement.lang=language;for(const [id,text] of Object.entries(words))if(byId(id))byId(id).textContent=text;}
 lang.onchange=()=>{localStorage.setItem('tensoria-ui-language',lang.value);translate()};level.onchange=()=>localStorage.setItem('tensoria-simplification',level.value);translate();

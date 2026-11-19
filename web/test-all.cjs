@@ -1,7 +1,9 @@
-/* Tensoria Web v0.2 compatible suite; legacy v0.9 tests remain archived. */
+// Tensoria Web 0.50 — verified distribution regression.
+'use strict';
 const {spawnSync}=require('node:child_process');
-const files=['test.cjs','test-dependencies.cjs','test-equations.cjs','test-history.cjs','test-tensors.cjs','test-session.cjs','test-server.cjs','test-web36-parity.cjs','test-web-worker.cjs','test-portable.cjs','test-tw-roundtrip.cjs'];
-for(const file of files){const result=spawnSync(process.execPath,[file],{cwd:__dirname,encoding:'utf8',timeout:60000});
- if(result.status!==0){process.stderr.write((result.stdout||'')+(result.stderr||''));process.exit(result.status||1);}
- console.log(file+': '+(result.stdout||'').trim().split('\n').at(-1));}
-console.log('Tensoria Web v0.2: '+files.length+' suites passed.');
+for(const test of ['tests/test-integrity-050b.cjs','tests/test-engine-050b.cjs','tests/test-portable-050b.cjs']){
+ const r=spawnSync(process.execPath,[test],{cwd:__dirname,encoding:'utf8',timeout:120000,maxBuffer:2*1024*1024});
+ if(r.status!==0){process.stderr.write((r.stdout||'')+(r.stderr||''));process.exit(r.status||1);}
+ process.stdout.write((r.stdout||'').trim()+'\n');
+}
+console.log('PASS Tensoria Web 0.50 local tests.');

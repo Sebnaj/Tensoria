@@ -1,61 +1,69 @@
-# Tensoria Web v0.2 — Windows / Linux / Mac
+# Tensoria Web 0.50 — inicio rápido
 
-Uses the same mathematical engine modules as Tensoria macOS v0.36. Requires Node.js installed; starts a local server at http://127.0.0.1:8765/.
+**Tensoria Web** permite trabajar con álgebra simbólica, tensores y geometría diferencial desde el navegador, en **macOS, Windows o Linux**. Los cálculos se realizan localmente con JavaScript y SymEngine WebAssembly; no hace falta crear una cuenta ni instalar Xcode.
 
-For complete feature and validation notes, see README-WEB-PARITY.md.
+> **Empieza aquí (2 minutos).** Para detalles matemáticos y funciones avanzadas consulta el [Manual completo](MANUAL.md). Para macOS nativo, ve a [Tensoria macOS 0.50](../macos/README.md).
 
-# Tensor Worksheet v0.9 — start here
+## 1. Instalar y abrir
 
-## Launch on your Mac
+1. Instala **Node.js** (versión LTS): <https://nodejs.org/>. Si `node --version` muestra un número, ya está instalado.
+2. Descarga el **paquete completo de Tensoria Web 0.50** y descomprímelo. Mantén junta toda la carpeta: `dist/`, `server.cjs` y los lanzadores.
+3. Arranca según tu sistema:
+   - **macOS:** abre Terminal en la carpeta y ejecuta `bash Start-Tensor.command`.
+   - **Windows:** haz doble clic en `Start-Tensoria-Windows.cmd`.
+   - **Linux:** ejecuta `sh Start-Tensoria-Linux.sh`.
+4. Si no se abre solo, visita **http://127.0.0.1:8765/**. Deja abierta la Terminal/ventana del servidor mientras uses Tensoria.
 
-1. Export a backup from your existing worksheet before updating.
-2. Stop its Terminal server with Control+C.
-3. Extract the entire new ZIP. Keep the folder together.
-4. Open Terminal, type `cd `, drag the extracted TensorWorksheet-v0.9 folder into Terminal, and press Return.
-5. Run `node server.cjs` and open http://127.0.0.1:8765/ if it does not open automatically.
-6. Keep Terminal running; Control+C stops the server.
+**¿Usas el código fuente de GitHub?** Desde la raíz del repositorio ejecuta `cd web && node server.cjs`. No uses `dist/index.html` directamente con `file://`: el motor necesita el servidor local.
 
-Your existing Node installation is sufficient if it runs the previous package. No npm install, Python, administrator privileges or online calculation service is required. The optional Start-Tensor.command file is included. This package is a local web application, not a signed native app or DMG.
+## 2. Tu primer cálculo (30 segundos)
 
-## Bring existing worksheets
+Pulsa **+ Add cell**, escribe y ejecuta con **Run cell** o **⌘ Enter** (en Windows/Linux, **Ctrl Enter**):
 
-Use the same browser, address and port as before. The single-worksheet v0.7 save is imported. The supplied tabbed patch's `tensor-worksheets-v2` source collection is migrated into separate saved worksheets; its original storage is retained. Calculations from that patch were held only in memory, so migrated source must be run once to build saved outputs.
+```text
+loadmetric(sphere2);
+scalar();
+```
 
-Older JSON worksheet exports are accepted. New exports contain source, successful outputs, definitions, dependencies, geometry caches, result history and custom metric presets. A damaged or incompatible session is rejected and its source retained for Run all. Conflicting custom preset names in an imported file are rejected rather than overwriting an existing definition.
-
-## Save and recover
-
-- **Save worksheet** or **Command+Option+S** saves source and the current symbolic session in this browser.
-- **Export** downloads a portable JSON backup. Use this for moving to another computer/browser and for durable backups outside browser storage.
-- Worksheets autosave. Reloading restores the last completed session, and recent source edits are recovered from a separate draft when available.
-- **Recover previous save** opens the previous saved checkpoint as a separate worksheet.
-- Tabs switch between saved worksheets. Double-click a tab to rename it. Close hides a tab; the worksheet remains in the Saved worksheets menu.
-- New and Duplicate create separate worksheets. Definitions are isolated between them.
-
-Closing or clearing browser storage removes browser-local data. Private browsing and storage quotas can prevent persistence; the app reports save failures. An in-progress calculation and transient error messages are not resumed after closing the browser. If another tab edits the same worksheet, stale writes are rejected; duplicate or export your work before switching.
-
-## Shortcuts
-
-Open **Keyboard shortcuts**, below Command reference, to customize them. Mod means Command on Mac and Control elsewhere.
-
-| Action | Mac default |
-|---|---|
-| Run selected cell | Command+Enter |
-| Run all | Command+Shift+Enter |
-| Run affected | Command+Option+Enter |
-| Save worksheet | Command+Option+S |
-| Insert above | Command+J |
-| Insert below | Command+K |
-| New worksheet | Command+Option+N |
-
-A browser or operating system may reserve a combination; remap it if necessary. The corresponding buttons remain available.
-
-## Popular metrics
-
-Open Popular metrics below Keyboard shortcuts, then choose or create a preset. Insert its command into a cell and execute it:
+**Resultado esperado:** `2` (escalar de curvatura de la esfera unitaria). También puedes probar:
 
 ```text
 loadmetric(minkowskicart);
+fieldcomponents(Einstein);
 ```
 
-See WORKFLOW.md for built-in names and custom presets. For a quick curvature demonstration, open example 10, Curvature tensors.
+Este segundo ejemplo produce una matriz de ceros. Ejecútalo **en una hoja nueva** o usa `restart()` antes de cambiar de sistema de coordenadas.
+
+## 3. Lo más importante de la interfaz
+
+- **New / hojas:** cada hoja mantiene sus propias definiciones y métricas.
+- **Metric Studio / Popular metrics:** carga Kerr, FLRW, Schwarzschild y otros ejemplos; también permite crear métricas personalizadas y asociar ecuaciones.
+- **+ Text:** crea una celda Markdown. Escribe `$x$` o `$$R_{\mu\nu}$$` para matemáticas. Doble clic para volver a editar.
+- **Convert to Markdown / Calculation:** botón de la celda. Puedes configurar sus combinaciones en **Keyboard shortcuts**; algunas teclas están reservadas por Safari y otros navegadores.
+- **Objects, History, Performance:** inspecciona objetos del motor, recupera resultados anteriores y ve los tiempos registrados.
+- **Stop:** interrumpe un cálculo prolongado. Si detienes un cálculo, confirma que la hoja ha conservado sus resultados anteriores y continúa trabajando.
+
+## 4. Guardar y transportar tu trabajo
+
+Tensoria guarda hojas en **este navegador**, pero eso **no equivale a una copia de seguridad**. Utiliza **Save worksheet** y, al terminar, **Export .tw** o **Export JSON**. Guarda esos archivos fuera del navegador. Puedes importar `.tw` para intercambiar hojas con Tensoria macOS; si un estado simbólico antiguo no puede restaurarse, preservará el código y podrá requerir **Run all**.
+
+## 5. Problemas frecuentes
+
+| Síntoma | Solución rápida |
+| --- | --- |
+| `node: command not found` | Instala Node.js LTS y vuelve a abrir Terminal. |
+| `EADDRINUSE` / puerto 8765 ocupado | Cierra el servidor anterior con **Ctrl+C**. |
+| Página en blanco o archivos sin cargar | Inicia con `node server.cjs`; usa `http://127.0.0.1:8765/`, no `file://`. |
+| Una métrica no se puede cargar | Abre una hoja nueva, o ejecuta `restart()` para cambiar de coordenadas. |
+| Los atajos no responden en Safari | Reasígnalos en **Keyboard shortcuts** o usa los botones. |
+| Cálculo de Kerr muy costoso | Usa **Stop**; operaciones simbólicas grandes pueden exceder los límites de memoria/expresiones. |
+| Cambié de navegador y perdí mis hojas | Importa tu respaldo `.tw` o JSON. El almacenamiento de un navegador no se comparte con otro. |
+
+## Leer más
+
+- [Manual completo de Tensoria Web 0.50](MANUAL.md): sintaxis, tensores, métricas, ecuaciones, preferencias y límites.
+- [Compatibilidad web ↔ macOS](README-WEB-PARITY.md): qué comparten las aplicaciones y qué no.
+- [Referencias matemáticas](TENSORS.md) · [Curvatura](CURVATURE.md) · [Flujo de trabajo](WORKFLOW.md).
+- [Pruebas y alcance de esta versión](QA-050.md).
+
+**Estado:** versión de trabajo 0.50 validada en los casos descritos; no es un CAS general ni sustituye automáticamente Maple, Mathematica o xAct. No se exige conexión externa para calcular en local.

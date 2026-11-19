@@ -1,73 +1,69 @@
-# Tensoria Web v0.2 — mathematical compatibility with Tensoria macOS v0.36
+# Tensoria Web 0.50 — inicio rápido
 
-**Web preview, not a certified stable v1.0.** Runs locally on Windows, Linux and macOS using Node.js and the browser. No account or hosted backend is needed. The calculation engine modules are copied directly from Tensoria macOS v0.36 and execute in a cancellable browser Worker.
+**Tensoria Web** permite trabajar con álgebra simbólica, tensores y geometría diferencial desde el navegador, en **macOS, Windows o Linux**. Los cálculos se realizan localmente con JavaScript y SymEngine WebAssembly; no hace falta crear una cuenta ni instalar Xcode.
 
-Start: Windows `Start-Tensoria-Windows.cmd` · Linux `Start-Tensoria-Linux.sh` · macOS `node server.cjs`.
-Open http://127.0.0.1:8765/.
+> **Empieza aquí (2 minutos).** Para detalles matemáticos y funciones avanzadas consulta el [Manual completo](MANUAL.md). Para macOS nativo, ve a [Tensoria macOS 0.50](../macos/README.md).
 
-Includes tensor calculus through v0.36 (Weyl, GR operators, geodesics, Lie, Killing), Algebra Trail result reuse, Help categories, metrics library, saved sessions, web themes, basic language selection and `.tw` import/export.
+## 1. Instalar y abrir
 
-See **README-WEB-PARITY.md** for the detailed feature and limitation matrix. Test with `node test-all.cjs`.
+1. Instala **Node.js** (versión LTS): <https://nodejs.org/>. Si `node --version` muestra un número, ya está instalado.
+2. Descarga el **paquete completo de Tensoria Web 0.50** y descomprímelo. Mantén junta toda la carpeta: `dist/`, `server.cjs` y los lanzadores.
+3. Arranca según tu sistema:
+   - **macOS:** abre Terminal en la carpeta y ejecuta `bash Start-Tensor.command`.
+   - **Windows:** haz doble clic en `Start-Tensoria-Windows.cmd`.
+   - **Linux:** ejecuta `sh Start-Tensoria-Linux.sh`.
+4. Si no se abre solo, visita **http://127.0.0.1:8765/**. Deja abierta la Terminal/ventana del servidor mientras uses Tensoria.
 
-# Tensor Worksheet v0.9 local
+**¿Usas el código fuente de GitHub?** Desde la raíz del repositorio ejecuta `cd web && node server.cjs`. No uses `dist/index.html` directamente con `file://`: el motor necesita el servidor local.
 
-A local browser worksheet powered by SymEngine 0.11.2 WebAssembly. This combined release includes the five requested improvements and the supplied worksheet-tab patch's workflow, plus configurable keyboard shortcuts and named metric presets. No Python runtime or npm packages are required. Start with START-HERE.md.
+## 2. Tu primer cálculo (30 segundos)
 
-## What's included
-
-- Indexed Riemann, Ricci, Einstein and Weyl tensors, scalar curvature, and the Kretschmann invariant. Numeric and coordinate-name components, raising/lowering and contractions use the existing tensor syntax.
-- Geometry regression tests: flat spherical coordinates, unit sphere, FLRW, Schwarzschild and a non-diagonal flat metric; symmetries, contractions, metric compatibility, algebraic Bianchi identities, differential Bianchi identity on the sphere, and Weyl traces.
-- Improved rational cancellation using common denominator factors and exact sparse polynomial division; targeted trigonometric identities; common-factor extraction. General multivariate factorization and assumptions-aware simplification remain incomplete.
-- Conservative dependency tracking, outdated-result markers and Run affected. Structural changes, removed definitions, duplicate assignments and percent-history workflows may trigger a full rebuild.
-- Multiple named worksheets, complete symbolic-session persistence, JSON export/import, a previous-save recovery copy and source-draft recovery.
-- Save worksheet, configurable keyboard shortcuts, insertion above/below, and Popular metrics with user-defined named presets.
-
-## Run locally
-
-Extract the complete package. In Terminal, change into TensorWorksheet-v0.9 and run:
-
-```sh
-node server.cjs
-```
-
-The app opens at http://127.0.0.1:8765/ . Keep Terminal running. Control+C stops the server. The optional Start-Tensor.command launcher is also included. Keep the entire folder together. The server binds only to localhost and serves dist; calculations and worksheet persistence are in the browser. All WASM, typesetting, fonts and scripts are bundled for offline use after Node and the package are installed.
-
-## Quick example
+Pulsa **+ Add cell**, escribe y ejecuta con **Run cell** o **⌘ Enter** (en Windows/Linux, **Ctrl Enter**):
 
 ```text
-loadmetric(schwarzschild);
-Riemann{^t _r _t _r};
-Ricci{_a _b};
-Weyl{_t _r _t _r};
+loadmetric(sphere2);
 scalar();
-cancel(kretschmann()-48*M^2/r^6);
 ```
 
-The final expression returns zero. See CURVATURE.md for the sign convention. loadmetric initializes the coordinate frame; use restart before loading a preset with different coordinates. M remains symbolic unless assigned before loading the metric.
+**Resultado esperado:** `2` (escalar de curvatura de la esfera unitaria). También puedes probar:
 
-## Shortcuts and saving
+```text
+loadmetric(minkowskicart);
+fieldcomponents(Einstein);
+```
 
-Default Mac bindings: Command+Enter runs one cell, Command+Shift+Enter runs all, Command+Option+Enter runs affected cells, Command+Option+S saves, Command+J inserts above, Command+K inserts below, Command+Option+N opens a new worksheet. Control replaces Command on other platforms.
+Este segundo ejemplo produce una matriz de ceros. Ejecútalo **en una hoja nueva** o usa `restart()` antes de cambiar de sistema de coordenadas.
 
-Keyboard shortcuts appears directly below Command reference. Bindings can be edited, captured from a keypress, disabled, or reset. Browser/OS-reserved combinations might never reach a web page; choose another binding in that case. Save worksheet writes a full session to this browser; Export creates a portable JSON file. Browser autosave is not a disk backup.
+## 3. Lo más importante de la interfaz
 
-## Documentation
+- **New / hojas:** cada hoja mantiene sus propias definiciones y métricas.
+- **Metric Studio / Popular metrics:** carga Kerr, FLRW, Schwarzschild y otros ejemplos; también permite crear métricas personalizadas y asociar ecuaciones.
+- **+ Text:** crea una celda Markdown. Escribe `$x$` o `$$R_{\mu\nu}$$` para matemáticas. Doble clic para volver a editar.
+- **Convert to Markdown / Calculation:** botón de la celda. Puedes configurar sus combinaciones en **Keyboard shortcuts**; algunas teclas están reservadas por Safari y otros navegadores.
+- **Objects, History, Performance:** inspecciona objetos del motor, recupera resultados anteriores y ve los tiempos registrados.
+- **Stop:** interrumpe un cálculo prolongado. Si detienes un cálculo, confirma que la hoja ha conservado sus resultados anteriores y continúa trabajando.
 
-- START-HERE.md: launch, updating, migration, saving and recovery.
-- TENSORS.md: component tensor syntax and limits.
-- CURVATURE.md: indexed curvature, convention, examples and validation.
-- WORKFLOW.md: dependencies, shortcuts, named presets and session semantics.
+## 4. Guardar y transportar tu trabajo
 
-## Tests
+Tensoria guarda hojas en **este navegador**, pero eso **no equivale a una copia de seguridad**. Utiliza **Save worksheet** y, al terminar, **Export .tw** o **Export JSON**. Guarda esos archivos fuera del navegador. Puedes importar `.tw` para intercambiar hojas con Tensoria macOS; si un estado simbólico antiguo no puede restaurarse, preservará el código y podrá requerir **Run all**.
 
-Run `node test-all.cjs` in this folder. Tests use the same modules and real WASM engine as the worker. The validation log is included. Browser QA covers component output, dependencies, restoration, tabs, saving, shortcut remapping, cell insertion and custom metric persistence. Physical Mac/Safari testing has not been performed. No performance comparison with Maple or a native build is claimed.
+## 5. Problemas frecuentes
 
-## Limits
+| Síntoma | Solución rápida |
+| --- | --- |
+| `node: command not found` | Instala Node.js LTS y vuelve a abrir Terminal. |
+| `EADDRINUSE` / puerto 8765 ocupado | Cierra el servidor anterior con **Ctrl+C**. |
+| Página en blanco o archivos sin cargar | Inicia con `node server.cjs`; usa `http://127.0.0.1:8765/`, no `file://`. |
+| Una métrica no se puede cargar | Abre una hoja nueva, o ejecuta `restart()` para cambiar de coordenadas. |
+| Los atajos no responden en Safari | Reasígnalos en **Keyboard shortcuts** o usa los botones. |
+| Cálculo de Kerr muy costoso | Usa **Stop**; operaciones simbólicas grandes pueden exceder los límites de memoria/expresiones. |
+| Cambié de navegador y perdí mis hojas | Importa tu respaldo `.tw` o JSON. El almacenamiento de un navegador no se comparte con otro. |
 
-Dimensions 2–4; user tensor rank 1–4. Rank-4 tensors cannot receive a derivative slot through the public indexed syntax yet. Weyl is rejected in 2D, computed in 3D/4D. The connection is metric-compatible and torsion-free. No custom connections, tensor densities, integration, limits, general assumptions or complete Maple semantics. Polynomial cancellation has bounded work limits and is not a general multivariate GCD algorithm. Original denominator restrictions remain applicable; branch conditions are not exhaustively reconstructed after cancellation. The 30-second worker timeout remains. This version has not been validated for arbitrary research metrics.
+## Leer más
 
-## Architecture and provenance
+- [Manual completo de Tensoria Web 0.50](MANUAL.md): sintaxis, tensores, métricas, ecuaciones, preferencias y límites.
+- [Compatibilidad web ↔ macOS](README-WEB-PARITY.md): qué comparten las aplicaciones y qué no.
+- [Referencias matemáticas](TENSORS.md) · [Curvatura](CURVATURE.md) · [Flujo de trabajo](WORKFLOW.md).
+- [Pruebas y alcance de esta versión](QA-050.md).
 
-`kernel.js` is the restricted expression parser and WASM bridge; `tensors.js` handles indexed components; `rational.js`, `algebra.js` and `curvature.js` provide the new calculations; `metrics.js` handles named presets. `session.js` tracks dependencies and serializes symbolic state without serializing WASM memory. `worker.js` executes off the UI thread. `storage.js` stores worksheets and recovery copies in IndexedDB. `migration.js` imports the supplied patch's source-only worksheet collection, retaining its original local storage.
-
-WASM reports SymEngine 0.11.2. It was obtained from https://github.com/CrispStrobe/CrispCalc/tree/main/web on 2026-11-02. Sources/build recipes: https://github.com/CrispStrobe/math-stack-ios-builder and https://github.com/CrispStrobe/symbolic_math_bridge. Wrapper source previously inspected at d6aa6781ae7875d335b2a06f75cd43ea87f9efc3; the binary has additional functionality relative to that source, so a locally reproducible binary build is not claimed. Dependency notices and KaTeX licenses remain in dist/vendor. Own worksheet code is under AGPL-3.0; see LICENSE.
+**Estado:** versión de trabajo 0.50 validada en los casos descritos; no es un CAS general ni sustituye automáticamente Maple, Mathematica o xAct. No se exige conexión externa para calcular en local.

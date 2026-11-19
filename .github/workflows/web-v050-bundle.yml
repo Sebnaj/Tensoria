@@ -1,0 +1,56 @@
+name: Tensoria Web 0.50 - native engine parity and standalone browser package
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Existing browser mathematical regressions
+        run: node web/test-all.cjs
+      - name: Build exact 0.50 engine and browser interface
+        run: node development/web-v0.50/build.cjs
+      - name: Browser Worker parity and functional tests
+        run: node development/web-v0.50/test-preview-050.cjs
+      - name: Create independent Tensoria Web 0.50 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/Tensoria-Web-v0.50/dist"
+          cp -R development/web-v0.50/.preview/. "$RUNNER_TEMP/Tensoria-Web-v0.50/dist/"
+          cp web/server.cjs web/Start-Tensor.command web/Start-Tensoria-Linux.sh web/Start-Tensoria-Windows.cmd "$RUNNER_TEMP/Tensoria-Web-v0.50/"
+          cat > "$RUNNER_TEMP/Tensoria-Web-v0.50/LEEME.txt" <<'TXT'
+          TENSORIA WEB v0.50 - Distribucion independiente para navegador
+          1. Descomprime el ZIP completo.
+          2. Mac: ejecuta bash Start-Tensor.command (o doble clic tras autorizar el archivo).
+             Windows: Start-Tensoria-Windows.cmd
+             Linux: sh Start-Tensoria-Linux.sh
+          3. Abre http://127.0.0.1:8765/ si no se abre automáticamente.
+          4. Deja abierta la ventana de Terminal hasta terminar; Ctrl+C detiene el servidor.
+
+          Necesita Node.js, pero no Xcode, Python, npm ni internet.
+          Copia de seguridad: Exportar .tw o JSON desde el navegador.
+          El motor matematico y SymEngine WASM son exactamente los de Tensoria macOS v0.50.
+          La interfaz web utiliza componentes del navegador, no SwiftUI/AppKit.
+          Las ecuaciones asociadas se definen como eqF := F(x) = 1+x^2.
+          Solo sirve contenido en 127.0.0.1; no se envian calculos a servidores.
+          TXT
+          cd "$RUNNER_TEMP"
+          zip -qr "$GITHUB_WORKSPACE/Tensoria-Web-v0.50-completo.zip" Tensoria-Web-v0.50
+          cd "$GITHUB_WORKSPACE"
+          sha256sum Tensoria-Web-v0.50-completo.zip > Tensoria-Web-v0.50-completo.zip.sha256
+          unzip -t Tensoria-Web-v0.50-completo.zip | tail -2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tensoria-Web-v0.50-browser-completo
+          path: |
+            Tensoria-Web-v0.50-completo.zip
+            Tensoria-Web-v0.50-completo.zip.sha256
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "f0440000-0000-4000-8000-00000000c376",
+  "title": "Tensoria v0.44 | LTB — polvo esférico",
+  "cells": [
+    {
+      "id": "f0440000-0000-4000-8000-00000000c371",
+      "source": "# LTB comóvil. Coordenadas (t,r,theta,phi). R=R(t,r) y k=k(r) no están sujetos automáticamente a ecuaciones de evolución.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c372",
+      "source": "restart();",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c373",
+      "source": "loadmetric(ltb);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c374",
+      "source": "fieldcomponents(g);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c375",
+      "source": "# Esperado: g_rr=(diff(R(t,r),r))^2/(1-k(r)), g_theta theta=R(t,r)^2. Masa de Misner-Sharp geométrica M_MS=R/2*(diff(R,t)^2+k(r)). En general NO se deben imponer G_ab=0 ni rho=0. Se asumen regiones sin degeneración R_r=0 ni 1-k=0.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}

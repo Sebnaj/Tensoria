@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'equations-040.js'),'utf8');
+assert.match(src,/class Equations040 extends Parent/);
+assert.match(src,/candidate solution could not be verified/);
+assert.match(src,/singular system/);
+assert.match(src,/n>6/);
+const builder=fs.readFileSync(path.join(__dirname,'build.cjs'),'utf8');
+assert.match(builder,/equations-040/);
+assert.match(builder,/0\.40\.0/);
+console.log('v0.40 overlay structural smoke tests passed; runtime WASM and macOS tests still required.');

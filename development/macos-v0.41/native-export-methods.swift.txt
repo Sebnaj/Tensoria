@@ -1,0 +1,150 @@
+    // Shared TeX source for editable export and, when MacTeX is installed, typeset PDF.
+    private func latexEscape041(_ value: String) -> String {
+        let special: [Character: String] = [
+            "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "%": "\\%",
+            "$": "\\$", "&": "\\&", "#": "\\#", "_": "\\_",
+            "^": "\\textasciicircum{}", "~": "\\textasciitilde{}"
+        ]
+        return value.map { special[$0] ?? String($0) }.joined()
+    }
+    private func latexCode041(_ value: String) -> String {
+        // A malformed/user-authored cell must never close the verbatim environment.
+        return value.replacingOccurrences(of: "\\end{Verbatim}", with: "[end of verbatim removed]")
+    }
+    private func latexSource041(_ document: WorksheetDocument) -> String {
+        var lines: [String] = [
+            "\\documentclass[11pt]{article}",
+            "\\usepackage[utf8]{inputenc}",
+            "\\usepackage[T1]{fontenc}",
+            "\\usepackage[margin=2cm]{geometry}",
+            "\\usepackage{amsmath,amssymb}",
+            "\\usepackage{fancyvrb}",
+            "\\allowdisplaybreaks",
+            "\\begin{document}",
+            "\\section*{\(latexEscape041(document.title))}"
+        ]
+        for (n, cell) in document.cells.enumerated() {
+            lines.append("\\subsection*{Cell \(n + 1)}")
+            if cell.kind == .text {
+                lines.append(latexEscape041(cell.source).replacingOccurrences(of: "\n", with: "\n\n"))
+                continue
+            }
+            lines.append("\\begin{Verbatim}[fontsize=\\small]")
+            lines.append(latexCode041(cell.source))
+            lines.append("\\end{Verbatim}")
+            if cell.stale { lines.append("\\textit{Saved result (not recomputed).}") }
+            for result in cell.results {
+                let math = result.latex
+                let dangerous = [
+                    "\\input", "\\include", "\\write", "\\openout",
+                    "\\catcode", "\\usepackage", "\\newcommand",
+                    "\\begin{document}", "\\end{document}"
+                ]
+                if !math.isEmpty && math.count <= 120000 &&
+                    !dangerous.contains(where: { math.lowercased().contains($0.lowercased()) }) {
+                    lines.append("\\[\n\(math)\n\\]")
+                } else {
+                    lines.append("\\begin{Verbatim}[fontsize=\\small]")
+                    lines.append(latexCode041(result.value))
+                    lines.append("\\end{Verbatim}")
+                }
+                if !result.conditions.isEmpty {
+                    lines.append("\\textit{Conditions:} \(latexEscape041(result.conditions.joined(separator: ", ")))")
+                }
+            }
+            if let error = cell.error {
+                lines.append("\\textbf{Error:} \(latexEscape041(error))")
+            }
+        }
+        lines.append("\\end{document}")
+        return lines.joined(separator: "\n") + "\n"
+    }
+    func exportLaTeX() {
+        guard let document = current else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "tex") ?? .plainText]
+        panel.nameFieldStringValue = document.title + ".tex"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let text = latexSource041(document)
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            status = "Exported editable LaTeX · \(document.cells.count) cells"
+        } catch { showError(error) }
+    }
+    func exportPDF() {
+        guard let document = current else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.pdf]
+        panel.nameFieldStringValue = document.title + ".pdf"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        // Respect existing .tw worksheet state: exporting never evaluates or mutates cells.
+        let candidates = ["/Library/TeX/texbin/pdflatex", "/usr/texbin/pdflatex",
+                          "/opt/homebrew/bin/pdflatex", "/usr/local/bin/pdflatex"]
+        let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0) })
+        if let executable {
+            let source = latexSource041(document)
+            status = "Typesetting mathematical PDF…"
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let manager = FileManager.default
+                let folder = manager.temporaryDirectory.appendingPathComponent("Tensoria-PDF-\(UUID().uuidString)", isDirectory: true)
+                defer { try? manager.removeItem(at: folder) }
+                do {
+                    try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+                    let tex = folder.appendingPathComponent("worksheet.tex")
+                    try source.write(to: tex, atomically: true, encoding: .utf8)
+                    let process = Process()
+                    process.executableURL = URL(fileURLWithPath: executable)
+                    process.arguments = ["-no-shell-escape", "-interaction=nonstopmode",
+                                         "-halt-on-error", "-output-directory", folder.path, tex.path]
+                    process.currentDirectoryURL = folder
+                    process.standardOutput = FileHandle.nullDevice
+                    process.standardError = FileHandle.nullDevice
+                    let finished = DispatchSemaphore(value: 0)
+                    process.terminationHandler = { _ in finished.signal() }
+                    try process.run()
+                    if finished.wait(timeout: .now() + 60) == .timedOut {
+                        process.terminate()
+                        throw NSError(domain: "Tensoria", code: 41, userInfo: [NSLocalizedDescriptionKey: "PDF typesetting exceeded 60 seconds. Worksheet was not modified."])
+                    }
+                    guard process.terminationStatus == 0 else {
+                        throw NSError(domain: "Tensoria", code: 42, userInfo: [NSLocalizedDescriptionKey: "LaTeX compilation failed. Export .tex to inspect or correct the document; no PDF was overwritten."])
+                    }
+                    let compiled = folder.appendingPathComponent("worksheet.pdf")
+                    let bytes = try Data(contentsOf: compiled)
+                    try bytes.write(to: url, options: .atomic)
+                    DispatchQueue.main.async { [weak self] in self?.status = "Exported typeset PDF" }
+                } catch {
+                    DispatchQueue.main.async { [weak self] in self?.showError(error) }
+                }
+            }
+            return
+        }
+        // Preserve the old no-dependency export path. Make its loss of equation
+        // typesetting explicit rather than falsely claiming a mathematical PDF.
+        var contents = document.title + "\n\n"
+        for (n, cell) in document.cells.enumerated() {
+            contents += "[\(n + 1)] \(cell.kind == .text ? "TEXT " : "")\(cell.source)\n"
+            for result in cell.results {
+                contents += "    \(result.value)\n"
+                if !result.conditions.isEmpty { contents += "    Conditions: \(result.conditions.joined(separator: ", "))\n" }
+            }
+            if let error = cell.error { contents += "    ERROR: \(error)\n" }
+            contents += "\n"
+        }
+        let view = NSTextView(frame: NSRect(x: 0, y: 0, width: 540, height: 750))
+        view.string = contents
+        view.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
+        view.isVerticallyResizable = true
+        view.textContainer?.widthTracksTextView = true
+        guard let info = NSPrintInfo.shared.copy() as? NSPrintInfo else {
+            status = "PDF export failed: print settings unavailable"
+            return
+        }
+        info.jobDisposition = .save
+        info.dictionary()[NSPrintInfo.AttributeKey.jobSavingURL] = url
+        let operation = NSPrintOperation(view: view, printInfo: info)
+        operation.showsPrintPanel = false
+        operation.showsProgressPanel = true
+        if operation.run() { status = "Exported text-only PDF · install MacTeX for typeset mathematics" }
+        else { status = "PDF export cancelled or failed" }
+    }

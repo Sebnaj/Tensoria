@@ -1,0 +1,1 @@
+Tensoria 0.50 — cálculo tensorial simbólico, geometría diferencial y relatividad general. Aplicación nativa macOS y versión Web local para macOS, Windows y Linux.

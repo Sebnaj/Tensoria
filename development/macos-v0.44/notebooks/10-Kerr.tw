@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "f0440000-0000-4000-8000-00000000c36a",
+  "title": "Tensoria v0.44 | Kerr — Boyer-Lindquist",
+  "cells": [
+    {
+      "id": "f0440000-0000-4000-8000-00000000c365",
+      "source": "# Kerr. Coordenadas (t,r,theta,phi). Sigma=r^2+a^2*cos(theta)^2; Delta=r^2-2*M*r+a^2. Signature (-,+,+,+).",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c366",
+      "source": "restart();",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c367",
+      "source": "loadmetric(kerr);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c368",
+      "source": "fieldcomponents(g);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c369",
+      "source": "# Verificar: g_tphi=g_phit=-2*M*a*r*sin(theta)^2/Sigma; g_rr=Sigma/Delta. Determinante g=-Sigma^2*sin(theta)^2. Limite a=0 -> Schwarzschild. Curvatura (opcional): scalar()=0 y Ricci_ab=0; con M,a libres el cálculo puede ser costoso.\n# Para pruebas numéricas independientes: test-goldens-044.cjs.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}

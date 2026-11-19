@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "id": "f0440000-0000-4000-8000-00000000c35e",
+  "title": "Tensoria v0.44 | Schwarzschild — vacío",
+  "cells": [
+    {
+      "id": "f0440000-0000-4000-8000-00000000c358",
+      "source": "# Control: Schwarzschild exterior. Coordenadas (t,r,theta,phi). Firma (-,+,+,+). El tensor de Einstein debe anularse.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c359",
+      "source": "restart();",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c35a",
+      "source": "loadmetric(schwarzschild);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c35b",
+      "source": "fieldcomponents(g);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c35c",
+      "source": "# Resultado esperado: G_ab=0. Evitar r=0 y r=2M en coordenadas Schwarzschild. No es una prueba de Kerr con a arbitrario.",
+      "kind": "text",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    },
+    {
+      "id": "f0440000-0000-4000-8000-00000000c35d",
+      "source": "fieldequations(Einstein,0);",
+      "kind": "calculation",
+      "results": [],
+      "error": null,
+      "stale": false,
+      "collapsed": false
+    }
+  ]
+}
