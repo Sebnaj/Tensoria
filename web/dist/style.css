@@ -82,3 +82,9 @@ body[data-tensoria-theme="white"] .workspace{background:#fff;min-height:100vh}
 .metric-equation-preview code{white-space:pre-wrap;overflow-wrap:anywhere}
 #metricDialog{width:min(92vw,840px);max-height:90vh;overflow:auto}
 @media(max-width:820px){#metricDialog{width:95vw}.inspector-section-050b{max-height:none}}
+
+/* 0.51b: compact accessible cell-reordering controls */
+.cell-head .cell-move-051b{font-size:16px;padding:4px 7px;border:1px solid #dce8df;background:#f5faf5;border-radius:5px;line-height:1;min-width:25px}
+.cell-head .cell-move-051b:hover{background:#e5f0e7;color:#205039}
+.cell-head .cell-move-051b:disabled{opacity:.35;cursor:not-allowed}
+.cell-head{flex-wrap:wrap}

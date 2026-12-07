@@ -10,7 +10,7 @@ for(const file of ['worker.js','app.js','markdown-050.js','metrics-builtin-041.j
  new vm.Script(fs.readFileSync(path.join(out,file),'utf8'),{filename:file});
 }
 const html=fs.readFileSync(path.join(out,'index.html'),'utf8');
-for(const s of ['WEB · 0.51 DEV','metrics-builtin-041.js','markdown-050.js','metricAssociated'])assert.ok(html.includes(s),'Missing UI element: '+s);
+for(const s of ['WEB · 0.51b DEV','metrics-builtin-041.js','markdown-050.js','metricAssociated'])assert.ok(html.includes(s),'Missing UI element: '+s);
 assert.ok(!html.includes('macOS v0.36'),'Old engine identity in page');
 assert.ok(fs.readFileSync(path.join(out,'worker.js'),'utf8').includes('engine-046rc3.js'),'Missing the associated-equation engine');
 for(const f of ['symengine.wasm','symengine.js'])assert.deepEqual(fs.readFileSync(path.join(out,'vendor',f)),fs.readFileSync(path.join(engine,'vendor',f)));
@@ -62,5 +62,5 @@ async function scenario(name,sources,predicate){
  await scenario('Minkowski vacuum equations',['loadmetric(minkowskicart);','fieldequations(Einstein,0);'],r=>String(r.value).trim()==='[]');
  await scenario('Kerr associated definitions',['loadmetric(kerr);'],r=>String(r.value).includes('eqSigma')&&String(r.value).includes('ds^2'));
  await scenario('Coordinate named Christoffel',['loadmetric(sphere2);','christoffel(phi,theta,phi);'],r=>String(r.value).includes('theta'));
- console.log('PASS Tensoria Web 0.50: browser Web Worker with native WASM and symbolic engine.');
+ console.log('PASS Tensoria Web 0.51b: browser Web Worker with native WASM and symbolic engine.');
 })().catch(error=>{console.error(error.stack||error);process.exitCode=1;});

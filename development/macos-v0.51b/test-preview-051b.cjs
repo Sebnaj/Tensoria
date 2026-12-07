@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path'),cp=require('node:child_process');
+const {to}=require('./build.cjs');
+const engine=path.join(to,'TensorWorksheetMac/Resources/Engine');
+assert.deepEqual(fs.readFileSync(path.join(engine,'algebra-051b.js')),fs.readFileSync(path.join(__dirname,'algebra-051b.js')));
+const bridge=fs.readFileSync(path.join(engine,'bridge.cjs'),'utf8');
+assert(bridge.includes("'algebra-051b','session'"));assert(!bridge.includes("'algebra-051','session'"));
+const swift=fs.readFileSync(path.join(to,'TensorWorksheetMac/TensorWorksheetMacApp.swift'),'utf8');
+for(const name of ['func moveCell(_ cellID: UUID, by offset: Int)','model.moveCell(cell.id, by: -1)','model.moveCell(cell.id, by: 1)','invalidateSymbolicState(documentIndex: i)','0.51b DEV'])assert(swift.includes(name),name);
+if(process.platform==='darwin')cp.execFileSync('xcrun',['swiftc','-frontend','-parse',path.join(to,'TensorWorksheetMac/TensorWorksheetMacApp.swift')],{stdio:'inherit'});
+console.log('PASS: macOS source overlay contains matching 0.51b algebra, source reorder controls, version markers; '+(process.platform==='darwin'?'Swift syntax checked':'Swift requires local macOS compilation')+'.');

@@ -1,3 +1,5 @@
+> **Tensoria 0.51b development branch:** start with [the 0.51b development guide](README-051B-DEV.md). The stable documentation below remains for Tensoria 0.50.
+
 # Tensoria 0.50
 
 **Symbolic tensor calculus, differential geometry, and general relativity.** Tensoria is available as a native macOS app and as a local browser application for macOS, Windows, and Linux.

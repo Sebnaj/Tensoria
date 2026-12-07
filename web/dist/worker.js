@@ -1,13 +1,13 @@
-/* Tensoria Web 0.51 development: native macOS v0.50 mathematical modules, unchanged.
+/* Tensoria Web 0.51b development: native macOS v0.50 mathematical modules, unchanged.
  * Each message executes sequentially; first error halts Run All. Kill this worker to stop.
  */
-importScripts('vendor/symengine.js','rational.js','kernel.js','tensors.js','curvature.js','tensor-extensions.js','algebra.js','metrics.js','metrics-builtin-041.js','algebra-032a.js','algebra-033.js','geometry-audit-034.js','gr-operators-035.js','gr-dynamics-036.js','gr-verification-037.js','algebra-038.js','equations-040.js','field-equations-041.js','math-043.js','engine-046.js','engine-046rc2.js','engine-046rc3.js','algebra-051.js','session.js','scientific-tools.js');
+importScripts('vendor/symengine.js','rational.js','kernel.js','tensors.js','curvature.js','tensor-extensions.js','algebra.js','metrics.js','metrics-builtin-041.js','algebra-032a.js','algebra-033.js','geometry-audit-034.js','gr-operators-035.js','gr-dynamics-036.js','gr-verification-037.js','algebra-038.js','equations-040.js','field-equations-041.js','math-043.js','engine-046.js','engine-046rc2.js','engine-046rc3.js','algebra-051b.js','session.js','scientific-tools.js');
 let kernel,session,locked=false;
 const ready=SymEngineModule({locateFile:p=>new URL('vendor/'+p,self.location.href).href}).then(m=>{
   globalThis.__tensoriaWasmModule=m;
   kernel=new TensorKernel(m);
   session=new WorksheetSession(kernel);
-  postMessage({type:'ready',version:kernel.call('version'),engine:'Tensoria-v0.51-development',presets:DefaultMetrics.map(p=>structuredClone(p))});
+  postMessage({type:'ready',version:kernel.call('version'),engine:'Tensoria-v0.51b-development',presets:DefaultMetrics.map(p=>structuredClone(p))});
 });
 const state=()=>({
   variables:[...kernel.env,...[...kernel.tensors].map(([name,t])=>[name,{kind:'indexed',label:name,slots:t.slots,data:t.data}])].map(([n,v])=>[
@@ -25,6 +25,24 @@ onmessage=async e=>{
   locked=true;
   try {
     const d=e.data;
+    if(d.type==='replace-preset'){
+      try{
+        const name=String(d.updatedName||'');
+        if(DefaultMetrics.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Built-in metrics cannot be replaced.');
+        if(![...kernel.metricPresets.values()].some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('This metric does not exist in the saved custom library.');
+        if(!Array.isArray(d.presets)||!d.presets.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Updated metric is missing.');
+        // Validate all new presets in an isolated kernel BEFORE changing live state.
+        const probe=new TensorKernel(globalThis.__tensoriaWasmModule);
+        probe.setMetricPresets(d.presets);
+        const p=probe.metricPresets.get(name);
+        if(!p)throw Error('Metric name must keep its existing spelling.');
+        // Checks the actual metric and associated equations, including matrix symmetry.
+        probe.eval(parseTensor('loadmetric('+name+')'));
+        session.reset();kernel.setMetricPresets(d.presets);session.layout(d.cells);
+        postMessage({type:'presets-replaced',...state(),...checkpoint()});
+      }catch(error){postMessage({type:'config-error',message:error.message});}
+      return;
+    }
     if(d.presets){
       try {
         // A restored kernel may already contain metrics registered using savemetric().

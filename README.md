@@ -1,3 +1,5 @@
+> **Tensoria 0.51b development branch:** start with [the 0.51b development guide](README-051B-DEV.md). The stable documentation below remains for Tensoria 0.50.
+
 # Tensoria 0.50
 
 **Cálculo tensorial simbólico, geometría diferencial y relatividad general.** Tensoria tiene una aplicación nativa para macOS y otra que funciona en el navegador de macOS, Windows y Linux.

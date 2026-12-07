@@ -1,4 +1,4 @@
-> **Development branch:** this folder currently includes the **0.51 experimental algebra preview**. Read [0.51 changes and limitations](README-051-DEV.md). The approved stable documentation below describes the 0.50 baseline.
+> **Development branch:** this folder now contains **Tensoria Web 0.51b DEV**. For installation, new commands and limitations read the [0.51b quick guide](README-051B-DEV.md). Earlier [0.51 notes](README-051-DEV.md) are preserved. The approved stable documentation below describes the 0.50 baseline.
 
 # Tensoria Web 0.50 — inicio rápido
 

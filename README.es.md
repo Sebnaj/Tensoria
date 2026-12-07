@@ -1,3 +1,5 @@
+> **Rama de desarrollo 0.51b:** consulta [la guía de 0.51b](README-051B-DEV.md) antes de usar esta versión. La documentación estable a continuación corresponde a Tensoria 0.50.
+
 # Tensoria 0.50
 
 **Cálculo tensorial simbólico, geometría diferencial y relatividad general.** Tensoria tiene una aplicación nativa para macOS y otra que funciona en el navegador de macOS, Windows y Linux.

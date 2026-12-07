@@ -1,11 +1,11 @@
-/* Tensoria Web 0.50b — Metric Studio, view/edit only; mathematical parser and validation remain unchanged. */
+/* Tensoria Web 0.51b — Metric Studio, editable custom metric replacements; mathematical parser and validation remain unchanged. */
 (function(){
  'use strict';
  const $=id=>document.getElementById(id),expression=$('metricExpression'),coords=$('metricCoords');
  if(!expression||!coords)return;
  const oldLabel=expression.closest('label');
  const studio=document.createElement('section');studio.className='metric-studio-050b';
- studio.innerHTML=`<div class="metric-studio-top"><strong>Component editor</strong><label>Representation <select id="metricMatrixMode050b"><option value="diagonal">Diagonal</option><option value="matrix">Full symmetric</option></select></label></div><p class="studio-help">Edit components in g<sub>ij</sub>. Off-diagonal entries are mirrored automatically. The source field remains editable.</p><div id="metricMatrixGrid050b" class="metric-matrix-grid"></div><div id="metricStudioPreview050b" class="metric-studio-preview" aria-live="polite"></div>`;
+ studio.innerHTML=`<div class="metric-studio-top"><strong>Component editor</strong><label>Representation <select id="metricMatrixMode050b"><option value="diagonal">Diagonal</option><option value="matrix">Full symmetric</option></select></label></div><p class="studio-help">Edit components in g<sub>ij</sub>. Off-diagonal entries are mirrored automatically. Saving a changed custom metric replaces its definition and invalidates previous calculations. Built-in metrics cannot be overwritten.</p><div id="metricMatrixGrid050b" class="metric-matrix-grid"></div><div id="metricStudioPreview050b" class="metric-studio-preview" aria-live="polite"></div>`;
  oldLabel.after(studio);
  const mode=$('metricMatrixMode050b'),grid=$('metricMatrixGrid050b'),preview=$('metricStudioPreview050b');
  const equationPreview=document.createElement('div');equationPreview.className='metric-equation-preview';$('metricAssociated').closest('label').after(equationPreview);
