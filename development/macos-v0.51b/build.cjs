@@ -51,7 +51,7 @@ const newButtons=`                Button { model.moveCell(cell.id, by: -1) } lab
 once(swift,oldButton,newButtons);
 // Native command Help exposes the verified 0.51b algebra features.
 const panels=path.join(to,'TensorWorksheetMac','TensoriaPanels.swift');
-const helpEntry='         .init(command:"simplify(expr)",summary:"Simplify an expression using the current level.",category:"Algebra"),';
+const helpEntry='        .init(command:"simplify(expr)",summary:"Simplify an expression using the current level.",category:"Algebra"),';
 const newHelp=`         .init(command:"together(1/x+1/y)",summary:"Combine bounded rational expressions while preserving denominator conditions.",category:"Algebra"),
          .init(command:"fullsimplify(expr)",summary:"Apply verified bounded algebraic simplifications.",category:"Algebra"),
          .init(command:"apart(x/(x^2-1),x)",summary:"Partial fractions with distinct rational poles; rejects unsupported cases.",category:"Algebra"),
