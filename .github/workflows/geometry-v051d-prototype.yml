@@ -1,0 +1,25 @@
+name: Tensoria 0.51d experimental Ricci verification
+on:
+  push:
+    branches:
+      - development/geometry-v0.51d
+    paths:
+      - .github/workflows/geometry-v051d-prototype.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-ricci-trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax verification
+        run: |
+          node --check development/geometry-v0.51d/geometry-051d-experimental.js
+          node --check development/geometry-v0.51d/test-trace-051d.cjs
+      - name: Direct vs trace Ricci exact regression
+        run: node development/geometry-v0.51d/test-trace-051d.cjs
