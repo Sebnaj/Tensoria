@@ -1,4 +1,5 @@
 name: Tensoria v0.51c development macOS DMG
+# Rebuild after correcting the inherited Help panel anchor.
 on:
   push:
     branches:
