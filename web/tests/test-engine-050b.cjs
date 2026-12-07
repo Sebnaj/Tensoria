@@ -10,7 +10,7 @@ for(const file of ['worker.js','app.js','markdown-050.js','metrics-builtin-041.j
  new vm.Script(fs.readFileSync(path.join(out,file),'utf8'),{filename:file});
 }
 const html=fs.readFileSync(path.join(out,'index.html'),'utf8');
-for(const s of ['WEB · 0.50','metrics-builtin-041.js','markdown-050.js','metricAssociated'])assert.ok(html.includes(s),'Missing UI element: '+s);
+for(const s of ['WEB · 0.51 DEV','metrics-builtin-041.js','markdown-050.js','metricAssociated'])assert.ok(html.includes(s),'Missing UI element: '+s);
 assert.ok(!html.includes('macOS v0.36'),'Old engine identity in page');
 assert.ok(fs.readFileSync(path.join(out,'worker.js'),'utf8').includes('engine-046rc3.js'),'Missing the associated-equation engine');
 for(const f of ['symengine.wasm','symengine.js'])assert.deepEqual(fs.readFileSync(path.join(out,'vendor',f)),fs.readFileSync(path.join(engine,'vendor',f)));
@@ -44,7 +44,7 @@ async function scenario(name,sources,predicate){
     messages.push(d);
     if(d.type==='fatal'||d.type==='error'||d.type==='restore-error')return reject(Error(name+': '+d.message));
     if(d.type==='ready'){
-     assert.match(d.engine,/v0.50/);
+     assert.match(d.engine,/v0.51/);
      assert.ok(d.presets.some(p=>p.name==='kerr'),'Kerr missing from 0.50 built-in list');
      worker.postMessage({type:'run',cells:sources.map((source,i)=>({id:'cell-'+i,kind:'calculation',source})),compact:true});
     }

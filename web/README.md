@@ -1,8 +1,10 @@
+> **Development branch:** this folder currently includes the **0.51 experimental algebra preview**. Read [0.51 changes and limitations](README-051-DEV.md). The approved stable documentation below describes the 0.50 baseline.
+
 # Tensoria Web 0.50 — inicio rápido
 
 **Tensoria Web** permite trabajar con álgebra simbólica, tensores y geometría diferencial desde el navegador, en **macOS, Windows o Linux**. Los cálculos se realizan localmente con JavaScript y SymEngine WebAssembly; no hace falta crear una cuenta ni instalar Xcode.
 
-> **Empieza aquí (2 minutos).** Para detalles matemáticos y funciones avanzadas consulta el [Manual completo](MANUAL.md). Para macOS nativo, ve a [Tensoria macOS 0.50](../macos/README.md).
+> **Empieza aquí (2 minutos).** Para detalles matemáticos y funciones avanzadas consulta el [Manual completo](MANUAL.md). Para macOS nativo, ve a [Tensoria macOS 0.50](https://github.com/Sebnaj/Tensoria/blob/main/macos/README.md).
 
 ## 1. Instalar y abrir
 

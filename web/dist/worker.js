@@ -1,13 +1,13 @@
-/* Tensoria Web 0.50: native macOS v0.50 mathematical modules, unchanged.
+/* Tensoria Web 0.51 development: native macOS v0.50 mathematical modules, unchanged.
  * Each message executes sequentially; first error halts Run All. Kill this worker to stop.
  */
-importScripts('vendor/symengine.js','rational.js','kernel.js','tensors.js','curvature.js','tensor-extensions.js','algebra.js','metrics.js','metrics-builtin-041.js','algebra-032a.js','algebra-033.js','geometry-audit-034.js','gr-operators-035.js','gr-dynamics-036.js','gr-verification-037.js','algebra-038.js','equations-040.js','field-equations-041.js','math-043.js','engine-046.js','engine-046rc2.js','engine-046rc3.js','session.js','scientific-tools.js');
+importScripts('vendor/symengine.js','rational.js','kernel.js','tensors.js','curvature.js','tensor-extensions.js','algebra.js','metrics.js','metrics-builtin-041.js','algebra-032a.js','algebra-033.js','geometry-audit-034.js','gr-operators-035.js','gr-dynamics-036.js','gr-verification-037.js','algebra-038.js','equations-040.js','field-equations-041.js','math-043.js','engine-046.js','engine-046rc2.js','engine-046rc3.js','algebra-051.js','session.js','scientific-tools.js');
 let kernel,session,locked=false;
 const ready=SymEngineModule({locateFile:p=>new URL('vendor/'+p,self.location.href).href}).then(m=>{
   globalThis.__tensoriaWasmModule=m;
   kernel=new TensorKernel(m);
   session=new WorksheetSession(kernel);
-  postMessage({type:'ready',version:kernel.call('version'),engine:'macOS-v0.50-mathematics',presets:DefaultMetrics.map(p=>structuredClone(p))});
+  postMessage({type:'ready',version:kernel.call('version'),engine:'Tensoria-v0.51-development',presets:DefaultMetrics.map(p=>structuredClone(p))});
 });
 const state=()=>({
   variables:[...kernel.env,...[...kernel.tensors].map(([name,t])=>[name,{kind:'indexed',label:name,slots:t.slots,data:t.data}])].map(([n,v])=>[
