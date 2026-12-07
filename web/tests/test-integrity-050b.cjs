@@ -7,6 +7,6 @@ assert.equal(hash(path.join(dist,'vendor','symengine.wasm')),m.wasmSha256);
 for(const [name,expected]of Object.entries(m.moduleHashes))assert.equal(hash(path.join(dist,name+'.js')),expected,'Mathematical module changed: '+name);
 for(const name of ['metric-studio-050b.js','panels-050b.js','markdown-050.js','portable.js'])assert(fs.statSync(path.join(dist,name)).size>100);
 const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
-assert(html.includes('WEB · 0.51b DEV'));
+assert(html.includes('WEB · 0.51c DEV'));
 for(const name of ['metric-studio-050b.js','panels-050b.js'])assert(html.includes('src="'+name+'"'));
 console.log('PASS frozen v0.50 math-module hashes plus 0.51 algebra SHA-256, WASM and Web 0.51b interface');

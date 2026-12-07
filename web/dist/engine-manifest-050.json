@@ -1,5 +1,5 @@
 {
-  "release": "0.51b-dev",
+  "release": "0.51c-dev",
   "macOSBaseline": "0.50.0",
   "bridgeOrder": [
     "rational",
@@ -24,6 +24,7 @@
     "engine-046rc2",
     "engine-046rc3",
     "algebra-051b",
+    "geometry-051c",
     "session"
   ],
   "wasmSha256": "ba9dfc24eba17fbab6c56816c09812f5fbbec08fe7b7254557f08678f3578bcd",
@@ -50,6 +51,7 @@
     "engine-046rc2": "cf717653dc50e4a7ef46c12379a5be8b69efb11153379a8cdc2c35f4d9b1eaea",
     "engine-046rc3": "f030938d31913cc870dd6920f41e6e7d811f338d18d9e124ebecfdee6e5041ca",
     "session": "2b3ce73355dc53e902f1570bc11c323da8c51d429633b990e36ef851b58b0952",
-    "algebra-051b": "dae8150c846f8a89b68371fe2533941409c37a73c34178237fbf9249f018e690"
+    "algebra-051b": "dae8150c846f8a89b68371fe2533941409c37a73c34178237fbf9249f018e690",
+    "geometry-051c": "e7b743f7bc3c5fe6ee2721fbcb5e7afab30ff2f177a45ec484ceeb4315a1bbb6"
   }
 }

@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),cp=require('node:child_process');
+const {to}=require('./build.cjs');
+const from=path.join(__dirname,'geometry-051c.js'),native=path.join(to,'TensorWorksheetMac/Resources/Engine/geometry-051c.js');
+assert.deepEqual(fs.readFileSync(native),fs.readFileSync(from),'Native and Web 0.51c must use identical geometry engine bytes');
+const bridge=fs.readFileSync(path.join(to,'TensorWorksheetMac/Resources/Engine/bridge.cjs'),'utf8');
+assert(bridge.includes("'algebra-051b','geometry-051c','session'"),'Native math bridge must import 0.51c in correct layer order');
+const swift=fs.readFileSync(path.join(to,'TensorWorksheetMac/TensorWorksheetMacApp.swift'),'utf8');
+for(const part of ['Ready · Tensoria v0.51c DEV','func moveCell(_ cellID: UUID, by offset: Int)','model.moveCell(cell.id, by: -1)','model.moveCell(cell.id, by: 1)'])assert(swift.includes(part),part);
+if(process.platform==='darwin')cp.execFileSync('xcrun',['swiftc','-frontend','-parse',path.join(to,'TensorWorksheetMac/TensorWorksheetMacApp.swift')],{stdio:'inherit'});
+console.log('PASS 0.51c native source overlay and bridge checks. '+(process.platform==='darwin'?'Swift syntax checked.':'Real Xcode compilation requires macOS.'));

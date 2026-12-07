@@ -1,4 +1,4 @@
-> **Development branch:** this folder now contains **Tensoria Web 0.51b DEV**. For installation, new commands and limitations read the [0.51b quick guide](README-051B-DEV.md). Earlier [0.51 notes](README-051-DEV.md) are preserved. The approved stable documentation below describes the 0.50 baseline.
+> **Development branch:** this folder contains **Tensoria Web 0.51c DEV**. Start with the [0.51c quick guide](README-051C-DEV.md). Previous 0.51b and 0.51 notes are preserved. The stable documentation below describes the original 0.50 baseline.
 
 # Tensoria Web 0.50 — inicio rápido
 
