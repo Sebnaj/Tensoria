@@ -1,0 +1,63 @@
+name: Tensoria v0.51c development macOS DMG
+on:
+  push:
+    branches:
+      - development/geometry-v0.51c
+    paths:
+      - .github/workflows/macos-v051c-dmg.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tensoria-v051c-dev-dmg
+  cancel-in-progress: false
+jobs:
+  build-dmg:
+    runs-on: macos-26
+    timeout-minutes: 55
+    steps:
+      - name: Checkout v0.51c development branch
+        uses: actions/checkout@v4
+      - name: Set up Node 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Validate frozen native payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '5e3b347988b33613bdfaffc5e1685da485e5ce75f73c490ff210da83f7adf4cc  development/macos-v0.50/v046lf-payload.tar.xz' | shasum -a 256 -c -
+      - name: Build and check isolated v0.51c native source
+        shell: bash
+        run: |
+          set -euo pipefail
+          node development/macos-v0.51c/build.cjs
+          node development/macos-v0.51c/test-preview-051c.cjs
+          node --check development/macos-v0.51c/geometry-051c.js
+      - name: Native DMG preflight
+        run: bash development/macos-v0.51c/.preview/package-dmg.sh --preflight
+      - name: Compile Tensoria 0.51c and create unsigned DMG
+        run: bash development/macos-v0.51c/.preview/package-dmg.sh
+      - name: Verify app and installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD=development/macos-v0.51c/.preview/build
+          APP="$BUILD/DerivedData/Build/Products/Release/Tensoria.app"
+          DMG="$BUILD/Tensoria-v0.51c-dev-$(uname -m)-unsigned.dmg"
+          test -d "$APP" && test -s "$DMG" && test -s "$DMG.sha256"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = '0.51.2'
+          test -f "$APP/Contents/Resources/Engine/geometry-051c.js"
+          test -x "$APP/Contents/Resources/Runtime/node"
+          codesign --verify --deep --strict "$APP"
+          shasum -a 256 -c "$DMG.sha256"
+          hdiutil verify "$DMG"
+      - name: Upload macOS v0.51c development DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tensoria-v0.51c-macOS-development-DMG
+          path: |
+            development/macos-v0.51c/.preview/build/Tensoria-v0.51c-dev-*-unsigned.dmg
+            development/macos-v0.51c/.preview/build/Tensoria-v0.51c-dev-*-unsigned.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30
