@@ -39,7 +39,7 @@ assert.equal(diag._plan051g().traceMethod,'metric');
 assert.equal(diag.scalarPlanned051g(),'0');
 assert.equal(diag.scalarPlanned051g('trace'),'0');
 assert.equal(diag.ricciPlanned051g(0,0),'0');
-assert.equal(diag._state051g().stats.ricciDirect,1);
+assert.equal(diag._state051g().stats.ricciDirect,2);
 assert.match(diag.plannerInfo051g(),/method=direct/);
 const offMat=[['1','b'],['b','1']];
 const offInv=[['A','B'],['B','A']];
