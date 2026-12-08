@@ -141,6 +141,8 @@ class CartanFrames051h extends Base {
       const size=sub.length;
       const det=this._simp051h(this._minorDet051h(sub));
       if(strictZero(det))throw Error('Coframe is singular.');
+      if(this._cartan051h && !/^[+-]?(?:\d+)(?:\/(?:\d+))?$/.test(det))
+        this._cartan051h.conditions.add(det);
       for(let i=0;i<size;i++)for(let j=0;j<size;j++){
         // (E^-1)[col_i,row_j] = Cofactor(E)[row_j,col_i]/det E.
         const minor=sub.filter((_,r)=>r!==j).map(row=>row.filter((_,c)=>c!==i));
@@ -201,7 +203,7 @@ class CartanFrames051h extends Base {
       stats:{derivatives:0,derivativeHits:0,casCalls:0,
         simplificationHits:0,structure:0,connection:0,curvature:0,ricci:0,
         maxChars:0},
-      dualExternal:Boolean(dualInput),dualVerified:!dualInput
+      conditions:new Set(),dualExternal:Boolean(dualInput),dualVerified:!dualInput
     };
     // The frame becomes active only after initial matrix checks. Its caches
     // are independent of coordinate-geometry caches.
@@ -218,6 +220,7 @@ class CartanFrames051h extends Base {
         const x=this._inverse051h(frame.E);
         frame.dual=x.dual;frame.parts=x.parts;
       }
+      for(const condition of frame.conditions)this.activeConditions.add(condition);
       return 'Cartan frame defined ('+n+' dimensions; '+(dualInput?'supplied dual requires cartan_verify051h()':'dual computed algebraically')+')';
     }catch(e){this._cartan051h=previous;throw e;}
   }
@@ -372,6 +375,8 @@ class CartanFrames051h extends Base {
   eval(ast){
     if(ast?.kind!=='call')return super.eval(ast);
     const name=ast.name;
+    if(name.startsWith('cartan_') && name!=='cartan_define051h' && this._cartan051h)
+      for(const condition of this._cartan051h.conditions)this.activeConditions.add(condition);
     if(name==='cartan_define051h'){
       if(ast.args.length<2||ast.args.length>3)
         throw Error('Use cartan_define051h(coframe, Gram[, dual]).');
