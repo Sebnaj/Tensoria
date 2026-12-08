@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 class MockKernel {
  constructor(matrix,inverse,extra={}){
-  this.geometry={matrix,inverse,c:['x','y'].slice(0,matrix.length),...extra};
+  this.geometry={matrix,inverse,c:['x','y','z','w'].slice(0,matrix.length),...extra};
   this.dimension=matrix.length;
   this.activeConditions=new Set();
  }
@@ -45,7 +45,7 @@ const offMat=[['1','b'],['b','1']];
 const offInv=[['A','B'],['B','A']];
 const off=new K(offMat,offInv,{structural051e:{determinant:'d',blocks:[[0,1]]}});
 assert.equal(off._plan051g().method,'trace');
-assert.equal(off._plan051g().traceMethod,'blocks');
+assert.equal(off._plan051g().traceMethod,'determinant');
 const t=off.connectionTrace051g(0,'determinant');
 assert.match(t,/dx/);
 assert.equal(off.connectionTrace051g(0,'determinant'),t);
@@ -54,6 +54,14 @@ assert.equal(off._state051g().stats.traceHits,1);
 assert.equal(off.connectionTrace051g(0,'blocks'),'0');
 assert.equal(off.scalarPlanned051g(),'0');
 assert.equal(off._state051g().stats.ricciTrace,3);
+const separated=new K(
+ [['1','0','b'],['0','2','0'],['b','0','1']],
+ [['A','0','B'],['0','1/2','0'],['B','0','A']],
+ {structural051e:{determinant:'d',blocks:[[0,2],[1]]}}
+);
+assert.equal(separated._plan051g().traceMethod,'blocks');
+assert.equal(separated._blockFactors051g().length,2);
+assert.equal(separated.connectionTrace051g(0),'0');
 const old=off._state051g();
 off.geometry={matrix:zero,inverse:zero,c:['x','y']};
 assert.notEqual(off._state051g(),old);
