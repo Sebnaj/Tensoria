@@ -65,7 +65,7 @@ assert.equal(k.backend.differentiate,before,'Riemann reuse should avoid differen
 assert.equal(k.riemann(0,1,1,0),'-('+riemann+')','Riemann antisymmetry');
 // When every needed R^c_{a c b} is cached, Ricci is obtained by contraction.
 const s=k._state051i();
-s.memo.set('riemann:1,0,0,1','X');
+s.memo.set('riemann:0,0,0,1','X');
 const derived=k._ricci051i(0,1);
 assert.equal(derived,'X');
 assert.equal(s.stats.ricciFromRiemann,1);
