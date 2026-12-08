@@ -125,6 +125,28 @@ class FactoredGeometry051f extends Parent {
         }
       }
     }
+    // Optional SMALL-expression bridge to the existing exact 0.51b
+    // polynomial GCD/rational-cancellation machinery. Verification in 0.51b
+    // can itself expand a residual, so it is strictly size-bounded and never
+    // the mandatory path for geometry.
+    if(initial.length<=400 && root.parseTensor &&
+       typeof this._algebra051Better==='function' &&
+       typeof this._algebra051Verified==='function' &&
+       typeof this.trackDenominators==='function'){
+      try{
+        const ast=root.parseTensor(initial);
+        const candidate=this._algebra051Better(ast,true);
+        if(typeof candidate==='string'&&candidate.length<best.length&&
+           this._algebra051Verified(candidate,initial)){
+          // Preserve original denominator exclusions if factors cancel.
+          this.trackDenominators(ast);
+          best=candidate;stats.smaller++;
+        }
+      }catch(e){
+        if((typeof WebAssembly!=='undefined' && e instanceof WebAssembly.RuntimeError) ||
+          /memory access out of bounds|out of memory/i.test(String(e)))throw e;
+      }
+    }
     stats.finalChars+=best.length;
     return best;
   }
