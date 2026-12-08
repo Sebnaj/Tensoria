@@ -320,6 +320,13 @@ class DependencyGeometry051i extends Parent {
     ', maximumStageChars='+v.maximumStage;
  }
  eval(ast){
+  // A changed assumption can change simplified forms. Never reuse
+  // pre-assumption expressions under a different set of symbol facts.
+  if(ast?.kind==='call'&&['assume','clearassumptions'].includes(ast.name)){
+   const value=super.eval(ast);
+   if(this.geometry)STATES.delete(this.geometry);
+   return value;
+  }
   if(ast?.kind==='call'){
    if(ast.name==='geometry_mode051i'){
     if(ast.args.length!==1||ast.args[0].kind!=='name'||
