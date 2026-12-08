@@ -96,7 +96,7 @@ for(const name of manifest.bridgeOrder){
  // A block-metric determinant trace is verified against the metric contraction.
  {
   const k=new TensorKernel(module);
-  run(k,'metric([t,r,theta,phi],[[-1,0,0,b],[0,2,0,0],[0,0,3,0],[b,0,0,4]])');
+  run(k,'metric([t,r,theta,phi],[[1,0,0,t],[0,2,0,0],[0,0,3,0],[t,0,0,4]])');
   assert.match(run(k,'geometry_plan051g()'),/trace=blocks/);checks++;
   for(let i=1;i<=4;i++){
    const fromDet=k.connectionTrace051g(i-1,'determinant');
@@ -104,6 +104,7 @@ for(const name of manifest.bridgeOrder){
    const fromBlocks=k.connectionTrace051g(i-1,'blocks');
    same(k,fromDet,fromMetric,'whole determinant vs metric trace '+i);
    same(k,fromBlocks,fromMetric,'block determinant vs metric trace '+i);
+   if(i===1)same(k,fromBlocks,'-t/(4-t^2)','analytical nonzero block trace');
   }
  }
  console.log('PASS 0.51g planner: '+checks+' exact and cache checks');
