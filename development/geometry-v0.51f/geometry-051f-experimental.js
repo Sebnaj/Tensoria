@@ -116,7 +116,13 @@ class FactoredGeometry051f extends Parent {
       throw Error('0.51f derivative input exceeded '+MAX_DERIVATIVE+' characters.');
     }
     // Preserve the existing jet / arbitrary-function derivative semantics.
-    const result=this._compact051f(this.derivative(expr,coord),'derivative');
+    // Ordinary coordinate derivatives need not be expanded: call the backend
+    // directly. Jet-containing expressions require Tensoria's chain-rule
+    // implementation, which is retained exactly as the fallback.
+    const needsJets=/\bTWJET\d+\b/.test(String(expr));
+    const derivative=needsJets?this.derivative(expr,coord):
+      this.call('differentiate',String(expr),coord);
+    const result=this._compact051f(derivative,'derivative');
     state.stats.derivatives++;
     if(key.length<8000&&result.length<8000&&state.derivatives.size<256)
       state.derivatives.set(key,result);
