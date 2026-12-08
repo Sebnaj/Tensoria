@@ -79,6 +79,16 @@ assert.equal(k.eval({kind:'call',name:'geometry_clearcache051i',args:[]}),
  '0.51i metric-specific dependency cache cleared');
 assert.notEqual(k._state051i(),original);
 assert.throws(()=>k._budget051i('x'.repeat(18001),'test'),/exceeded/);
+// A failed symbolic operation must never poison the cache or leave an
+// in-progress marker behind.
+assert.throws(()=>k._cache051i('unit:throw',()=>{throw Error('forced');}),/forced/);
+assert.equal(k._state051i().memo.has('unit:throw'),false);
+assert.equal(k._state051i().pending.has('unit:throw'),false);
+// Bounded LRU memory: old entries are evicted instead of retained forever.
+for(let i=0;i<900;i++)k._cache051i('unit:LRU:'+i,()=>''+i);
+assert.ok(k._state051i().memo.size<=700,'LRU entry count must be bounded');
+assert.ok(k._state051i().chars<=320000,'LRU character budget must be bounded');
+assert.ok(k._state051i().stats.evictions>0,'LRU cache should evict old entries');
 assert.throws(()=>k.eval({kind:'call',name:'geometry_mode051i',args:[{kind:'name',value:'maybe'}]}),/geometry_mode051i/);
 assert.match(k.eval({kind:'call',name:'geometry_dependencies051i',args:[]}),/riemann <- christoffel/);
 k.eval({kind:'call',name:'geometry_mode051i',args:[{kind:'name',value:'off'}]});
