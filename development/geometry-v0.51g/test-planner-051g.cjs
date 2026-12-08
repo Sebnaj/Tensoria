@@ -97,11 +97,13 @@ for(const name of manifest.bridgeOrder){
  {
   const k=new TensorKernel(module);
   run(k,'metric([t,r,theta,phi],[[-1,0,0,b],[0,2,0,0],[0,0,3,0],[b,0,0,4]])');
-  assert.match(run(k,'geometry_plan051g()'),/trace=determinant/);checks++;
+  assert.match(run(k,'geometry_plan051g()'),/trace=blocks/);checks++;
   for(let i=1;i<=4;i++){
    const fromDet=k.connectionTrace051g(i-1,'determinant');
    const fromMetric=k.connectionTrace051g(i-1,'metric');
-   same(k,fromDet,fromMetric,'block metric trace '+i);
+   const fromBlocks=k.connectionTrace051g(i-1,'blocks');
+   same(k,fromDet,fromMetric,'whole determinant vs metric trace '+i);
+   same(k,fromBlocks,fromMetric,'block determinant vs metric trace '+i);
   }
  }
  console.log('PASS 0.51g planner: '+checks+' exact and cache checks');
