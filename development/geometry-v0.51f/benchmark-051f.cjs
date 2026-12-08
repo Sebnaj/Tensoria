@@ -39,13 +39,14 @@ if(process.argv[2]==='--worker'){
   const begin=performance.now();
   const output=k.run(first+';').at(-1).value;
   const elapsed=performance.now()-begin;
+  const coldCalls=calls;
   const mem=process.memoryUsage();
   const since=performance.now();
   const warm=k.run(first+';').at(-1).value;
   const warmElapsed=performance.now()-since;
   console.log(JSON.stringify({
    metric:process.argv[3],method:mode,cold_ms:elapsed,warm_ms:warmElapsed,
-   calls,output_length:output.length,
+   cold_backend_calls:coldCalls,warm_backend_calls:calls-coldCalls,output_length:output.length,
    linear_wasm_bytes:m.HEAPU8?.buffer?.byteLength??null,
    rss_bytes:mem.rss,heap_used_bytes:mem.heapUsed,
    heap_delta_bytes:mem.heapUsed-beforeMem.heapUsed,
