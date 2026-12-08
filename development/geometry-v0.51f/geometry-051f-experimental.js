@@ -99,6 +99,7 @@ class FactoredGeometry051f extends Parent {
     if(!this.geometry)throw Error('Define metric before geometric operations.');
     return storeFor(this.geometry);
   }
+  _graph051f(){return new ExpressionGraph051f(this._store051f());}
   _compact051f(expression,kind){
     const initial=String(expression);
     if(initial==='0'||initial==='1')return initial;
