@@ -65,6 +65,17 @@ const np=new Engine(['t','x']);
 np.cartanDefine051h([['1','0'],['0','1']],[['0','-1'],['-1','0']]);
 assert.equal(np._Scalar051h(),'0');
 close(numerical(np._metricComponent051h(0,1),{}),-1,'Real null Gram metric');
+// Newman-Penrose-style constant null Gram matrix; complex m-bar
+// conjugation and spin-coefficient identities are not claimed.
+const null4=new Engine(['t','r','theta','phi']);
+null4.cartanDefine051h(
+ [['1','0','0','0'],['0','1','0','0'],['0','0','1','0'],['0','0','0','1']],
+ [['0','-1','0','0'],['-1','0','0','0'],
+  ['0','0','0','1'],['0','0','1','0']]
+);
+assert.equal(null4._Scalar051h(),'0');
+close(numerical(null4._metricComponent051h(0,1),{}),-1,'NP-style null l-n Gram');
+close(numerical(null4._metricComponent051h(2,3),{}),1,'NP-style null m-mbar Gram');
 const original=off._f051h();
 off.cartanDefine051h([['1','0'],['0','1']],['1','1']);
 assert.notEqual(off._f051h(),original,'A frame replacement must not inherit caches');
