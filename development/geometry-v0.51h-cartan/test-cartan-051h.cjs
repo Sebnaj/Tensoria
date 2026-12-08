@@ -83,6 +83,14 @@ for(const name of manifest.bridgeOrder){
   console.log('PASS Real constant null Gram frame');
  }
  {
+  const k=fresh(4,['t','r','theta','phi']);
+  run(k,'cartan_define051h([[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],[[0,-1,0,0],[-1,0,0,0],[0,0,0,1],[0,0,1,0]])');
+  eq(k,run(k,'cartan_metric051h(1,2)'),'-1','NP-style l-n Gram');
+  eq(k,run(k,'cartan_metric051h(3,4)'),'1','NP-style m-mbar Gram');
+  eq(k,run(k,'cartan_scalar051h()'),'0','NP-style constant null frame curvature');
+  console.log('PASS Four-dimensional real NP-style Gram');
+ }
+ {
   const k=fresh(2,['r','phi']);
   run(k,'cartan_define051h([[1,0],[0,r]],[1,1])');
   eq(k,run(k,'cartan_scalar051h()'),'0','First frame scalar');
