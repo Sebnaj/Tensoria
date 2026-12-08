@@ -19,7 +19,7 @@ function stateFor(h){
   let s=stores.get(h);
   if(!s){
     s={
-      traces:new Map(),ricci:new Map(),scalars:new Map(),plan:null,
+      traces:new Map(),ricci:new Map(),scalars:new Map(),plan:null,blockDetFactors:null,
       stats:{traceComputations:0,traceHits:0,ricciTrace:0,ricciDirect:0,
         ricciHits:0,scalarContractions:0,skippedProducts:0,
         largestStage:0,stageSimplifications:0}
@@ -56,10 +56,12 @@ class RicciPlanner051g extends Parent{
     // guarantee and cannot infer computational complexity from zero pattern.
     const hasBlockDet=Boolean(h.structural051e?.determinant);
     const det=hasBlockDet?String(h.structural051e.determinant):null;
+    const useBlocks=Boolean(h.structural051e?.blocks?.length>1 &&
+      h.structural051e.blocks.every(b=>b.length<=2));
     const useDet=Boolean(det&&det.length>0&&det.length<=1500);
     const method=offDiagonal>0?'trace':'direct';
     return s.plan={
-      dimension:n,method,traceMethod:useDet?'determinant':'metric',
+      dimension:n,method,traceMethod:useBlocks?'blocks':useDet?'determinant':'metric',
       offDiagonal,nonzeroInverse,nonzeroMetric,
       blocks:h.structural051e?.blocks?.map(b=>[...b])||null,
       determinantChars:det?.length??null,
@@ -91,15 +93,51 @@ class RicciPlanner051g extends Parent{
     const g=this._graph051f();
     return this._stage051g(g.prod(deriv,'1/(2*('+det+'))'),'connection trace (determinant)');
   }
+  _blockFactors051g(){
+    const h=this.geometry,s=this._state051g();
+    if(s.blockDetFactors)return s.blockDetFactors;
+    const blocks=h.structural051e?.blocks;
+    if(!blocks?.length || blocks.some(b=>b.length>2))
+      throw Error('Block determinant trace requires 1x1 or 2x2 metric blocks.');
+    const graph=this._graph051f(),factors=[];
+    for(const indices of blocks){
+      if(indices.length===1){
+        factors.push(h.matrix[indices[0]][indices[0]]);
+        continue;
+      }
+      const [a,b]=indices;
+      // Exact 2x2 block determinant, retained as a factored expression.
+      const det=graph.sum([
+        [graph.prod(h.matrix[a][a],h.matrix[b][b]),1],
+        [graph.prod(h.matrix[a][b],h.matrix[b][a]),-1]
+      ]);
+      factors.push(this._stage051g(det,'2x2 block determinant'));
+    }
+    s.blockDetFactors=factors;
+    return factors;
+  }
+  _traceBlocks051g(mu){
+    const g=this._graph051f(),h=this.geometry,terms=[];
+    // det(g)=product det(block); d log|det g| =
+    // sum_B d(det B)/(det B). No expanded total determinant is needed.
+    for(const factor of this._blockFactors051g()){
+      if(this._zero(factor))throw Error('Degenerate metric block.');
+      const derivative=this._diff051f(factor,h.c[mu]);
+      if(this._zero(derivative))continue;
+      terms.push([g.prod('1/2',derivative,'1/('+factor+')'),1]);
+    }
+    return this._stage051g(g.sum(terms),'connection trace (blocks)');
+  }
   connectionTrace051g(mu,source='auto'){
     if(!Number.isInteger(mu)||mu<0||mu>=this.dimension)throw Error('Invalid trace coordinate index.');
-    if(!['auto','metric','determinant'].includes(source))throw Error('Unknown trace method.');
+    if(!['auto','metric','determinant','blocks'].includes(source))throw Error('Unknown trace method.');
     const s=this._state051g(),selected=source==='auto'?this._plan051g().traceMethod:source;
     const key=selected+':'+mu;
     if(s.traces.has(key)){s.stats.traceHits++;return s.traces.get(key);}
     // Cache only successfully completed expressions: a thrown or timed-out
     // computation must never populate a partially valid result.
-    const result=selected==='metric'?this._traceMetric051g(mu):this._traceDet051g(mu);
+    const result=selected==='metric'?this._traceMetric051g(mu):
+      selected==='blocks'?this._traceBlocks051g(mu):this._traceDet051g(mu);
     s.traces.set(key,result);s.stats.traceComputations++;
     return result;
   }
