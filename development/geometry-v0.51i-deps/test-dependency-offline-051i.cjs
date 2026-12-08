@@ -79,7 +79,7 @@ assert.equal(k.eval({kind:'call',name:'geometry_clearcache051i',args:[]}),
  '0.51i metric-specific dependency cache cleared');
 assert.notEqual(k._state051i(),original);
 assert.throws(()=>k._budget051i('x'.repeat(18001),'test'),/exceeded/);
-assert.throws(()=>k.eval({kind:'call',name:'geometry_mode051i',args:[{kind:'name',value:'maybe'}]}),/on or/);
+assert.throws(()=>k.eval({kind:'call',name:'geometry_mode051i',args:[{kind:'name',value:'maybe'}]}),/geometry_mode051i/);
 assert.match(k.eval({kind:'call',name:'geometry_dependencies051i',args:[]}),/riemann <- christoffel/);
 k.eval({kind:'call',name:'geometry_mode051i',args:[{kind:'name',value:'off'}]});
 assert.equal(k.G(0,0,0),'LEGACY_G','Opt-out restores original coordinate backend');
