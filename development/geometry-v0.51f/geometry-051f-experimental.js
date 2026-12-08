@@ -17,7 +17,7 @@ function storeFor(geometry){
   let s=stores.get(geometry);
   if(!s){
     s={
-      gamma:new Map(),ricci:new Map(),derivatives:new Map(),intern:new Map(),
+      gamma:new Map(),ricci:new Map(),derivatives:new Map(),intern:new Map(),products:new Map(),
       stats:{gamma:0,ricci:0,derivatives:0,derivativeHits:0,
         internHits:0,symbolicAttempts:0,smaller:0,
         originalChars:0,finalChars:0,guards:0}
@@ -51,6 +51,25 @@ class ExpressionGraph051f {
       const expression=String(value);
       sums.set(expression,(sums.get(expression)||0)+weight);
     }
+    // Pull out exact common multiplicative factors without consulting the
+    // backend or applying polynomial expansion. This is structural algebra:
+    // A*B + A*C -> A*(B+C), with exact component expressions as atoms.
+    const nonzero=[...sums].filter(([,weight])=>weight);
+    if(nonzero.length>=2 && nonzero.every(([v])=>this.state.products.has(v))){
+      const factors=nonzero.map(([v])=>this.state.products.get(v));
+      const common=[];
+      const remaining=factors.map(a=>[...a]);
+      for(const f of factors[0]){
+        if(remaining.every(a=>a.includes(f))){
+          common.push(f);
+          for(const arr of remaining)arr.splice(arr.indexOf(f),1);
+        }
+      }
+      if(common.length){
+        const inner=this.sum(nonzero.map(([,weight],i)=>[this.prod(...remaining[i]),weight]));
+        return this.prod(...common,inner);
+      }
+    }
     const pieces=[];
     for(const [value,weight] of sums){
       if(!weight)continue;
@@ -68,7 +87,10 @@ class ExpressionGraph051f {
     const useful=factors.filter(v=>v!=='1');
     if(!useful.length)return '1';
     if(useful.length===1)return useful[0];
-    return this.node('prod',bounded(useful.map(v=>'('+v+')').join('*'),'product'));
+    const value=this.node('prod',bounded(useful.map(v=>'('+v+')').join('*'),'product'));
+    if(value.length<MAX_RAW && useful.length<16 && this.state.products.size<1024)
+      this.state.products.set(value,useful);
+    return value;
   }
   half(v){return v==='0'?'0':this.node('half',bounded('('+v+')/2','division'));}
 }
