@@ -9,11 +9,12 @@
 (function(root){
 'use strict';
 const Parent=root.TensorKernel;
-const MAX_PARSE=4200, MAX_COLLECT=14500, MAX_CAS=3500;
+const MAX_PARSE=4200, MAX_COLLECT=30000, MAX_CAS=3500;
 const store=new WeakMap();
 const ZERO=s=>s==='0'||s==='0.0'||s==='(0)'||s==='-0';
 class CanonicalGeometry051j extends Parent{
- constructor(...args){super(...args);this._mode051j=false;this._jPrevMode=false;}
+ constructor(...args){super(...args);this._mode051j=false;}
+ reset(){super.reset();this._mode051j=false;}
  _js051j(){
    const h=this.geometry;if(!h)throw Error('Define metric first.');
    let s=store.get(h);
@@ -78,16 +79,30 @@ class CanonicalGeometry051j extends Parent{
    return {num,den,sign,hasDen:den!=='1'};
  }
  _sum051i(terms){
-   const baseline=super._sum051i(terms);
-   if(!this._mode051j||ZERO(baseline))return baseline;
+   if(!this._mode051j)return super._sum051i(terms);
+   // Assemble the raw sum without triggering 0.51i's 18k guard yet.
+   // A repeated denominator might allow a large sum to shrink drastically.
+   // If that fails, the original guard still applies to the fallback.
+   const occurrences=new Map();
+   for(const [v,sign] of terms){
+     if(!sign||ZERO(v))continue;
+     const name=String(v);
+     occurrences.set(name,(occurrences.get(name)||0)+sign);
+   }
+   const surviving=[...occurrences].filter(([,sign])=>sign);
+   if(!surviving.length)return '0';
+   const baseline=surviving.map(([v,sign])=>
+     (sign<0?'-':'+')+(Math.abs(sign)===1?'':'('+Math.abs(sign)+')*')+'('+v+')'
+   ).join('').replace(/^\+/,'');
    const st=this._js051j();st.attempts++;
    st.largestInput=Math.max(st.largestInput,baseline.length);
-   if(baseline.length>MAX_COLLECT||terms.length>120||terms.length<2)return baseline;
+   if(baseline.length>MAX_COLLECT||terms.length>120||terms.length<2)
+     return super._sum051i(terms);
    const groups=new Map();let protectedDenoms=false;
    for(const [expression,weight] of terms){
      if(!weight||ZERO(String(expression)))continue;
      const v=this._term051j(expression);
-     if(!v)return baseline;
+     if(!v)return super._sum051i(terms);
      protectedDenoms ||= v.hasDen;
      const sign=weight*v.sign;
      const key=v.den;
@@ -99,7 +114,7 @@ class CanonicalGeometry051j extends Parent{
    // Domain-preserving cancellation: track denominators of the ORIGINAL
    // expression before any potentially removable poles are canceled.
    // If the underlying engine cannot track those domains, don't rewrite.
-   if(protectedDenoms&&typeof this.trackDenominators!=='function')return baseline;
+   if(protectedDenoms&&typeof this.trackDenominators!=='function')return super._sum051i(terms);
    const entries=[];
    for(const [den,numerators] of groups){
      const n=super._sum051i(numerators);
@@ -110,8 +125,8 @@ class CanonicalGeometry051j extends Parent{
      // A structural cancellation may remove a pole; keep its original
      // excluded denominator in activeConditions.
      if(protectedDenoms){
-       const ast=this._parse051j(baseline);if(!ast)return baseline;
-       try{this.trackDenominators(ast);}catch{return baseline;}
+       const ast=this._parse051j(baseline);if(!ast)return super._sum051i(terms);
+       try{this.trackDenominators(ast);}catch{return super._sum051i(terms);}
      }
      st.savings+=baseline.length-1;
      st.factorHits++;
@@ -119,7 +134,7 @@ class CanonicalGeometry051j extends Parent{
    }
    const candidate=super._sum051i(entries);
    // Rewriting is used only when it actually reduces string growth.
-   if(candidate.length>=baseline.length-2)return baseline;
+   if(candidate.length>=baseline.length-2)return super._sum051i(terms);
    if(protectedDenoms){
      const ast=this._parse051j(baseline);if(!ast)return baseline;
      try{this.trackDenominators(ast);}catch{return baseline;}
@@ -127,7 +142,7 @@ class CanonicalGeometry051j extends Parent{
    st.groups+=groups.size;st.factorHits++;
    st.savings+=baseline.length-candidate.length;
    st.largestOutput=Math.max(st.largestOutput,candidate.length);
-   return candidate;
+   return this._budget051i(candidate,'rational collection');
  }
  _clean051i(expression,stage){
    const raw=String(expression);
