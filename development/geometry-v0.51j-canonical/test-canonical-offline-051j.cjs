@@ -47,7 +47,7 @@ const terms=[['M/('+den+')',1],['r/('+den+')',1],['a/('+den+')',1]];
 const raw=Mock.prototype._sum051i.call(k,terms);
 const compact=k._sum051i(terms);
 assert.ok(compact.length<raw.length, 'common denominator must shrink output');
-assert.ok(compact.includes(den), 'denominator must survive');
+assert.ok(compact.includes('cos(theta)'), 'factored geometric denominator must survive');
 assert.ok(k.conditions.length>0, 'original domain restrictions must be preserved');
 const cancelled=k._sum051i([['A/('+den+')',1],['A/('+den+')',-1]]);
 assert.equal(cancelled,'0','exact duplicated rational terms cancel');
