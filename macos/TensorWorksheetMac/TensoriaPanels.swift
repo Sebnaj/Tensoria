@@ -362,7 +362,8 @@ struct MetricStudioView: View {
                 Button { draft = MetricDraft(); selectedPreset = ""; selectedBuiltin = ""; errorMessage = "" } label: {
                     Label("New metric", systemImage: "plus.square")
                 }.buttonStyle(.borderless).foregroundStyle(TensoriaPalette.cream)
-                Divider().overlay(TensoriaPalette.sage)
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: 10) {
                 Text("BUILT-IN METRICS").font(.system(size: 10, weight: .bold))
                     .foregroundStyle(TensoriaPalette.sage)
                 ForEach(model.builtinMetricNames, id: \.self) { name in
@@ -404,7 +405,8 @@ struct MetricStudioView: View {
                         }
                     }.buttonStyle(.plain).foregroundStyle(name == selectedPreset ? TensoriaPalette.gold : TensoriaPalette.cream)
                 }
-                Spacer()
+                    }
+                }
                 if !selectedPreset.isEmpty {
                     Button(role: .destructive) {
                         model.deleteMetricPreset(selectedPreset)
