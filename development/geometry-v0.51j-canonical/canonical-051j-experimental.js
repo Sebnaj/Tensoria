@@ -78,6 +78,22 @@ class CanonicalGeometry051j extends Parent{
    const num=numerator.join('*')||'1';
    return {num,den,sign,hasDen:den!=='1'};
  }
+ _protect051j(terms){
+   if(typeof this.trackDenominators!=='function')return false;
+   // Protect each original term separately: an oversized sum need not fit
+   // in the expression parser merely to preserve domain restrictions.
+   const seen=new Set();
+   try{
+     for(const [expr,coefficient] of terms){
+       if(!coefficient||ZERO(expr)||seen.has(expr))continue;
+       seen.add(expr);
+       const ast=this._parse051j(expr);
+       if(!ast)return false;
+       this.trackDenominators(ast);
+     }
+     return true;
+   }catch{return false;}
+ }
  _sum051i(terms){
    if(!this._mode051j)return super._sum051i(terms);
    // Assemble the raw sum without triggering 0.51i's 18k guard yet.
@@ -125,8 +141,7 @@ class CanonicalGeometry051j extends Parent{
      // A structural cancellation may remove a pole; keep its original
      // excluded denominator in activeConditions.
      if(protectedDenoms){
-       const ast=this._parse051j(baseline);if(!ast)return super._sum051i(terms);
-       try{this.trackDenominators(ast);}catch{return super._sum051i(terms);}
+       if(!this._protect051j(terms))return super._sum051i(terms);
      }
      st.savings+=baseline.length-1;
      st.factorHits++;
@@ -136,8 +151,7 @@ class CanonicalGeometry051j extends Parent{
    // Rewriting is used only when it actually reduces string growth.
    if(candidate.length>=baseline.length-2)return super._sum051i(terms);
    if(protectedDenoms){
-     const ast=this._parse051j(baseline);if(!ast)return baseline;
-     try{this.trackDenominators(ast);}catch{return baseline;}
+     if(!this._protect051j(terms))return super._sum051i(terms);
    }
    st.groups+=groups.size;st.factorHits++;
    st.savings+=baseline.length-candidate.length;
