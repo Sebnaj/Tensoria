@@ -1,0 +1,75 @@
+name: Tensoria v0.51j experimental macOS DMG
+on:
+  push:
+    branches:
+      - development/geometry-v0.51j-canonical
+    paths:
+      - .github/workflows/macos-v051j-dmg.yml
+      - development/macos-v0.51j/**
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tensoria-v051j-experimental-dmg
+  cancel-in-progress: false
+jobs:
+  build-dmg:
+    runs-on: macos-26
+    timeout-minutes: 55
+    steps:
+      - name: Checkout v0.51j development branch
+        uses: actions/checkout@v4
+      - name: Set up Node 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Validate frozen native source
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '5e3b347988b33613bdfaffc5e1685da485e5ce75f73c490ff210da83f7adf4cc  development/macos-v0.50/v046lf-payload.tar.xz' | shasum -a 256 -c -
+      - name: Validate v0.51j source and canonicalizer
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check development/geometry-v0.51i-deps/dependency-051i-experimental.js
+          node --check development/geometry-v0.51j-canonical/canonical-051j-experimental.js
+          node development/geometry-v0.51j-canonical/test-canonical-offline-051j.cjs
+      - name: Generate and smoke-test the exact native v0.51j overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          node development/macos-v0.51j/build.cjs
+          node development/macos-v0.51j/test-preview-051j.cjs
+      - name: Native DMG preflight
+        run: bash development/macos-v0.51j/.preview/package-dmg.sh --preflight
+      - name: Compile experimental v0.51j and produce unsigned DMG
+        run: bash development/macos-v0.51j/.preview/package-dmg.sh
+      - name: Verify installer, binary and engine payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD=development/macos-v0.51j/.preview/build
+          APP="$BUILD/DerivedData/Build/Products/Release/Tensoria.app"
+          DMG="$BUILD/Tensoria-v0.51j-experimental-$(uname -m)-unsigned.dmg"
+          test -d "$APP" && test -s "$DMG" && test -s "$DMG.sha256"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = '0.51.10'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = 'org.tensoria.mac.experimental.v051j'
+          for file in geometry-051c.js dependency-051i.js canonical-051j.js VERSION-051j.txt; do
+            test -s "$APP/Contents/Resources/Engine/$file"
+          done
+          cmp "$APP/Contents/Resources/Engine/canonical-051j.js" development/geometry-v0.51j-canonical/canonical-051j-experimental.js
+          cmp "$APP/Contents/Resources/Engine/dependency-051i.js" development/geometry-v0.51i-deps/dependency-051i-experimental.js
+          test -x "$APP/Contents/Resources/Runtime/node"
+          codesign --verify --deep --strict "$APP"
+          shasum -a 256 -c "$DMG.sha256"
+          hdiutil verify "$DMG"
+      - name: Upload v0.51j experimental DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tensoria-v0.51j-macOS-EXPERIMENTAL-DMG
+          path: |
+            development/macos-v0.51j/.preview/build/Tensoria-v0.51j-experimental-*-unsigned.dmg
+            development/macos-v0.51j/.preview/build/Tensoria-v0.51j-experimental-*-unsigned.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30
