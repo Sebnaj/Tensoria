@@ -43,8 +43,11 @@ function execute(sources,limit=25000){
 }
 const val=(out,i)=>out[i]?.results?.at(-1)?.value;
 async function main(){
- const sphere=await execute(['loadmetric(sphere2);','geometry_mode051k(on);','RicciScalar();']);
- assert.equal(val(sphere,2),'2','Two-sphere scalar must remain 2');
+ const sphere=await execute(['loadmetric(sphere2);','geometry_mode051k(on);','R := RicciScalar();','trigsimp(R-2);','normal(R-2);']);
+ console.log('Two-sphere Ricci scalar:',val(sphere,2));
+ console.log('Trigonometric residual:',val(sphere,3));
+ console.log('Normal residual:',val(sphere,4));
+ assert(val(sphere,3)==='0'||val(sphere,4)==='0','Two-sphere scalar equivalence to 2 must be provable exactly');
  console.log('PASS real SymEngine two-sphere scalar');
 
  const formula='(-1/2)*DD(r)^2*diff(S(r,theta),r)/S(r,theta)^3'+
