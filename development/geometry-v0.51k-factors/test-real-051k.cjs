@@ -72,9 +72,9 @@ async function main(){
 
  const diagnostic=await execute([
   'difalias([r,theta],S); difalias(r,DD);',
+  'metric([r,theta],[[S(r,theta)/DD(r),0],[0,S(r,theta)]]);',
   'eqS := S(r,theta)=r^2+a^2*cos(theta)^2;',
   'eqDD := DD(r)=r^2-2*M*r+a^2;',
-  'metric([r,theta],[[S(r,theta)/DD(r),0],[0,S(r,theta)]]);',
   'geometry_mode051k(on);',
   'geometry_definitions051k([eqS,eqDD]);',
   'christoffel(1,1,1);',
