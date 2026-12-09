@@ -85,5 +85,32 @@ async function main(){
  assert(gamma.includes('S')&&gamma.includes('DD'),'Auxiliary base functions must remain compact: '+gamma);
  console.log('PASS definition-aware derivative',gamma);
  console.log('PASS real SymEngine 0.51k bounded regression');
+ if(process.argv.includes('--kerr')){
+  const kerr=[
+   'difalias([r,theta],S); difalias(r,DD);',
+   'metric([t,r,theta,phi],['+
+     '[-(DD(r)-a^2*sin(theta)^2)/S(r,theta),0,0,-2*M*a*r*sin(theta)^2/S(r,theta)],'+
+     '[0,S(r,theta)/DD(r),0,0],'+
+     '[0,0,S(r,theta),0],'+
+     '[-2*M*a*r*sin(theta)^2/S(r,theta),0,0,'+
+     'sin(theta)^2*((r^2+a^2)^2-a^2*DD(r)*sin(theta)^2)/S(r,theta)]]);',
+   'eqS := S(r,theta)=r^2+a^2*cos(theta)^2;',
+   'eqDD := DD(r)=r^2-2*M*r+a^2;',
+   'geometry_mode051k(on);',
+   'geometry_definitions051k([eqS,eqDD]);',
+   'ricci(1,1);'
+  ];
+  const started=performance.now();
+  try{
+    const outputs=await execute(kerr,30000);
+    const result=val(outputs,6);
+    console.log('KERR 4D R_tt result:',result,'ms:',Math.round(performance.now()-started));
+    assert.equal(result,'0','Kerr Ricci(1,1) must evaluate exactly to zero');
+    console.log('PASS exact Kerr Ricci(1,1)');
+  }catch(e){
+    console.error('KERR 4D NOT VERIFIED:',e.stack||e);
+    throw e;
+  }
+ }
 }
 main().catch(e=>{console.error(e.stack||String(e));process.exitCode=1;});
