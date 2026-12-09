@@ -1,0 +1,32 @@
+name: Tensoria v0.51k experimental real-SymEngine regression
+on:
+  push:
+    branches:
+      - development/geometry-v0.51k-factors
+    paths:
+      - .github/workflows/geometry-v051k-tests.yml
+      - development/geometry-v0.51k-factors/**
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tensoria-v051k-math-tests
+  cancel-in-progress: false
+jobs:
+  test-experimental:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Verify frozen macOS engine source
+        run: |
+          echo '5e3b347988b33613bdfaffc5e1685da485e5ce75f73c490ff210da83f7adf4cc  development/macos-v0.50/v046lf-payload.tar.xz' | shasum -a 256 -c -
+      - name: Syntax and real SymEngine regression
+        run: |
+          set -euo pipefail
+          node --check development/geometry-v0.51k-factors/factor-051k-experimental.js
+          node --check development/geometry-v0.51k-factors/test-real-051k.cjs
+          node development/geometry-v0.51k-factors/test-real-051k.cjs
