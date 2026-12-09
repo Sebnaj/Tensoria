@@ -30,3 +30,7 @@ jobs:
           node --check development/geometry-v0.51k-factors/factor-051k-experimental.js
           node --check development/geometry-v0.51k-factors/test-real-051k.cjs
           node development/geometry-v0.51k-factors/test-real-051k.cjs
+      - name: Diagnostic only - bounded 4D Kerr Ricci exact zero
+        continue-on-error: true
+        run: |
+          node development/geometry-v0.51k-factors/test-real-051k.cjs --kerr
