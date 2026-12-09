@@ -9,6 +9,17 @@
 | **Tensoria macOS 0.50** | Usuarios de Mac Apple Silicon que prefieren una app nativa | [Instalación rápida (DMG)](macos/README.md) | [Manual macOS](macos/MANUAL-0.50.md) |
 | **Tensoria Web 0.50** | macOS, Windows y Linux; navegador local con Node.js | [Instalación rápida web](web/README.md) | [Manual Web](web/MANUAL.md) |
 
+## Descarga directa — versión estable 0.50
+
+| Tu computadora | Descarga |
+| --- | --- |
+| Mac con Apple Silicon (serie M) | [**Descargar DMG**](https://github.com/Sebnaj/Tensoria/releases/download/v0.50/Tensoria-v0.50-macOS-arm64.dmg) |
+| Windows, Linux o Mac Intel | [**Descargar ZIP Web**](https://github.com/Sebnaj/Tensoria/releases/download/v0.50/Tensoria-Web-v0.50.zip) |
+
+[Release oficial y sumas SHA-256](https://github.com/Sebnaj/Tensoria/releases/tag/v0.50). No necesitas una cuenta de GitHub. La versión nativa se instala arrastrando Tensoria a Aplicaciones; la web requiere [Node.js LTS](https://nodejs.org/) y el lanzador incluido en el ZIP.
+
+Las ramas 0.51 son experimentales; para el curso y el uso habitual descarga 0.50.
+
 ## Primer cálculo
 
 Abre una hoja de cálculo científica y escribe:
@@ -31,7 +42,7 @@ scalar();
 
 ## Descarga e instalación
 
-**macOS:** el archivo DMG de la distribución 0.50 es para **Apple Silicon (arm64)**, no está notarizado y puede requerir **clic derecho → Abrir**. Los artefactos de Actions pueden caducar; sigue la [guía de instalación Mac](macos/README.md) y consulta [la rama de distribución](https://github.com/Sebnaj/Tensoria/tree/release/v0.50-dmg).
+**macOS:** el archivo DMG de la distribución 0.50 es para **Apple Silicon (arm64)**, no está notarizado y puede requerir **clic derecho → Abrir**. Descarga el DMG de la Release oficial enlazada arriba y sigue la [guía de instalación Mac](macos/README.md).
 
 **Web:** instala [Node.js LTS](https://nodejs.org/), descarga el paquete completo de Web 0.50 o clona el repositorio, entra a `web` y ejecuta `node server.cjs`. Abre **http://127.0.0.1:8765/**. El motor matemático se ejecuta localmente en el navegador.
 
