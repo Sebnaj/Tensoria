@@ -77,12 +77,24 @@ class FactorGeometry051k extends Parent{
     const inner=residual.join('').replace(/^\+/,'');
     if(inner.length>PARSE_BUDGET)return raw;
     const candidate='('+factor(common)+')*('+inner+')';
-    if(candidate.length>=raw.length-3)return raw;
+    // Internal TWJET identifiers are much shorter than user-visible
+    // derivatives, so compare display size as well as native storage cost.
+    // Permit only a small increase in native bytes when the displayed
+    // canonical form is strictly shorter; never permit unbounded growth.
+    let visibleRaw=raw,visibleCandidate=candidate;
+    try{
+      if(typeof this.text==='function'){
+        visibleRaw=this.text(raw);visibleCandidate=this.text(candidate);
+      }
+    }catch{return raw;}
+    if(visibleCandidate.length>=visibleRaw.length-3 ||
+       candidate.length>raw.length+64 ||
+       candidate.length>raw.length*1.3)return raw;
     // Parsing guards on original source ensure removed poles are tracked.
     if(typeof this.trackDenominators!=='function')return raw;
     try{this.trackDenominators(ast);}catch{return raw;}
     try{this._budget051i(candidate,'0.51k factor sharing');}catch{return raw;}
-    s.accepted++;s.saved+=raw.length-candidate.length;
+    s.accepted++;s.saved+=visibleRaw.length-visibleCandidate.length;
     return candidate;
   }
   // Opt-in derivative identities, NEVER a replacement for base functions.
