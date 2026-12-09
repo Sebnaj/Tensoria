@@ -1182,7 +1182,8 @@ final class EngineBridge {
                 Divider()
                 Menu("Custom metrics") {
                     ForEach(model?.customMetricNames ?? [], id: \.self) { name in
-                        Button(name) { model?.insertMetric(name) }
+                        let label = model?.customMetricDefinitions.first(where: { ($0["name"] as? String) == name })?["label"] as? String ?? name
+                        Button("\(label) · loadmetric(\(name))") { model?.insertMetric(name) }
                     }
                 }
                 Button("Import custom metrics (JSON)…") { model?.importMetricPresets() }
@@ -1465,7 +1466,8 @@ struct WorksheetWindow: View {
                             metricMenuEntry("flrwflat", display: "FLRW")
                             metricMenuEntry("sphere2", display: "Two-sphere")
                             ForEach(model.customMetricNames, id: \.self) { name in
-                                metricMenuEntry(name, display: name)
+                                let label = model.customMetricDefinitions.first(where: { ($0["name"] as? String) == name })?["label"] as? String ?? name
+                                metricMenuEntry(name, display: label)
                             }
                             Button { metricStudioOpen = true } label: {
                                 Label("Edit metric library…", systemImage: "square.and.pencil")
@@ -1531,7 +1533,13 @@ struct WorksheetWindow: View {
             HStack(spacing: 9) {
                 Image(systemName: "cube.transparent")
                     .frame(width: 18).foregroundStyle(gold)
-                Text(display).lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(display).lineLimit(1)
+                    Text("loadmetric(\(name))")
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(chalk.opacity(0.68))
+                        .lineLimit(1)
+                }
             }
             .font(.system(size: 12))
             .foregroundStyle(chalk.opacity(0.92))
