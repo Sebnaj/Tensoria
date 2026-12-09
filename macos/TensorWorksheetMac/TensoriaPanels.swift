@@ -336,18 +336,58 @@ struct MetricStudioView: View {
     @State private var draft = MetricDraft()
     @State private var errorMessage = ""
     @State private var selectedPreset = ""
+    @State private var selectedBuiltin = ""
+    private func editableBuiltin(_ name: String) {
+        guard let item = model.builtinMetricDefinitions.first(where: { ($0["name"] as? String) == name }) else { return }
+        var copy = MetricDraft(preset: item)
+        var proposed = name + "_custom"
+        var index = 2
+        let reserved = Set((model.customMetricNames + model.builtinMetricNames).map { $0.lowercased() })
+        while reserved.contains(proposed.lowercased()) {
+            proposed = name + "_custom_\(index)"
+            index += 1
+        }
+        copy.name = proposed
+        copy.label = (item["label"] as? String ?? name) + " (custom)"
+        copy.originalName = nil
+        draft = copy
+        selectedPreset = ""
+        selectedBuiltin = name
+        errorMessage = ""
+    }
     var body: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("METRIC LIBRARY").font(.caption.weight(.bold)).foregroundStyle(TensoriaPalette.cream)
-                Button { draft = MetricDraft(); selectedPreset = ""; errorMessage = "" } label: {
+                Button { draft = MetricDraft(); selectedPreset = ""; selectedBuiltin = ""; errorMessage = "" } label: {
                     Label("New metric", systemImage: "plus.square")
                 }.buttonStyle(.borderless).foregroundStyle(TensoriaPalette.cream)
                 Divider().overlay(TensoriaPalette.sage)
+                Text("BUILT-IN METRICS").font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(TensoriaPalette.sage)
+                ForEach(model.builtinMetricNames, id: \.self) { name in
+                    Button { editableBuiltin(name) } label: {
+                        HStack(alignment: .top, spacing: 8) {
+                            Image(systemName: "cube.transparent").padding(.top, 3)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(model.builtinMetricDefinitions.first(where: { ($0["name"] as? String) == name })?["label"] as? String ?? name)
+                                    .font(.system(size: 13, weight: .medium)).lineLimit(2)
+                                Text("loadmetric(\(name))")
+                                    .font(.system(size: 10, design: .monospaced))
+                                    .foregroundStyle(TensoriaPalette.cream.opacity(0.75)).lineLimit(2)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(name == selectedBuiltin ? TensoriaPalette.gold : TensoriaPalette.cream)
+                }
+                Divider().overlay(TensoriaPalette.sage)
+                Text("MY SAVED METRICS").font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(TensoriaPalette.sage)
                 ForEach(model.customMetricNames, id: \.self) { name in
                     Button {
                         if let item = model.customMetricDefinitions.first(where: { ($0["name"] as? String) == name }) {
-                            draft = MetricDraft(preset: item); selectedPreset = name; errorMessage = ""
+                            draft = MetricDraft(preset: item); selectedPreset = name; selectedBuiltin = ""; errorMessage = ""
                         }
                     } label: {
                         HStack(alignment: .top, spacing: 8) {
@@ -368,7 +408,7 @@ struct MetricStudioView: View {
                 if !selectedPreset.isEmpty {
                     Button(role: .destructive) {
                         model.deleteMetricPreset(selectedPreset)
-                        draft = MetricDraft(); selectedPreset = ""
+                        draft = MetricDraft(); selectedPreset = ""; selectedBuiltin = ""
                     } label: { Label("Delete metric", systemImage: "trash") }
                 }
             }
@@ -388,6 +428,10 @@ struct MetricStudioView: View {
                         Text("Editing saved metric: loadmetric(\(selectedPreset))")
                             .font(.system(.caption, design: .monospaced))
                             .foregroundStyle(TensoriaPalette.forest)
+                    }
+                    if !selectedBuiltin.isEmpty {
+                        Label("Editing a copy of built-in loadmetric(\(selectedBuiltin)). The original remains unchanged; save this copy under a new command name.", systemImage: "doc.on.doc")
+                            .font(.caption).foregroundStyle(TensoriaPalette.forest)
                     }
                     HStack {
                         VStack(alignment: .leading) {
@@ -450,6 +494,7 @@ struct MetricStudioView: View {
                             do {
                                 try model.saveMetricPreset(draft.makePreset(), replacing: draft.originalName)
                                 selectedPreset = draft.name
+                                selectedBuiltin = ""
                                 draft.originalName = draft.name
                                 errorMessage = ""
                             } catch { errorMessage = error.localizedDescription }
