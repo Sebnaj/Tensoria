@@ -1,4 +1,5 @@
 name: Tensoria v0.51m experimental updater macOS release
+# v0.51m: Swift visibility correction; test full app compilation.
 on:
   push:
     branches: [development/macos-v0.51m-updater]
