@@ -39,6 +39,32 @@ class CanonicalGeometry051j extends Parent{
    s.parse.set(source,ast);
    return ast;
  }
+ _print051j(ast){
+   // Minimal yet precedence-safe serialization of *scalar* AST atoms.
+   // This avoids huge repeated layers of parentheses in Kerr factors.
+   const precedence={'+':10,'-':10,'*':20,'/':20,'^':30};
+   const print=(a,parent=0,side='')=>{
+     if(a.kind==='number'||a.kind==='name')return a.value;
+     if(a.kind==='call')return a.name+'('+a.args.map(x=>print(x)).join(',')+')';
+     if(a.kind==='unary'){
+       const text=a.op+print(a.a,25,'right');
+       return 25<parent?'('+text+')':text;
+     }
+     if(a.kind==='binary'){
+       const p=precedence[a.op]||0;
+       if(!p)throw Error('Unsupported factor operator.');
+       // Addition/multiplication are associative as formal commutative
+       // scalar expressions. Other ties require safe parentheses.
+       const left=print(a.a,p,a.op==='^'?'left-power':'left');
+       const rightParent=(a.op==='-'||a.op==='/'||a.op==='^')?p+1:p;
+       const right=print(a.b,rightParent,'right');
+       const text=left+a.op+right;
+       return p<parent||(p===parent&&side==='left-power')?'('+text+')':text;
+     }
+     throw Error('Unsupported scalar AST atom.');
+   };
+   return print(ast);
+ }
  _term051j(expr){
    const ast=this._parse051j(expr);if(!ast)return null;
    const factors=new Map(),MAX_FACTORS=35;
@@ -66,7 +92,7 @@ class CanonicalGeometry051j extends Parent{
        }
      }
      if(a.kind==='number'&&a.value==='1')return true;
-     return add(this.astString(a),exponent);
+     return add(this._print051j(a),exponent);
    };
    if(!visit(ast))return null;
    const numerator=[],denominator=[];
