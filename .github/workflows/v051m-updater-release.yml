@@ -1,0 +1,76 @@
+name: Tensoria v0.51m experimental updater macOS release
+on:
+  push:
+    branches: [development/macos-v0.51m-updater]
+    paths: [.github/workflows/v051m-updater-release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tensoria-v051m-updater-release
+  cancel-in-progress: false
+jobs:
+  validate-build-and-release:
+    runs-on: macos-26
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Validate frozen engine source and updater syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '5e3b347988b33613bdfaffc5e1685da485e5ce75f73c490ff210da83f7adf4cc  development/macos-v0.50/v046lf-payload.tar.xz' | shasum -a 256 -c -
+          node --check development/macos-v0.51m-updater/build.cjs
+          node --check development/geometry-v0.51l-session/test-session-051l.cjs
+      - name: Real SymEngine session regression and new native updater project
+        run: |
+          set -euo pipefail
+          node development/geometry-v0.51l-session/test-session-051l.cjs
+          node development/macos-v0.51m-updater/build.cjs
+          xcrun swiftc -frontend -parse development/macos-v0.51m-updater/.preview/TensorWorksheetMac/TensoriaUpdater.swift
+          grep -q 'TensoriaUpdatesView().tabItem' development/macos-v0.51m-updater/.preview/TensorWorksheetMac/TensoriaPanels.swift
+      - name: Package preflight and native app
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash development/macos-v0.51m-updater/.preview/package-dmg.sh --preflight
+          bash development/macos-v0.51m-updater/.preview/package-dmg.sh
+      - name: Verify installed build and update artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD=development/macos-v0.51m-updater/.preview/build
+          APP="$BUILD/DerivedData/Build/Products/Release/Tensoria.app"
+          DMG="$BUILD/Tensoria-v0.51m-experimental-$(uname -m)-unsigned.dmg"
+          test -d "$APP" && test -s "$DMG" && test -s "$DMG.sha256"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = '0.51.13'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = 'org.tensoria.mac.experimental'
+          codesign --verify --deep --strict "$APP"
+          shasum -a 256 -c "$DMG.sha256"
+          hdiutil verify "$DMG"
+          test -x "$APP/Contents/Resources/Runtime/node"
+      - name: Upload public experimental DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tensoria-v0.51m-macOS-EXPERIMENTAL-DMG
+          path: |
+            development/macos-v0.51m-updater/.preview/build/Tensoria-v0.51m-experimental-*-unsigned.dmg
+            development/macos-v0.51m-updater/.preview/build/Tensoria-v0.51m-experimental-*-unsigned.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish v0.51m experimental prerelease for updater discovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD=development/macos-v0.51m-updater/.preview/build
+          DMG="$BUILD/Tensoria-v0.51m-experimental-$(uname -m)-unsigned.dmg"
+          gh release create v0.51m "$DMG" "$DMG.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "Tensoria v0.51m Experimental — in-app updater" \
+            --prerelease \
+            --notes "Experimental macOS Apple Silicon build. Adds Settings → Updates with explicit confirmation before installation, version comparison, release notes, and GitHub Release SHA-256 validation. Experimental app identity remains separate from stable v0.50. Includes v0.51l symbolic-session recovery changes; the Kerr Ricci 18000-character limit is not solved. IMPORTANT: builds are unsigned/ad-hoc signed, not notarized; publisher identity verification requires future Developer ID signing."
