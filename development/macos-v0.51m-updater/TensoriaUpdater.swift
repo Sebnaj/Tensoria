@@ -5,7 +5,7 @@ import CryptoKit
 // Tensoria experimental channel: user-approved updates from public GitHub Releases.
 // No silent installation, no authentication, no access to private GitHub Actions artifacts.
 // An unsigned development build is NOT equivalent to a notarized Developer ID release.
-private struct TensoriaUpdateRelease: Decodable, Identifiable {
+struct TensoriaUpdateRelease: Decodable, Identifiable {
     struct Asset: Decodable {
         let name: String
         let browser_download_url: URL
