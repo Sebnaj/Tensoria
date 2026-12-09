@@ -64,6 +64,7 @@ async function main(){
  ]);
  assert.equal(val(sample,5),'0','Factorization must be an exact algebraic identity');
  const compact=val(sample,4),unfactored=val(sample,3);
+ console.log('Factor input',unfactored); console.log('Factor output',compact);
  assert(compact.length<unfactored.length,'Factored expression must be shorter');
  assert(compact.includes('DD')&&compact.includes('S'),'Auxiliary functions must remain symbolic');
  console.log('PASS exact Kerr Christoffel algebra; characters',unfactored.length,'->',compact.length);
