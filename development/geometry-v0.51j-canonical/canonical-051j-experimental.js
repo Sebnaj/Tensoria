@@ -191,7 +191,7 @@ class CanonicalGeometry051j extends Parent{
  _ricciTrace051i(a,b){
    if(!this._mode051j)return super._ricciTrace051i(a,b);
    const st=this._js051j();st.chunkedRicci++;
-   const cterms=[[-1,0]];cterms.length=0;
+   const cterms=[];
    const traceTerm=this._diff051i(this._trace051i(a),b);
    if(!ZERO(traceTerm))cterms.push([traceTerm,-1]);
    for(let c=0;c<this.dimension;c++){
