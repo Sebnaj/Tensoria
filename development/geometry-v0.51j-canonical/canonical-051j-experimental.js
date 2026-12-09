@@ -199,10 +199,14 @@ class CanonicalGeometry051j extends Parent{
      // Try exact common-factor extraction before triggering the full
      // guarded numerator sum.
      const extracted=this._factor051j(numerators);
-     const plain=numerators.reduce((acc,[v])=>acc+v.length+4,0);
-     if(extracted && extracted.length<plain-4 && extracted.length<=18000){
+     let plain;
+     try{plain=super._sum051i(numerators);}catch(e){
+       if(!extracted||extracted.length>18000)throw e;
+     }
+     if(extracted && extracted.length<=18000 &&
+        (plain===undefined||extracted.length+2<plain.length)){
        n=extracted;st.factorHits++;
-     }else n=super._sum051i(numerators);
+     }else n=plain===undefined?super._sum051i(numerators):plain;
      if(ZERO(n))continue;
      entries.push(den==='1'?[n,1]:['('+n+')/('+den+')',1]);
    }
