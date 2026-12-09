@@ -61,7 +61,7 @@ const expr=k._sum051i([['A*B/('+den+')',1],['B*A/('+den+')',-1]]);
 assert.equal(expr,'0','commutative numerator factor order does not prevent cancellation');
 // Guarantee that repeated denominator collection is attempted before the
 // original 18k guard; this test stays within 30k pre-collection input.
-const long='P'.repeat(160),large=Array.from({length:95},(_,i)=>
+const long='P'.repeat(160),large=Array.from({length:97},(_,i)=>
  [long+i+'/('+den+')',1]);
 const largeInput=Mock.prototype._sum051i.call(k,large);
 assert.ok(largeInput.length>18000 && largeInput.length<30000);
