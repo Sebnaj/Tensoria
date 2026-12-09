@@ -74,6 +74,39 @@ const reduced=k._sum051i(large);
 assert.ok(reduced.length<18000,'shared denominator should rescue oversized raw sum');
 const budget=k._sum051i([['x',1],['y',1]]);
 assert.equal(budget,'(x)+(y)');
+// Verify the shorter factor serializer preserves operator precedence
+// under actual production parsing: subtraction, division, and exponentiation
+// are not all associative.
+const arithmetic=[
+ '(a-b)-c','a-(b-c)','a/(b/c)','(a/b)/c','(a^b)^c','a^(b^c)',
+ '(-a)^2','-a^2','a*(b-c)','(a+b)/c','a/(b+c)','a+b*c',
+ '(a/b)*(b/c)','sin(a)^2+cos(a)^2'
+];
+const astValue=(ast,vars)=>{
+ if(ast.kind==='number')return Number(ast.value);
+ if(ast.kind==='name')return vars[ast.value];
+ if(ast.kind==='unary')return ast.op==='-'?-astValue(ast.a,vars):astValue(ast.a,vars);
+ if(ast.kind==='binary'){
+  const x=astValue(ast.a,vars),y=astValue(ast.b,vars);
+  return {'+':()=>x+y,'-':()=>x-y,'*':()=>x*y,'/':()=>x/y,
+   '^':()=>Math.pow(x,y)}[ast.op]();
+ }
+ if(ast.kind==='call'){
+  const f={sin:Math.sin,cos:Math.cos,sqrt:Math.sqrt}[ast.name];
+  if(!f)throw Error('Unknown numeric test function '+ast.name);
+  return f(...ast.args.map(arg=>astValue(arg,vars)));
+ }
+ throw Error('Unexpected test AST');
+};
+for(const expression of arithmetic){
+ const original=globalThis.parseTensor(expression);
+ const rendered=k._print051j(original);
+ const reparsed=globalThis.parseTensor(rendered);
+ for(const vars of [{a:1.4,b:2.1,c:3.2},{a:2.3,b:1.2,c:4.8}]){
+  const before=astValue(original,vars),after=astValue(reparsed,vars);
+  assert.ok(Math.abs(before-after)<1e-9,'Serializer changed '+expression+' into '+rendered);
+ }
+}
 const fake=new K();
 fake._mode051j=true;
 assert.equal(fake._ricciDirect051i(0,0),'0','direct Ricci zero pruning');
