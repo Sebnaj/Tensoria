@@ -350,7 +350,18 @@ struct MetricStudioView: View {
                             draft = MetricDraft(preset: item); selectedPreset = name; errorMessage = ""
                         }
                     } label: {
-                        HStack { Image(systemName: "square.grid.3x3"); Text(name).lineLimit(1) }
+                        HStack(alignment: .top, spacing: 8) {
+                            Image(systemName: "square.grid.3x3").padding(.top, 3)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(model.customMetricDefinitions.first(where: { ($0["name"] as? String) == name })?["label"] as? String ?? name)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .lineLimit(2)
+                                Text("loadmetric(\(name))")
+                                    .font(.system(size: 10, design: .monospaced))
+                                    .foregroundStyle(TensoriaPalette.cream.opacity(0.75))
+                                    .lineLimit(2)
+                            }
+                        }
                     }.buttonStyle(.plain).foregroundStyle(name == selectedPreset ? TensoriaPalette.gold : TensoriaPalette.cream)
                 }
                 Spacer()
@@ -362,7 +373,7 @@ struct MetricStudioView: View {
                 }
             }
             .padding(20)
-            .frame(width: 190).frame(maxHeight: .infinity, alignment: .topLeading)
+            .frame(width: 245).frame(maxHeight: .infinity, alignment: .topLeading)
             .background(TensoriaPalette.deepGreen)
             ScrollView {
                 VStack(alignment: .leading, spacing: 15) {
@@ -371,8 +382,13 @@ struct MetricStudioView: View {
                         Spacer()
                         Text("gμν = gνμ").font(.system(.title3, design: .serif)).foregroundStyle(TensoriaPalette.sage)
                     }
-                    Text("Edit all components of a symmetric metric, including off-diagonal terms. The corresponding transposed component is filled automatically.")
+                    Text("Select any saved metric to edit its name, coordinates, symmetric matrix components, and function dependencies. Save to update that metric in your library.")
                         .font(.callout).foregroundStyle(.secondary)
+                    if !selectedPreset.isEmpty {
+                        Text("Editing saved metric: loadmetric(\(selectedPreset))")
+                            .font(.system(.caption, design: .monospaced))
+                            .foregroundStyle(TensoriaPalette.forest)
+                    }
                     HStack {
                         VStack(alignment: .leading) {
                             Text("Command name").font(.caption)
@@ -382,6 +398,11 @@ struct MetricStudioView: View {
                             Text("Display name").font(.caption)
                             TextField("My metric", text: $draft.label).textFieldStyle(.roundedBorder)
                         }
+                    }
+                    if let previous = draft.originalName, previous != draft.name {
+                        Label("Changing the load name will not rewrite existing worksheet commands. Update loadmetric(\(previous)) to loadmetric(\(draft.name)) in affected worksheets.", systemImage: "exclamationmark.triangle")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
                     }
                     HStack {
                         Text("Dimension")
@@ -393,7 +414,11 @@ struct MetricStudioView: View {
                         Text("Coordinates")
                         TextField("t,r,theta,phi", text: $draft.coordinateText).textFieldStyle(.roundedBorder)
                     }
-                    Text("Metric components").font(.headline)
+                    HStack {
+                        Text("Metric components").font(.headline)
+                        Spacer()
+                        Text("Editable gμν matrix").font(.caption).foregroundStyle(.secondary)
+                    }
                     Text("Enter expressions such as -A(t,r), B(t,r), r^2 or 0. Upper and lower triangles stay synchronized.")
                         .font(.caption).foregroundStyle(.secondary)
                     Grid(horizontalSpacing: 8, verticalSpacing: 8) {
