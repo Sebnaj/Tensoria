@@ -76,7 +76,43 @@ class CanonicalGeometry051j extends Parent{
    }
    const den=denominator.join('*')||'1';
    const num=numerator.join('*')||'1';
-   return {num,den,sign,hasDen:den!=='1'};
+   return {num,den,sign,hasDen:den!=='1',factors:[...factors]};
+ }
+ _factor051j(items){
+   if(items.length<2||items.length>120)return null;
+   // Exact common positive multiplicative factors:
+   // A*B + A*C -> A*(B+C). No distributive expansion is performed.
+   const factors=items.map(([expr,weight])=>{
+     const t=this._term051j(expr);
+     if(!t||t.hasDen)return null;
+     return {weight:weight*t.sign,positive:new Map(t.factors.filter(([,n])=>n>0))};
+   });
+   if(factors.some(x=>!x))return null;
+   const common=new Map(factors[0].positive);
+   for(let i=1;i<factors.length;i++){
+     for(const [base,n] of common){
+       const v=Math.min(n,factors[i].positive.get(base)||0);
+       if(v===0)common.delete(base);else common.set(base,v);
+     }
+   }
+   if(!common.size)return null;
+   const termFrom=terms=>terms.map(([name,n])=>
+     n===1?'('+name+')':'('+name+')^'+n).join('*')||'1';
+   const factored=termFrom([...common].sort((a,b)=>a[0].localeCompare(b[0])));
+   const rest=factors.map(({weight,positive})=>{
+     const left=new Map(positive);
+     for(const [base,n] of common){
+       const rem=left.get(base)-n;
+       if(rem)left.set(base,rem);else left.delete(base);
+     }
+     return [termFrom([...left].sort((a,b)=>a[0].localeCompare(b[0]))),weight];
+   });
+   // super._sum051i performs exact signed-term merging, but its guard
+   // remains active for any unexpectedly large reduced expression.
+   let inner;
+   try{inner=super._sum051i(rest);}catch{return null;}
+   if(ZERO(inner))return '0';
+   return '('+factored+')*('+inner+')';
  }
  _protect051j(terms){
    if(typeof this.trackDenominators!=='function')return false;
@@ -133,7 +169,14 @@ class CanonicalGeometry051j extends Parent{
    if(protectedDenoms&&typeof this.trackDenominators!=='function')return super._sum051i(terms);
    const entries=[];
    for(const [den,numerators] of groups){
-     const n=super._sum051i(numerators);
+     let n;
+     // Try exact common-factor extraction before triggering the full
+     // guarded numerator sum.
+     const extracted=this._factor051j(numerators);
+     const plain=numerators.reduce((acc,[v])=>acc+v.length+4,0);
+     if(extracted && extracted.length<plain-4 && extracted.length<=18000){
+       n=extracted;st.factorHits++;
+     }else n=super._sum051i(numerators);
      if(ZERO(n))continue;
      entries.push(den==='1'?[n,1]:['('+n+')/('+den+')',1]);
    }
