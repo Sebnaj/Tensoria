@@ -197,6 +197,17 @@ final class EngineBridge {
         } catch { showError(error) }
     }
     var customMetricDefinitions: [[String: Any]] { customMetricPresets }
+    // Generated from the exact bundled JavaScript DefaultMetrics registry at
+    // packaging time, including 0.41's Kerr, Vaidya, LTB and Szekeres entries.
+    // Built-ins are read-only; Metric Studio edits a user-owned copy instead.
+    private static let builtinMetricCatalog: [[String: Any]] = {
+        guard let url = Bundle.main.url(forResource: "builtin-metrics", withExtension: "json", subdirectory: "Engine"),
+              let data = try? Data(contentsOf: url),
+              let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
+        return items
+    }()
+    var builtinMetricDefinitions: [[String: Any]] { Self.builtinMetricCatalog }
+    var builtinMetricNames: [String] { Self.builtinMetricCatalog.compactMap { $0["name"] as? String } }
     func saveMetricPreset(_ preset: [String: Any], replacing oldName: String? = nil) throws {
         guard !busy else { throw NSError(domain: "Tensoria", code: 30, userInfo: [NSLocalizedDescriptionKey: "Stop calculations before editing the metric catalog."]) }
         guard let name = preset["name"] as? String,
@@ -212,7 +223,7 @@ final class EngineBridge {
               dependencies.allSatisfy({ ($0["name"] as? String) != nil && ($0["args"] as? [String]) != nil }) else {
             throw NSError(domain: "Tensoria", code: 31, userInfo: [NSLocalizedDescriptionKey: "Invalid metric definition. Provide 2–4 unique coordinates and valid component expressions."])
         }
-        let builtin = Set(["minkowskicart", "minkowskispherical", "schwarzschild", "flrwflat", "sphere2"])
+        let builtin = Set(builtinMetricNames.map { $0.lowercased() })
         if builtin.contains(name.lowercased()) || customMetricPresets.contains(where: { ($0["name"] as? String)?.lowercased() == name.lowercased() && ($0["name"] as? String) != oldName }) {
             throw NSError(domain: "Tensoria", code: 32, userInfo: [NSLocalizedDescriptionKey: "Metric name already exists."])
         }
@@ -1007,7 +1018,7 @@ final class EngineBridge {
         // Persist completed savemetric() commands without tearing down the active bridge.
         // The worker reports only newly validated catalog entries from successful cells.
         if let additions = message["savedMetrics"] as? [[String: Any]], !additions.isEmpty {
-            let builtins = Set(["minkowskicart", "minkowskispherical", "schwarzschild", "flrwflat", "sphere2"])
+            let builtins = Set(builtinMetricNames.map { $0.lowercased() })
             var next = customMetricPresets
             var names = Set(next.compactMap { ($0["name"] as? String)?.lowercased() })
             var rejected: [String] = []
