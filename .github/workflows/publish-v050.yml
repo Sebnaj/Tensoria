@@ -1,0 +1,86 @@
+name: Publish stable Tensoria 0.50
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v050.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-tensoria-v050
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: edde048b0bd6a7d1ea2ee9f025aba2440b8ce5fb
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and package stable Web 0.50
+        shell: bash
+        run: |
+          set -euo pipefail
+          node development/web-v0.50/build.cjs
+          node development/web-v0.50/test-preview-050.cjs
+          mkdir -p "$RUNNER_TEMP/package/Tensoria-Web-v0.50/dist" "$RUNNER_TEMP/release"
+          cp -R development/web-v0.50/.preview/. "$RUNNER_TEMP/package/Tensoria-Web-v0.50/dist/"
+          cp web/server.cjs web/Start-Tensor.command web/Start-Tensoria-Linux.sh web/Start-Tensoria-Windows.cmd web/LEEME.txt web/README.md web/MANUAL.md web/LICENSE web/THIRD-PARTY-NOTICES.md "$RUNNER_TEMP/package/Tensoria-Web-v0.50/"
+          chmod +x "$RUNNER_TEMP/package/Tensoria-Web-v0.50/Start-Tensor.command" "$RUNNER_TEMP/package/Tensoria-Web-v0.50/Start-Tensoria-Linux.sh"
+          cd "$RUNNER_TEMP/package"
+          zip -qr "$RUNNER_TEMP/release/Tensoria-Web-v0.50.zip" Tensoria-Web-v0.50
+          unzip -tq "$RUNNER_TEMP/release/Tensoria-Web-v0.50.zip"
+      - name: Retrieve and verify previously validated Mac DMG
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download 44218497700 --repo "$GITHUB_REPOSITORY" --name Tensoria-v0.50-macOS-DMG --dir "$RUNNER_TEMP/mac"
+          cd "$RUNNER_TEMP/mac"
+          shopt -s nullglob
+          files=(Tensoria-v0.50-arm64-unsigned.dmg)
+          test -s "${files[0]}"
+          expected="$(awk 'NR==1 {print $1}' "${files[0]}.sha256")"
+          [[ "$expected" =~ ^[a-fA-F0-9]{64}$ ]]
+          actual="$(sha256sum "${files[0]}" | awk '{print $1}')"
+          test "${expected,,}" = "${actual,,}"
+          cp "${files[0]}" "$RUNNER_TEMP/release/Tensoria-v0.50-macOS-arm64.dmg"
+          cd "$RUNNER_TEMP/release"
+          sha256sum Tensoria-v0.50-macOS-arm64.dmg Tensoria-Web-v0.50.zip > SHA256SUMS.txt
+      - name: Publish official release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.50 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v0.50 already exists; refusing to replace it."
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/release"
+          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          # Tensoria 0.50 — versión estable
+
+          Cálculo simbólico, geometría diferencial y relatividad general.
+
+          **Mac Apple Silicon (M1 o posterior):** descarga el DMG, abre el archivo y arrastra Tensoria a Aplicaciones. No necesita Node.js ni Xcode. La aplicación no está notarizada; si macOS bloquea la apertura, revisa Ajustes del Sistema > Privacidad y seguridad > Abrir igualmente, únicamente si confías en la descarga.
+
+          **Windows, Linux o Mac Intel:** instala [Node.js LTS](https://nodejs.org/), descarga el ZIP web y descomprímelo completamente.
+          - Windows: doble clic en Start-Tensoria-Windows.cmd.
+          - Linux: desde la carpeta, ejecuta `sh Start-Tensoria-Linux.sh`.
+          - Mac: desde la carpeta, ejecuta `bash Start-Tensor.command`.
+
+          Si el navegador no se abre, entra a http://127.0.0.1:8765/. Mantén abierta la ventana del servidor.
+
+          Primer cálculo en una hoja nueva: `loadmetric(sphere2); scalar();` (resultado: 2).
+
+          [Manual web](https://github.com/Sebnaj/Tensoria/blob/edde048b0bd6a7d1ea2ee9f025aba2440b8ce5fb/web/MANUAL.md) · [Manual Mac](https://github.com/Sebnaj/Tensoria/blob/edde048b0bd6a7d1ea2ee9f025aba2440b8ce5fb/macos/MANUAL-0.50.md) · [Código de compilación Mac](https://github.com/Sebnaj/Tensoria/tree/09bfcaeca306910653dbf3b977ff06a01d66c054/development/macos-v0.50).
+
+          Las ramas 0.51 son experimentales y no forman parte de esta distribución.
+          NOTES
+          gh release create v0.50 Tensoria-v0.50-macOS-arm64.dmg Tensoria-Web-v0.50.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target edde048b0bd6a7d1ea2ee9f025aba2440b8ce5fb --title "Tensoria 0.50" --notes-file "$RUNNER_TEMP/release-notes.md" --latest
