@@ -19,6 +19,38 @@ class FactorGeometry051k extends Parent{
       ', factorizations='+s.accepted+', savedChars='+s.saved+', diagnostic='+(s.diagnostic||'none')+
       '; '+this._stats051j();
   }
+  // 0.51j's public trackDenominators() re-evaluates AST denominator names
+  // and rejects internal TWJET identifiers as reserved. Here expressions
+  // are already evaluated scalar IR; track source exclusions without
+  // re-evaluating names or expanding auxiliary metric functions.
+  _trackInternalDomains051k(ast){
+    const exclusions=[];
+    const walk=(a,depth=0)=>{
+      if(!a||depth>80)return depth<=80;
+      if(a.kind==='binary'&&a.op==='/')exclusions.push(a.b);
+      if(a.kind==='binary'&&a.op==='^'&&a.b.kind==='number'&&
+         Number(a.b.value)<0)exclusions.push(a.a);
+      for(const x of [a.a,a.b,...(a.args||[]),...(a.items||[])])
+        if(x&&!walk(x,depth+1))return false;
+      return exclusions.length<=120;
+    };
+    if(!walk(ast))return false;
+    const conditions=[];
+    for(const d of exclusions){
+      let expr;try{expr=this._print051j(d);}catch{return false;}
+      if(expr.length>1200)return false;
+      const number=Number(expr);
+      if(Number.isFinite(number)){
+        if(number===0)throw Error('Division by zero in original expression.');
+        continue;
+      }
+      conditions.push(expr);
+    }
+    if(!this.activeConditions||typeof this.activeConditions.add!=='function')
+      return false;
+    for(const expr of conditions)this.activeConditions.add(expr);
+    return true;
+  }
   _factorSum051k(source){
     const raw=String(source);
     if(!this._mode051k||raw.length<36||raw.length>PARSE_BUDGET||!this.geometry)return raw;
@@ -91,10 +123,11 @@ class FactorGeometry051k extends Parent{
     if(visibleCandidate.length>=visibleRaw.length-3 ||
        candidate.length>raw.length+64 ||
        candidate.length>raw.length*1.3)return raw;
-    // Parsing guards on original source ensure removed poles are tracked.
-    if(typeof this.trackDenominators!=='function')return raw;
-    try{this.trackDenominators(ast);}catch{return raw;}
     try{this._budget051i(candidate,'0.51k factor sharing');}catch{return raw;}
+    if(!this._trackInternalDomains051k(ast)){
+      s.diagnostic+='; source domain tracking unavailable';
+      return raw;
+    }
     s.accepted++;s.saved+=visibleRaw.length-visibleCandidate.length;
     return candidate;
   }
