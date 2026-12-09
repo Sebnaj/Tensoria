@@ -9,7 +9,7 @@
 'use strict';
 const Parent=root.TensorKernel,PARSE_BUDGET=7500,TERM_BUDGET=36;
 const ZERO=x=>x==='0'||x==='(0)';
-const cache=new WeakMap();
+const cache=new WeakMap(),definitionRules=new WeakMap();
 class FactorGeometry051k extends Parent{
   constructor(...args){super(...args);this._mode051k=false;}
   reset(){super.reset();this._mode051k=false;}
@@ -85,6 +85,69 @@ class FactorGeometry051k extends Parent{
     s.accepted++;s.saved+=raw.length-candidate.length;
     return candidate;
   }
+  // Opt-in derivative identities, NEVER a replacement for base functions.
+  // Only base-function equations f(coords)=expression are supported here.
+  // The RHS must be coordinate algebra without other symbolic jets; this
+  // prevents recursive definitions and unproved differential constraints.
+  _registerDefinitions051k(equations){
+    if(!this.geometry)throw Error('Define the metric before registering auxiliary derivative equations.');
+    if(!Array.isArray(equations)||!equations.length||equations.length>8||
+       !equations.every(x=>this.isEquation(x)))
+      throw Error('Use geometry_definitions051k([eqS,eqDD]) with 1–8 equations.');
+    const seen=new Set(),rules=new Map();
+    for(const eq of equations){
+      const id=eq.lhs;
+      if(!/^TWJET\\d+$/.test(id))throw Error('Auxiliary equation LHS must be f(coordinates).');
+      const jet=this.jets.get(id);
+      if(!jet||jet.orders.some(Boolean))throw Error('Define a base function, not a derivative.');
+      if(seen.has(id))throw Error('Duplicate auxiliary function definition.');
+      seen.add(id);
+      if(eq.rhs.length>1800||/\\bTWJET\\d+\\b/.test(eq.rhs))
+        throw Error('For 0.51k, auxiliary definitions must use coordinate algebra without other function dependencies.');
+      const coords=jet.coords;
+      if(!coords.every(x=>this.geometry.c.includes(x)))
+        throw Error('Auxiliary functions must depend on current metric coordinates.');
+      const deriv=(axes)=>{
+        let rhs=eq.rhs;
+        for(const axis of axes)rhs=this.derivative(rhs,axis);
+        if(rhs.length>1600)throw Error('Auxiliary derivative complexity limit exceeded.');
+        return rhs;
+      };
+      for(let i=0;i<coords.length;i++){
+        const orders=coords.map((_,j)=>i===j?1:0);
+        rules.set(this.jet(jet.name,coords,orders),deriv([coords[i]]));
+        for(let j=i;j<coords.length;j++){
+          const second=coords.map((_,k)=>(k===i?1:0)+(k===j?1:0));
+          rules.set(this.jet(jet.name,coords,second),deriv([coords[i],coords[j]]));
+        }
+      }
+    }
+    // The geometry cache contains derivatives computed without these rules.
+    this._flush051j();
+    cache.delete(this.geometry);
+    definitionRules.set(this.geometry,rules);
+    return 'Registered '+seen.size+' auxiliary functions with '+rules.size+
+      ' first/second derivative rules (definitions remain unexpanded in the metric)';
+  }
+  _applyDerivativeRules051k(value){
+    const rules=this.geometry&&definitionRules.get(this.geometry);
+    const text=String(value);
+    if(!this._mode051k||!rules||text.length>6000||
+       !/\\bTWJET\\d+\\b/.test(text))return text;
+    const active=new Map();
+    for(const id of new Set(text.match(/\\bTWJET\\d+\\b/g)||[]))
+      if(rules.has(id))active.set(id,rules.get(id));
+    if(!active.size)return text;
+    const out=this.substituteMany(text,active);
+    if(out.length>8500)throw Error('0.51k auxiliary substitution exceeds bounded expression size.');
+    return out;
+  }
+  _dg051i(a,b,c){
+    return this._applyDerivativeRules051k(super._dg051i(a,b,c));
+  }
+  _diff051i(expression,c){
+    return this._applyDerivativeRules051k(super._diff051i(expression,c));
+  }
   _sum051i(terms){
     const value=super._sum051i(terms);
     return this._mode051k?this._factorSum051k(value):value;
@@ -105,6 +168,10 @@ class FactorGeometry051k extends Parent{
       }
       if(on){this._mode051i=true;this._mode051j=true;}
       return 'Bounded factor-sharing 0.51k '+(on?'enabled':'disabled');
+    }
+    if(ast?.kind==='call'&&ast.name==='geometry_definitions051k'){
+      if(ast.args.length!==1)throw Error('Use geometry_definitions051k([eqS,eqDD]).');
+      return this._registerDefinitions051k(this.eval(ast.args[0]));
     }
     if(ast?.kind==='call'&&ast.name==='geometry_stats051k'){
       if(ast.args.length)throw Error('Use geometry_stats051k().');
