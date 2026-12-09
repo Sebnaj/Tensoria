@@ -16,7 +16,7 @@ class FactorGeometry051k extends Parent{
   _stats051k(){
     const s=cache.get(this.geometry)||{attempts:0,accepted:0,saved:0};
     return '0.51k enabled='+this._mode051k+', attempts='+s.attempts+
-      ', factorizations='+s.accepted+', savedChars='+s.saved+
+      ', factorizations='+s.accepted+', savedChars='+s.saved+', diagnostic='+(s.diagnostic||'none')+
       '; '+this._stats051j();
   }
   _factorSum051k(source){
@@ -87,6 +87,7 @@ class FactorGeometry051k extends Parent{
         visibleRaw=this.text(raw);visibleCandidate=this.text(candidate);
       }
     }catch{return raw;}
+    s.diagnostic='native '+raw.length+'->'+candidate.length+', display '+visibleRaw.length+'->'+visibleCandidate.length;
     if(visibleCandidate.length>=visibleRaw.length-3 ||
        candidate.length>raw.length+64 ||
        candidate.length>raw.length*1.3)return raw;
