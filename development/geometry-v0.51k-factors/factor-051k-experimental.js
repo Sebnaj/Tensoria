@@ -97,12 +97,12 @@ class FactorGeometry051k extends Parent{
     const seen=new Set(),rules=new Map();
     for(const eq of equations){
       const id=eq.lhs;
-      if(!/^TWJET\\d+$/.test(id))throw Error('Auxiliary equation LHS must be f(coordinates).');
+      if(!/^TWJET\d+$/.test(id))throw Error('Auxiliary equation LHS must be f(coordinates).');
       const jet=this.jets.get(id);
       if(!jet||jet.orders.some(Boolean))throw Error('Define a base function, not a derivative.');
       if(seen.has(id))throw Error('Duplicate auxiliary function definition.');
       seen.add(id);
-      if(eq.rhs.length>1800||/\\bTWJET\\d+\\b/.test(eq.rhs))
+      if(eq.rhs.length>1800||/\bTWJET\d+\b/.test(eq.rhs))
         throw Error('For 0.51k, auxiliary definitions must use coordinate algebra without other function dependencies.');
       const coords=jet.coords;
       if(!coords.every(x=>this.geometry.c.includes(x)))
@@ -133,9 +133,9 @@ class FactorGeometry051k extends Parent{
     const rules=this.geometry&&definitionRules.get(this.geometry);
     const text=String(value);
     if(!this._mode051k||!rules||text.length>6000||
-       !/\\bTWJET\\d+\\b/.test(text))return text;
+       !/\bTWJET\d+\b/.test(text))return text;
     const active=new Map();
-    for(const id of new Set(text.match(/\\bTWJET\\d+\\b/g)||[]))
+    for(const id of new Set(text.match(/\bTWJET\d+\b/g)||[]))
       if(rules.has(id))active.set(id,rules.get(id));
     if(!active.size)return text;
     const out=this.substituteMany(text,active);
