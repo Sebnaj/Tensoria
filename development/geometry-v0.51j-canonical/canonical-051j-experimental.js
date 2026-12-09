@@ -1,0 +1,247 @@
+/* Tensoria v0.51j — experimental canonical, factor-preserving geometry.
+ * Loaded AFTER dependency-051i-experimental.js; BEFORE session.js.
+ * This is NOT the default engine. No Kerr-specific simplifications.
+ *
+ * Goal: keep compact numerator/denominator structure during curvature
+ * assembly, share repeated factors, and opportunistically simplify small
+ * Ricci contributions before the complete sum over repeated indices.
+ */
+(function(root){
+'use strict';
+const Parent=root.TensorKernel;
+const MAX_PARSE=4200, MAX_COLLECT=14500, MAX_CAS=3500;
+const store=new WeakMap();
+const ZERO=s=>s==='0'||s==='0.0'||s==='(0)'||s==='-0';
+class CanonicalGeometry051j extends Parent{
+ constructor(...args){super(...args);this._mode051j=false;this._jPrevMode=false;}
+ _js051j(){
+   const h=this.geometry;if(!h)throw Error('Define metric first.');
+   let s=store.get(h);
+   if(!s){s={parse:new Map(),sumHits:0,groups:0,factorHits:0,
+      savings:0,smallCAS:0,attempts:0,chunkedRicci:0,
+      largestInput:0,largestOutput:0};store.set(h,s);}
+   return s;
+ }
+ _flush051j(){
+   if(!this.geometry)return;
+   store.delete(this.geometry);
+   const s=this._state051i();s.memo.clear();s.pending.clear();s.chars=0;
+ }
+ _parse051j(expr){
+   const source=String(expr);
+   if(source.length>MAX_PARSE||!root.parseTensor)return null;
+   const s=this._js051j();
+   if(s.parse.has(source))return s.parse.get(source);
+   let ast=null;
+   try{ast=root.parseTensor(source);}catch{}
+   if(s.parse.size>=256)s.parse.delete(s.parse.keys().next().value);
+   s.parse.set(source,ast);
+   return ast;
+ }
+ _term051j(expr){
+   const ast=this._parse051j(expr);if(!ast)return null;
+   const factors=new Map(),MAX_FACTORS=35;
+   let sign=1;
+   const add=(name,exp)=>{
+     if(!Number.isInteger(exp)||Math.abs(exp)>12||name.length>1000)return false;
+     const next=(factors.get(name)||0)+exp;
+     if(Math.abs(next)>12||factors.size>MAX_FACTORS)return false;
+     if(!next)factors.delete(name);else factors.set(name,next);
+     return true;
+   };
+   const visit=(a,exponent=1,depth=0)=>{
+     if(depth>25)return false;
+     if(a.kind==='unary'&&a.op==='-'){
+       if(Math.abs(exponent)%2===1)sign*=-1;
+       return visit(a.a,exponent,depth+1);
+     }
+     if(a.kind==='unary'&&a.op==='+')return visit(a.a,exponent,depth+1);
+     if(a.kind==='binary'){
+       if(a.op==='*')return visit(a.a,exponent,depth+1)&&visit(a.b,exponent,depth+1);
+       if(a.op==='/')return visit(a.a,exponent,depth+1)&&visit(a.b,-exponent,depth+1);
+       if(a.op==='^'&&a.b.kind==='number'){
+         const p=Number(a.b.value);
+         if(Number.isInteger(p)&&Math.abs(p)<=8)return visit(a.a,exponent*p,depth+1);
+       }
+     }
+     if(a.kind==='number'&&a.value==='1')return true;
+     return add(this.astString(a),exponent);
+   };
+   if(!visit(ast))return null;
+   const numerator=[],denominator=[];
+   for(const [base,exponent] of [...factors].sort((a,b)=>a[0].localeCompare(b[0]))){
+     const item= Math.abs(exponent)===1?'('+base+')':'('+base+')^'+Math.abs(exponent);
+     (exponent>0?numerator:denominator).push(item);
+   }
+   const den=denominator.join('*')||'1';
+   const num=numerator.join('*')||'1';
+   return {num,den,sign,hasDen:den!=='1'};
+ }
+ _sum051i(terms){
+   const baseline=super._sum051i(terms);
+   if(!this._mode051j||ZERO(baseline))return baseline;
+   const st=this._js051j();st.attempts++;
+   st.largestInput=Math.max(st.largestInput,baseline.length);
+   if(baseline.length>MAX_COLLECT||terms.length>120||terms.length<2)return baseline;
+   const groups=new Map();let protectedDenoms=false;
+   for(const [expression,weight] of terms){
+     if(!weight||ZERO(String(expression)))continue;
+     const v=this._term051j(expression);
+     if(!v)return baseline;
+     protectedDenoms ||= v.hasDen;
+     const sign=weight*v.sign;
+     const key=v.den;
+     let nums=groups.get(key);
+     if(!nums){nums=[];groups.set(key,nums);}
+     nums.push([v.num,sign]);
+   }
+   if(!groups.size)return baseline;
+   // Domain-preserving cancellation: track denominators of the ORIGINAL
+   // expression before any potentially removable poles are canceled.
+   // If the underlying engine cannot track those domains, don't rewrite.
+   if(protectedDenoms&&typeof this.trackDenominators!=='function')return baseline;
+   const entries=[];
+   for(const [den,numerators] of groups){
+     const n=super._sum051i(numerators);
+     if(ZERO(n))continue;
+     entries.push(den==='1'?[n,1]:['('+n+')/('+den+')',1]);
+   }
+   if(!entries.length){
+     // A structural cancellation may remove a pole; keep its original
+     // excluded denominator in activeConditions.
+     if(protectedDenoms){
+       const ast=this._parse051j(baseline);if(!ast)return baseline;
+       try{this.trackDenominators(ast);}catch{return baseline;}
+     }
+     st.savings+=baseline.length-1;
+     st.factorHits++;
+     return '0';
+   }
+   const candidate=super._sum051i(entries);
+   // Rewriting is used only when it actually reduces string growth.
+   if(candidate.length>=baseline.length-2)return baseline;
+   if(protectedDenoms){
+     const ast=this._parse051j(baseline);if(!ast)return baseline;
+     try{this.trackDenominators(ast);}catch{return baseline;}
+   }
+   st.groups+=groups.size;st.factorHits++;
+   st.savings+=baseline.length-candidate.length;
+   st.largestOutput=Math.max(st.largestOutput,candidate.length);
+   return candidate;
+ }
+ _clean051i(expression,stage){
+   const raw=String(expression);
+   if(!this._mode051j)return super._clean051i(raw,stage);
+   const st=this._js051j();
+   if(raw.length>MAX_COLLECT)return super._clean051i(raw,stage);
+   let best=raw;
+   // Stage-aware CAS: simplification time itself is a cost. Use compact,
+   // bounded expressions only. A shorter output must still be an exact
+   // backend transformation (not a heuristic numerical equality check).
+   const methods=(raw.length>110&&raw.length<MAX_CAS)?
+     ['simplify','factor']:raw.length<MAX_CAS?['simplify']:[];
+   for(const op of methods){
+     try{
+       const next=this.call(op,best);st.smallCAS++;
+       if(next.length<best.length){
+         if(typeof this.trackDenominators==='function'){
+           const ast=this._parse051j(best);
+           if(ast)this.trackDenominators(ast);
+         }
+         st.savings+=best.length-next.length;best=next;
+       }
+     }catch(e){
+       if((typeof WebAssembly!=='undefined'&&e instanceof WebAssembly.RuntimeError)||
+         /memory access out of bounds|out of memory/i.test(String(e)))throw e;
+     }
+   }
+   st.largestOutput=Math.max(st.largestOutput,best.length);
+   return this._budget051i(best,stage);
+ }
+ _batch051j(terms,stage){
+   const st=this._js051j();
+   const chunks=[],size=terms.length;
+   // Assemble *small* contributions by contracted index. Reduce each
+   // chunk independently before assembling the outer sum. This preserves
+   // cross-index cancellations because the outer sum is still combined.
+   for(let i=0;i<size;i+=6){
+     const batch=this._sum051i(terms.slice(i,i+6));
+     if(!ZERO(batch))chunks.push([this._clean051i(batch,stage+' chunk'),1]);
+   }
+   return this._clean051i(this._sum051i(chunks),stage);
+ }
+ _ricciDirect051i(a,b){
+   if(!this._mode051j)return super._ricciDirect051i(a,b);
+   const st=this._js051j();st.chunkedRicci++;
+   const cterms=[];
+   for(let c=0;c<this.dimension;c++){
+     const terms=[
+       [this._diff051i(this._gamma051i(c,a,b),c),1],
+       [this._diff051i(this._gamma051i(c,a,c),b),-1]
+     ];
+     for(let d=0;d<this.dimension;d++){
+       terms.push([this._mul051i(this._gamma051i(c,c,d),this._gamma051i(d,a,b)),1]);
+       terms.push([this._mul051i(this._gamma051i(c,b,d),this._gamma051i(d,a,c)),-1]);
+     }
+     const value=this._batch051j(terms,'direct Ricci index '+c);
+     if(!ZERO(value))cterms.push([value,1]);
+   }
+   return this._batch051j(cterms,'direct Ricci');
+ }
+ _ricciTrace051i(a,b){
+   if(!this._mode051j)return super._ricciTrace051i(a,b);
+   const st=this._js051j();st.chunkedRicci++;
+   const cterms=[[-1,0]];cterms.length=0;
+   const traceTerm=this._diff051i(this._trace051i(a),b);
+   if(!ZERO(traceTerm))cterms.push([traceTerm,-1]);
+   for(let c=0;c<this.dimension;c++){
+     const terms=[
+       [this._diff051i(this._gamma051i(c,a,b),c),1],
+       [this._mul051i(this._gamma051i(c,a,b),this._trace051i(c)),1]
+     ];
+     for(let d=0;d<this.dimension;d++)
+       terms.push([this._mul051i(this._gamma051i(c,b,d),this._gamma051i(d,a,c)),-1]);
+     const value=this._batch051j(terms,'trace Ricci index '+c);
+     if(!ZERO(value))cterms.push([value,1]);
+   }
+   return this._batch051j(cterms,'trace Ricci');
+ }
+ _stats051j(){
+   const s=this._js051j();
+   return '0.51j enabled='+this._mode051j+
+     ', rationalGroups='+s.groups+', structuralReductions='+s.factorHits+
+     ', savedChars='+s.savings+', simplificationCalls='+s.smallCAS+
+     ', RicciComponents='+s.chunkedRicci+', parsedCache='+s.parse.size+
+     ', maximumInput='+s.largestInput+', maximumOutput='+s.largestOutput+
+     '; 0.51i ['+this._stats051i()+']';
+ }
+ eval(ast){
+   if(ast?.kind==='call'){
+     if(ast.name==='geometry_mode051j'){
+       if(ast.args.length!==1||ast.args[0].kind!=='name'||
+         !['on','off'].includes(ast.args[0].value))
+          throw Error('Use geometry_mode051j(on) or geometry_mode051j(off).');
+       const on=ast.args[0].value==='on';
+       if(on!==this._mode051j){
+         this._flush051j();
+         this._mode051j=on;
+       }
+       if(on)this._mode051i=true;
+       return 'Canonical geometric algebra 0.51j '+(on?'enabled':'disabled');
+     }
+     if(ast.name==='geometry_stats051j'){
+       if(ast.args.length)throw Error('Use geometry_stats051j().');
+       return this._stats051j();
+     }
+     if(ast.name==='geometry_mode051i'&&this._mode051j){
+       this._flush051j();
+       this._mode051j=false;
+     }
+     if(['assume','clearassumptions','geometry_clearcache051i'].includes(ast.name))
+       store.delete(this.geometry);
+   }
+   return super.eval(ast);
+ }
+}
+root.TensorKernel=CanonicalGeometry051j;
+})(globalThis);
