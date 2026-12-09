@@ -34,7 +34,7 @@ function execute(sources,limit=25000){
     if(msg.type==='ready'){
      child.stdin.write(JSON.stringify({id:'k',type:'runAll',cells:sources.map((source,i)=>({id:'c'+i,kind:'calculation',source}))})+'\n');
     }else if(msg.id==='k'){
-     if(!msg.ok||msg.halted)done(Error('Cell execution failed '+JSON.stringify(msg.outputs).slice(0,1300)+'\n'+stderr));
+     if(!msg.ok||msg.halted)done(Error('Cell execution failed: '+JSON.stringify({error:msg.error,failedIndex:msg.failedIndex,failures:(msg.outputs||[]).filter(x=>x.error).map(x=>({index:x.index,error:x.error}))})+'\n'+stderr));
      else done(null,msg.outputs);
     }
    }
