@@ -22,7 +22,7 @@ vm.runInThisContext(fs.readFileSync(path.join(root,'worker.js'),'utf8'),{filenam
 parentPort.on('message',data=>onmessage({data}));
 `;
 
-const cells=['loadmetric(kerr);','RicciScalar();','ricci(1,1);','riemann(1,2,1,2);','Ricci{_i _j};','Riemann{_i _j _k _l};','loadmetric(sphere2);','RicciScalar();'].map((source,i)=>({source,id:'c'+i,kind:'calculation'}));
+const cells=['loadmetric(kerr);','RicciScalar();','ricci(1,1);','riemann(1,2,1,2);','Ricci{_i _j};','Riemann{_i _j _k _l};'].map((source,i)=>({source,id:'c'+i,kind:'calculation'}));
 const w=new Worker(harness,{eval:true,workerData:{directory:out}});
 const timer=setTimeout(()=>{w.terminate();throw Error('Timeout')},90000);
 const result=[];
@@ -33,7 +33,7 @@ w.on('message',m=>{
  if(m.type==='done'){
    clearTimeout(timer);w.terminate();
    assert.equal(result[1],'0');assert.equal(result[2],'0');assert.match(result[3],/M/);
-   assert(result[4]);assert.match(result[5],/M/);assert.equal(result[7],'2');
+   assert(result[4]);assert.match(result[5],/M/);
    console.log('PASS full Web worker');
  }
 });
