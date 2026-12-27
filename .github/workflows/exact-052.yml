@@ -1,0 +1,17 @@
+name: Exact geometry 0.52 tests
+on:
+  push:
+    branches: [development/geometry-v0.52-exact]
+    paths: ['web/dist/**', 'development/geometry-v0.52/**', '.github/workflows/exact-052.yml']
+permissions:
+  contents: read
+jobs:
+  curvature:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node development/geometry-v0.52/test.cjs
+      - run: node development/geometry-v0.52/worker-test.cjs
