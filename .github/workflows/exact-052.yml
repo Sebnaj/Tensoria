@@ -26,9 +26,9 @@ jobs:
       - name: Run worksheet lifecycle in an isolated test app
         run: |
           cd development/geometry-v0.52/.preview
-          grep -n -A25 -E "func stop[(]|static func dismantleNSView|func updateSource" TensorWorksheetMac/TensorWorksheetMacApp.swift
           swift=TensorWorksheetMac/TensorWorksheetMacApp.swift
           sed -i '' 's/@main struct TensoriaMacApp/struct TensoriaMacApp/' "$swift"
+          sed -i '' '/func closeDocument(_ id: UUID)/,/finishClosingDocument046LF(id)/s/if let window = NSApp.keyWindow {/if let window = NSApp.keyWindow ?? NSApp.windows.first(where: { $0.title == "CloseTestWindow" }) {/' "$swift"
           cat >> "$swift" <<'SWIFT'
 
           // Compiled only in a disposable copy of the Xcode project in CI.
@@ -43,6 +43,7 @@ jobs:
                   let model = WorkspaceModel()
                   let host = NSHostingView(rootView: WorksheetWindow(model: model).environmentObject(ShortcutSettings()))
                   let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1250, height: 850), styleMask: [.titled,.closable,.resizable], backing: .buffered, defer: false)
+                  window.title = "CloseTestWindow"
                   window.contentView = host
                   window.makeKeyAndOrderFront(nil)
                   func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.28)) }
@@ -72,7 +73,7 @@ jobs:
                           model.runAll()
                           for _ in 0..<40 { settle(); if !model.busy { break } }
                           NSLog("After calculation %@",model.status)
-                          precondition(!model.busy && model.current!.modified)
+                          precondition(!model.busy && model.current!.modified && !model.status.contains("Stopped"))
                           let closing = model.selectedID!
                           NSLog("Requesting close")
                           window.makeKeyAndOrderFront(nil)
@@ -93,7 +94,7 @@ jobs:
           xcodebuild -project Tensoria.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/CloseTest" build -quiet
           app="$RUNNER_TEMP/CloseTest/Tensoria.app"
           mkdir -p "$app/Contents/Resources/Runtime"
-          cp "$(command -v node)" "$app/Contents/Resources/Runtime/node"
+          ln -s "$(command -v node)" "$app/Contents/Resources/Runtime/node"
           NSUnbufferedIO=YES "$app/Contents/MacOS/Tensoria" &
           pid=$!
           (sleep 45; sample "$pid" 1 -file "$RUNNER_TEMP/hang.txt" && head -80 "$RUNNER_TEMP/hang.txt"; kill -9 "$pid") &
