@@ -22,7 +22,7 @@ vm.runInThisContext(fs.readFileSync(path.join(root,'worker.js'),'utf8'),{filenam
 parentPort.on('message',data=>onmessage({data}));
 `;
 
-const cells=['loadmetric(kerr);','RicciScalar();','ricci(1,1);','riemann(1,2,1,2);','Ricci{_i _j};','Riemann{_i _j _k _l};','riemann(2,3,2,3);','kretschmann();','weylsquared();','riccisquared();','verifygeometry();','limitmetric(a=0);','assume(z,0,5);','refine(abs(z));','clearassumptions();','restart();','metric([x,y],[1,1]);','transformmetric([u,v],[u+v,u-v]);','restart();','loadmetric(kerrnewmands);','RicciScalar();','verifygeometry();','weylsquared();'].map((source,i)=>({source,id:'c'+i,kind:'calculation'}));
+const cells=['loadmetric(kerr);','RicciScalar();','ricci(1,1);','riemann(1,2,1,2);','Ricci{_i _j};','Riemann{_i _j _k _l};','riemann(2,3,2,3);','kretschmann();','weylsquared();','riccisquared();','verifygeometry();','limitmetric(a=0);','assume(z,0,5);','refine(abs(z));','clearassumptions();','restart();','metric([x,y],[1,1]);','transformmetric([u,v],[u+v,u-v]);','restart();','loadmetric(kerrnewmands);','RicciScalar();','verifygeometry();','weylsquared();','limitcheck(kerr,Q=0,Lambda=0);','limitcheck(schwarzschild,Q=0,Lambda=0,a=0);','restart();','loadmetric(sphere2);','chartscalar([u,v],[u,2*v]);','RicciScalar();'].map((source,i)=>({source,id:'c'+i,kind:'calculation'}));
 const w=new Worker(harness,{eval:true,workerData:{directory:out}});
 const timer=setTimeout(()=>{w.terminate();throw Error('Timeout')},90000);
 const result=[];
@@ -37,6 +37,8 @@ w.on('message',m=>{
    assert.equal(result[7],result[8]);assert.equal(result[9],'0');assert.equal(result[10],'1');
    assert.equal(result[13],'z');assert.match(result[17],/2.*2/s);
    assert.match(result[20],/Lambda/);assert.equal(result[21],'1');assert.match(result[22],/Q/);
+   for(const index of [23,24])assert.equal(result[index],'1');
+   assert.equal(result[27],'2');assert.equal(result[28],'2');
    console.log('PASS full Web worker');
  }
 });
