@@ -1,0 +1,106 @@
+name: Exact geometry 0.55 tests
+on:
+  push:
+    branches: [development/geometry-v0.55]
+    paths: ['web/dist/**', 'development/geometry-v0.55/**', '.github/workflows/exact-055.yml']
+permissions:
+  contents: read
+jobs:
+  curvature:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node development/geometry-v0.55/test.cjs
+      - run: node development/geometry-v0.55/worker-test.cjs
+  native:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node development/geometry-v0.55/native-test.cjs
+      - name: Run worksheet lifecycle in an isolated test app
+        run: |
+          cd development/geometry-v0.55/.preview
+          swift=TensorWorksheetMac/TensorWorksheetMacApp.swift
+          sed -i '' 's/@main struct TensoriaMacApp/struct TensoriaMacApp/' "$swift"
+          sed -i '' '/func closeDocument(_ id: UUID)/,/finishClosingDocument046LF(id)/s/if let window = NSApp.keyWindow {/if let window = NSApp.keyWindow ?? NSApp.windows.first(where: { $0.title == "CloseTestWindow" }) {/' "$swift"
+          cat >> "$swift" <<'SWIFT'
+
+          // Compiled only in a disposable copy of the Xcode project in CI.
+          @main struct CloseRegression {
+              @MainActor static func main() {
+                  let app = NSApplication.shared
+                  app.setActivationPolicy(.accessory)
+                  app.finishLaunching()
+                  app.activate(ignoringOtherApps: true)
+                  UserDefaults.standard.set(false, forKey: "Tensoria.restoreOnLaunch")
+                  UserDefaults.standard.set(false, forKey: "Tensoria.recoveryEnabled")
+                  let model = WorkspaceModel()
+                  let host = NSHostingView(rootView: WorksheetWindow(model: model).environmentObject(ShortcutSettings()))
+                  let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1250, height: 850), styleMask: [.titled,.closable,.resizable], backing: .buffered, defer: false)
+                  window.title = "CloseTestWindow"
+                  window.contentView = host
+                  window.makeKeyAndOrderFront(nil)
+                  func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.28)) }
+                  settle()
+                  for pass in 0..<3 {
+                      let original = model.selectedID!
+                      model.newDocument()
+                      let active = model.selectedID!
+                      settle()
+                      print("Closing active",pass,window.firstResponder is NSTextView)
+                      model.closeDocument(active)
+                      settle()
+                      precondition(model.selectedID == original && model.documents.count == 1)
+                      model.newDocument()
+                      let survivor = model.selectedID!
+                      settle()
+                      model.closeDocument(original)
+                      settle()
+                      precondition(model.selectedID == survivor && model.documents.count == 1)
+                      model.closeDocument(survivor)
+                      settle()
+                      precondition(model.current != nil && model.selectedID != survivor && model.documents.count == 1)
+                  }
+                  for keepOther in [true,false] {
+                          if keepOther { model.newDocument() }
+                          model.updateSource("loadmetric(kerr); RicciScalar();", id: model.current!.cells.first!.id)
+                          model.runAll()
+                          for _ in 0..<40 { settle(); if !model.busy { break } }
+                          NSLog("After calculation %@",model.status)
+                          precondition(!model.busy && model.current!.modified && !model.status.contains("Stopped"))
+                          let closing = model.selectedID!
+                          NSLog("Requesting close")
+                          window.makeKeyAndOrderFront(nil)
+                          settle()
+                          model.closeDocument(closing)
+                          settle()
+                          guard let sheet = window.attachedSheet else { fatalError("Missing discard sheet") }
+                          NSLog("Discarding changes")
+                          window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
+                          settle(); settle()
+                          precondition(model.selectedID != closing && model.current != nil)
+                      }
+                      print("PASS tab close regression")
+                  window.orderOut(nil)
+              }
+          }
+          SWIFT
+          xcodebuild -project Tensoria.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/CloseTest" build -quiet
+          app="$RUNNER_TEMP/CloseTest/Tensoria.app"
+          mkdir -p "$app/Contents/Resources/Runtime"
+          ln -s "$(command -v node)" "$app/Contents/Resources/Runtime/node"
+          NSUnbufferedIO=YES "$app/Contents/MacOS/Tensoria" &
+          pid=$!
+          (sleep 45; sample "$pid" 1 -file "$RUNNER_TEMP/hang.txt" && head -80 "$RUNNER_TEMP/hang.txt"; kill -9 "$pid") &
+          watchdog=$!
+          result=0
+          wait "$pid" || result=$?
+          kill "$watchdog" || true
+          exit "$result"
+
