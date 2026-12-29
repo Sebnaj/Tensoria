@@ -23,9 +23,52 @@ jobs:
         with:
           persist-credentials: false
       - run: node development/geometry-v0.52/native-test.cjs
-      - name: Inspect generated worksheet close path
+      - run: grep -n -A65 "func closeDocument" development/geometry-v0.52/.preview/TensorWorksheetMac/TensorWorksheetMacApp.swift
+      - name: Run worksheet lifecycle in an isolated test app
         run: |
-          cd development/geometry-v0.52/.preview/TensorWorksheetMac
-          grep -n -A75 'func closeDocument' TensorWorksheetMacApp.swift
-          grep -nE 'closeDocument|046LF|onBlur|makeFirstResponder|dismantleNSView|ForEach\(model.documents|func stop\(|func select\(|var current:|current!|selectedID!|\.id\(model.selected' TensorWorksheetMacApp.swift
-      - run: xcodebuild -project development/geometry-v0.52/.preview/Tensoria.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO build
+          cd development/geometry-v0.52/.preview
+          swift=TensorWorksheetMac/TensorWorksheetMacApp.swift
+          sed -i '' 's/@main struct TensoriaMacApp/struct TensoriaMacApp/' "$swift"
+          cat >> "$swift" <<'SWIFT'
+
+          // Compiled only in a disposable copy of the Xcode project in CI.
+          @main struct CloseRegression {
+              @MainActor static func main() {
+                  let app = NSApplication.shared
+                  app.setActivationPolicy(.accessory)
+                  app.finishLaunching()
+                  UserDefaults.standard.set(false, forKey: "Tensoria.restoreOnLaunch")
+                  UserDefaults.standard.set(false, forKey: "Tensoria.recoveryEnabled")
+                  let model = WorkspaceModel()
+                  let host = NSHostingView(rootView: WorksheetWindow(model: model).environmentObject(ShortcutSettings()))
+                  let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1250, height: 850), styleMask: [.titled,.closable,.resizable], backing: .buffered, defer: false)
+                  window.contentView = host
+                  window.makeKeyAndOrderFront(nil)
+                  func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.28)) }
+                  settle()
+                  for pass in 0..<3 {
+                      let original = model.selectedID!
+                      model.newDocument()
+                      let active = model.selectedID!
+                      settle()
+                      print("Closing active",pass,window.firstResponder is NSTextView)
+                      model.closeDocument(active)
+                      settle()
+                      precondition(model.selectedID == original && model.documents.count == 1)
+                      model.newDocument()
+                      let survivor = model.selectedID!
+                      settle()
+                      model.closeDocument(original)
+                      settle()
+                      precondition(model.selectedID == survivor && model.documents.count == 1)
+                      model.closeDocument(survivor)
+                      settle()
+                      precondition(model.current != nil && model.selectedID != survivor && model.documents.count == 1)
+                  }
+                  print("PASS tab close regression")
+                  window.orderOut(nil)
+              }
+          }
+          SWIFT
+          xcodebuild -project Tensoria.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/CloseTest" build -quiet
+          "$RUNNER_TEMP/CloseTest/Tensoria.app/Contents/MacOS/Tensoria"
