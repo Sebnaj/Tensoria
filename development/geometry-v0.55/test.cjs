@@ -24,7 +24,17 @@ function all(a){
  return out;
 }
 const rows=all(a);
-console.log(a.verify(),a.invariant("kretschmann"),a.format(a.mixed(1,2,1,2),"compact",[["Sigma",S]]));
+assert.equal(a.verify(),'1');
+assert.match(a.format(a.mixed(1,2,1,2),'compact',[['Sigma',S]]),/Sigma/);
+assert.equal(a.invariant('riccisquared'),'0');
+assert.equal(a.invariant('kretschmann'),a.invariant('weylsquared'));
+for(const [i,j,k,l,lower] of rows)assert.equal(a.weyl(i,j,k,l),lower);
+const report=[];
+function record(chart,Q,L){
+ assert.equal(chart.verify(),'1');
+ report.push({Q,L,K:chart.invariant('kretschmann'),C:chart.invariant('weylsquared'),RR:chart.invariant('riccisquared'),R:chart.scalar});
+}
+record(a,false,false);
 for(const [i,j,k,l,d,b] of rows){
  assert.equal(mixed.data[i][j][k][l],b);
  assert.equal(low[i][j][k][l],d);
@@ -39,9 +49,9 @@ for(const de of [false,true,2]){
  const v=kernel.exact052();
  assert.equal(kernel.curvature(),de?'4*L':'0');
  assert.notEqual(kernel.R(1,1),'0');
- console.time("inv");console.log(v.verify(),v.invariant("riccisquared").slice(0,80),v.invariant("kretschmann").length,v.invariant("weylsquared").length);console.timeEnd("inv");
+ record(v,de!==true,!!de);
  assert.equal(all(v).length,256);
- console.log('PASS '+(de?'Kerr-de Sitter':'Kerr-Newman'));
+ console.log('PASS '+(de===2?'Kerr-Newman-de Sitter':de?'Kerr-de Sitter':'Kerr-Newman'));
 }
 kernel.geometry={c:axes,matrix:matrix.map(row=>row.map(x=>x.replaceAll('M','mass').replaceAll('a^','spin^').replaceAll('*a*','*spin*')))};
 assert.equal(kernel.exact052().scalar,'0');
@@ -51,3 +61,5 @@ kernel.geometry={diagonal:true};
 assert.equal(kernel.exact052(),null);
 console.log('PASS renamed parameters, unsupported functions and diagonal fallback');
 
+
+if(process.argv.includes('--json'))fs.writeFileSync('invariants.json',JSON.stringify(report));
