@@ -170,8 +170,92 @@ function compute(matrix,coords,parse){
    const s=d.length?'('+p+')/('+d.join('*')+')':p;
    return n?'(-sin('+theta+'))*('+s+')':s;
  }
+ // Raise one slot at a time, cancelling factors before the next contraction.
+ const scale=(n,v)=>mul(rat(constant(n)),v);
+ const ein=grid((i,j)=>sub(ric[i][j],mul(half,mul(g[i][j],scalar))));
+ const exterior=(B,i,j,k,l)=>sub(mul(g[i][k],B[j][l]),mul(g[i][l],B[j][k]));
+ const sixth=inv(rat(constant(6)));
+ const W=memo((i,j,k,l)=>add(sub(low(i,j,k,l),
+   mul(half,sub(exterior(ric,i,j,k,l),exterior(ric,j,i,k,l)))),
+   mul(mul(sixth,scalar),exterior(g,i,j,k,l))));
+ function raise(T,n){
+   return memo((...ix)=>sum(m=>{
+     const f=h[ix[n]][m];if(!f.p.size)return zero;
+     const copy=ix.slice();copy[n]=m;return mul(f,T(...copy));
+   }));
+ }
+ const raised=raise(raise(raise(mixed,1),2),3);
+ const pairs=I.flatMap(i=>I.filter(j=>j>i).map(j=>[i,j]));
+ const K=memo(()=>{
+   let v=zero;
+   for(let i=0;i<6;i++)for(let j=i;j<6;j++){
+     const ix=pairs[i].concat(pairs[j]);
+     v=add(v,scale(i===j?4:8,mul(low(...ix),raised(...ix))));
+   }
+   return v;
+ });
+ const RR=memo(()=>{
+   const up=raise(raise((i,j)=>ric[i][j],0),1);
+   return sum(i=>sum(j=>mul(ric[i][j],up(i,j))));
+ });
+ const WW=memo(()=>add(sub(K(),scale(2,RR())),scale(2,mul(sixth,mul(scalar,scalar)))));
+ const verify=memo(()=>{
+   const check=(v,msg)=>{if(v.p.size)throw Error('Failed: '+msg)};
+   for(const i of I)for(const j of I){
+     check(sub(ric[i][j],ric[j][i]),'Ricci symmetry');
+     check(sum(k=>sum(l=>mul(h[k][l],W(k,i,l,j)))),'Weyl trace');
+     check(sub(ric[i][j],sum(k=>sum(l=>mul(h[k][l],component(k,i,l,j))))),'Ricci contraction');
+     for(const k of I){
+       check(sub(diff(g[i][j],k),sum(m=>add(mul(g[m][j],G(m,k,i)),mul(g[i][m],G(m,k,j))))),'metric compatibility');
+       for(const l of I){
+         const v=component(i,j,k,l);
+         check(sub(v,low(i,j,k,l)),'Riemann symmetry');
+         check(add(v,add(low(i,k,l,j),low(i,l,j,k))),'Bianchi');
+       }
+     }
+   }
+   return '1';
+ });
+ // Extract a signed integer content and common monomial without changing the stored value.
+ function factored(p){
+   if(p.size<2)return poly(p);
+   const gcd=(a,b)=>b?gcd(b,a%b):a;
+   let c=0n;const exp=names.map(()=>128);
+   for(const [k,v] of p){
+     c=gcd(c,v<0n?-v:v);
+     exp.forEach((n,i)=>exp[i]=Math.min(n,digit(k,i)));
+   }
+   const k=exp.reduce((v,n,i)=>v+n*128**i,0);
+   if(!k&&c===1n)return poly(p);
+   const first=[...p].sort(([a],[b])=>digit(b,0)-digit(a,0)||a-b)[0];
+   if(first[1]<0n)c=-c;
+   return poly(new Map([[k,c]]))+'*('+poly(divide(p,new Map([[k,c]])))+')';
+ }
+ function format(source,mode,aliases=[]){
+   if(!['simplified','factored','compact'].includes(mode))return source;
+   let odd=false;
+   if(source.startsWith('(-sin('+theta+'))*(')){odd=true;source=source.slice(source.indexOf('*(')+2,-1)}
+   const v=read(parse(source));
+   const known=[];
+   if(mode==='compact')for(const [key,expr] of aliases){
+     try{const q=read(parse(expr));if(!q.d.length&&q.p.size>1)known.push([key,q.p])}catch{}
+   }
+   const display=p=>{
+     for(const [key,q] of known)if(!plus(p,q,-1n).size)return key;
+     return mode==='simplified'?poly(p):factored(p);
+   };
+   const den=[...new Set(v.d)].map(f=>{
+     const n=v.d.filter(x=>x===f).length;
+     return '('+display(f)+')'+(n===1?'':'^'+n);
+   });
+   const out=den.length?'('+display(v.p)+')/('+den.join('*')+')':display(v.p);
+   return odd?'(-sin('+theta+'))*('+out+')':out;
+ }
  const count=ix=>ix.filter(i=>i===2).length;
- return {scalar:show(scalar),ric:ric.map((row,i)=>row.map((v,j)=>show(v,count([i,j])))),
+ return {format,verify,
+   invariant:memo(n=>show(({kretschmann:K,riccisquared:RR,weylsquared:WW})[n]())),
+   ein:(i,j)=>show(ein[i][j],count([i,j])),weyl:memo((...ix)=>show(W(...ix),count(ix))),
+   scalar:show(scalar),ric:ric.map((row,i)=>row.map((v,j)=>show(v,count([i,j])))),
    low:memo((...ix)=>show(low(...ix),count(ix))),
    mixed:memo((...ix)=>show(mixed(...ix),count(ix)-(ix[0]===2?2:0)))};
 }
@@ -200,6 +284,11 @@ root.TensorKernel=class Exact052 extends root.TensorKernel{
    return cache.get(h);
  }
  curvatureTensor(name){
+   const a=this.exact052();
+   if(a&&(name==='Weyl'||name==='Einstein')){
+     const n=name==='Weyl'?4:2;
+     return {data:this.build(n,ix=>n===4?a.weyl(...ix):a.ein(...ix)),variance:Array(n).fill(false),conditions:this.geometry.conditions||[]};
+   }
    const t=super.curvatureTensor(name);
    if(name==='Riemann'&&this.exact052())mixedData.set(t.data,this.geometry);
    return t;
@@ -215,5 +304,148 @@ root.TensorKernel=class Exact052 extends root.TensorKernel{
  curvature(){return this.exact052()?.scalar??super.curvature()}
  riemann(...ix){return this.exact052()?.mixed(...ix)??super.riemann(...ix)}
  _lowerR(...ix){return this.exact052()?.low(...ix)??super._lowerR(...ix)}
+};
+})(globalThis);
+
+
+// 0.55: shared commands and editable solutions. Geometry is evaluated from each matrix.
+(function(root){
+'use strict';
+const parse=root.parseTensor, coords=['t','r','theta','phi'];
+const presets=[];
+for(const [name,label,charge,de] of [
+ ['kerrnewman','Kerr-Newman',true,false],['kerrds','Kerr-de Sitter',false,true],
+ ['kerrnewmands','Kerr-Newman-de Sitter',true,true]]){
+ const d='Delta(r)',s='Sigma(r,theta)',u='sin(theta)^2',b=de?'Polar(theta)':'1',x=de?'(1+Lambda*a^2/3)':'1',A='(r^2+a^2)';
+ const cross='a*'+u+'*('+d+'-'+b+'*'+A+')/('+s+'*'+x+')';
+ const rows=[['(-'+d+'+'+b+'*a^2*'+u+')/'+s,0,0,cross],[0,s+'/'+d,0,0],[0,0,s+'/'+b,0],[cross,0,0,u+'*('+b+'*'+A+'^2-'+d+'*a^2*'+u+')/('+s+'*'+x+'^2)']];
+ const defs=[['Sigma',['r','theta'],'r^2+a^2*cos(theta)^2'],['Delta',['r'],A+(de?'*(1-Lambda*r^2/3)':'')+'-2*M*r'+(charge?'+Q^2':'')]];
+ if(de)defs.push(['Polar',['theta'],'1+Lambda*a^2*cos(theta)^2/3']);
+ presets.push({name,label,coordinates:coords,metric:'['+rows.map(row=>'['+row.join(',')+']').join(',')+']',
+   dependencies:defs.map(([name,args])=>({name,args})),
+   associatedEquations:defs.map(([n,args,v])=>'eq'+n+' := '+n+'('+args.join(',')+') = '+v),
+   notes:'Boyer-Lindquist, signature (-,+,+,+). M,a'+(charge?',Q':'')+(de?',Lambda':'')+'. Local regular chart only.'});
+}
+for(const [name,label,f] of [['rn','Reissner-Nordstrom','(1-2*M/r+Q^2/r^2)'],['kottler','Schwarzschild-de Sitter','(1-2*M/r-Lambda*r^2/3)']]){
+ presets.push({name,label,coordinates:coords,dependencies:[],metric:'[-'+f+',1/'+f+',r^2,r^2*sin(theta)^2]',notes:'Static chart, signature (-,+,+,+).'});
+}
+for(const p of presets){
+ root.validateMetricPreset(p);
+ if(!root.DefaultMetrics.some(x=>x.name===p.name))root.DefaultMetrics.push(p);
+}
+const integer=a=>{
+ const sign=a.kind==='unary'&&a.op==='-'?-1:1,node=sign<0?a.a:a;
+ if(node.kind!=='number'||!/^\d{1,12}$/.test(node.value))throw Error('Use integer endpoints.');
+ return sign*Number(node.value);
+};
+function safe(a){
+ if(a.kind==='number'||a.kind==='name')return;
+ if(a.kind==='binary'&&a.op!=='='){safe(a.a);safe(a.b);return}
+ if(a.kind==='unary'){safe(a.a);return}
+ if(a.kind==='call'&&['sin','cos','tan','sqrt','log','exp','atan','acos','asin','sinh','cosh'].includes(a.name)){a.args.forEach(safe);return}
+ throw Error('Use scalar coordinate expressions only.');
+}
+const Parent=root.TensorKernel;
+root.TensorKernel=class Geometry055 extends Parent{
+ chart055(args){
+   const g=this.metricData(false),c=this.geometry.c,n=c.length;
+   if(args.length!==2||args.some(x=>x.kind!=='list'||x.items.length!==n))throw Error('transformmetric([new coordinates],[old coordinates as functions of new])');
+   const y=args[0].items.map(e=>this.symbol(e));
+   if(new Set(y).size!==n||y.some(v=>['pi','Pi','E','g'].includes(v)))throw Error('Use distinct coordinates.');
+   const symbols=new Set(g.flat().join(' ').match(/[A-Za-z_]\w*/g));
+   if(y.some(v=>symbols.has(v)&&!c.includes(v)))throw Error('A new coordinate collides with a metric parameter.');
+   args[1].items.forEach(safe);
+   const map=args[1].items.map(e=>this.scalar(this.eval(e)));
+   const vars=new Set(map.join(' ').match(/[A-Za-z_]\w*/g));
+   if(c.some(x=>vars.has(x)&&!y.includes(x)))throw Error('Replace all old coordinates.');
+   const J=map.map(e=>y.map(v=>this.derivative(e,v)));
+   const det=this.rational(this.determinant(J));
+   if(det==='0')throw Error('Singular Jacobian.');
+   const rules=new Map(c.map((x,i)=>[x,map[i]]));
+   const m=g.map(row=>row.map(v=>this.substituteMany(v,rules)));
+   const conditions=[...this.activeConditions];this.activeConditions.clear();
+   for(const v of conditions)this.activeConditions.add(this.substituteMany(v,rules));
+   this.activeConditions.add(det);
+   return y.map((_,i)=>y.map((_,j)=>{
+     const parts=[];
+     for(let a=0;a<n;a++)for(let b=0;b<n;b++){
+       const factors=[J[a][i],m[a][b],J[b][j]];
+       if(!factors.includes('0'))parts.push(factors.map(v=>'('+v+')').join('*'));
+     }
+     return parts.length?this.rational(parts.join('+')):'0';
+   }));
+ }
+ eval(ast){
+   if(ast?.kind!=='call')return super.eval(ast);
+   const n=ast.name,A=ast.args;
+   if(n==='transformmetric')return this.chart055(A);
+   if(n==='limitmetric'){
+     const g=this.metricData(false);
+     if(!A.length)throw Error('limitmetric(a=0)');
+     const rules=new Map();
+     for(const eq of A){
+       if(eq.kind!=='binary'||eq.op!=='=')throw Error('Use parameter=value.');
+       const v=this.symbol(eq.a);safe(eq.b);
+       if(this.geometry.c.includes(v)||rules.has(v)||!g.flat().some(s=>(s.match(/[A-Za-z_]\w*/g)||[]).includes(v)))throw Error('Choose a distinct metric parameter.');
+       rules.set(v,this.scalar(this.eval(eq.b)));
+     }
+     const m=g.map(row=>row.map(e=>this.rational(this.substituteMany(e,rules))));
+     for(const v of [...this.activeConditions]){
+       const out=this.rational(this.substituteMany(v,rules));
+       if(out==='0')throw Error('Outside the original domain.');
+       this.activeConditions.delete(v);this.activeConditions.add(out);
+     }
+     return m;
+   }
+   if(n==='assume'&&A.length===3){
+     const x=this.symbol(A[0]),lo=integer(A[1]),hi=integer(A[2]);
+     if(lo>=hi)throw Error('Expected an open interval with lower < upper.');
+     const facts=this._facts().get(x)||new Set();
+     const prev=[...facts].find(t=>t.startsWith('interval:'));
+     const [,l,h]=prev?prev.split(':'):['',lo,hi];
+     const a=Math.max(lo,+l),b=Math.min(hi,+h);
+     if(a>=b)throw Error('Disjoint intervals.');
+     super.eval(parse('assume('+x+','+(a>=0?'positive':b<=0?'negative':'real')+')'));
+     const set=this._facts().get(x);if(prev)set.delete(prev);set.add('interval:'+a+':'+b);
+     return a+' < '+x+' < '+b;
+   }
+   if(n==='refine'&&A.length===1){
+     const e=A[0];
+     if(e.kind==='call'&&e.name==='abs'&&e.args.length===1&&e.args[0].kind==='name'){
+       const x=e.args[0].value,f=this._facts().get(x);
+       if(f?.has('positive'))return x;
+       if(f?.has('negative'))return '-'+x;
+     }
+     return this.eval({kind:'call',name:'simplify',args:A});
+   }
+   if(['kretschmann','riccisquared','weylsquared','verifygeometry'].includes(n)){
+     if(A.length)throw Error('Expected '+n+'().');
+     this.metricData(false);
+     const chart=this.exact052();
+     if(chart)return n==='verifygeometry'?chart.verify():chart.invariant(n);
+     if(n==='verifygeometry')throw Error('Full verification requires the rational rotating chart. Use checkgeometry() for this metric.');
+   }
+   return super.eval(ast);
+ }
+ run(source){
+   const out=super.run(source);
+   if(!this.geometry||!out.some(r=>/\b(riemann|ricci|weyl|einstein|riccisquared|weylsquared|kretschmann)\s*\(/.test(r.input)))return out;
+   const chart=this.exact052();if(!chart)return out;
+   const aliases=[];
+   for(const [key,v] of this.env){
+     if(!key.startsWith('eq')||!this.isEquation(v))continue;
+     const jet=this.jets.get(String(v.lhs));
+     if(jet&&!jet.orders.some(Boolean))aliases.push([jet.name+'('+jet.coords.join(',')+')',String(v.rhs)]);
+   }
+   for(const r of out){
+     if(typeof r._value!=='string'||!r.input.match(/^\s*(?:\w+\s*:=\s*)?(riemann|ricci|weyl|einstein|riccisquared|weylsquared|kretschmann)\s*\([^()]*\)\s*;?$/))continue;
+     try{
+       const modes=['original','simplified','factored','compact'];
+       const forms=modes.map(m=>chart.format(r._value,m,aliases));
+       if(new Set(forms).size>1)r.forms055=forms;
+     }catch{/* Formatting is optional. Preserve the exact expression. */}
+   }
+   return out;
+ }
 };
 })(globalThis);
