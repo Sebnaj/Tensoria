@@ -19,7 +19,7 @@ function request(req,limit=30000){
     let msg;try{msg=JSON.parse(line);}catch(e){done(e);return;}
     if(msg.type==='fatal'){done(Error(msg.error));return;}
     if(msg.type==='ready'){proc.stdin.write(JSON.stringify(req)+'\n');continue;}
-    if(msg.id===req.id){if(!msg.ok||msg.halted)done(Error(JSON.stringify(msg).slice(0,1600)+'\n'+stderr));else done(null,msg);}
+    if(msg.id===req.id){if(!msg.ok||msg.halted)done(Error(JSON.stringify([msg.failedIndex,msg.error,msg.outputs?.at(-1)?.error]).slice(0,500)+'\n'+stderr));else done(null,msg);}
    }
   });
  });
@@ -27,7 +27,7 @@ function request(req,limit=30000){
 const last=(r,index)=>r.outputs.find(o=>o.index===index)?.results?.at(-1)?.value;
 
 (async()=>{
- const sources=['loadmetric(kerr);','RicciScalar();','ricci(1,1);','riemann(1,2,1,2);','Ricci{_i _j};','Riemann{_i _j _k _l};','riemann(2,3,2,3);','kretschmann();','weylsquared();','riccisquared();','verifygeometry();','limitmetric(a=0);','assume(z,0,5);','refine(abs(z));','clearassumptions();','restart();','metric([x,y],[1,1]);','transformmetric([u,v],[u+v,u-v]);','restart();','loadmetric(kerrnewmands);','RicciScalar();','verifygeometry();','weylsquared();'];
+ const sources=['loadmetric(kerr);','RicciScalar();','ricci(1,1);','riemann(1,2,1,2);','Ricci{_i _j};','Riemann{_i _j _k _l};','riemann(2,3,2,3);','kretschmann();','weylsquared();','riccisquared();','verifygeometry();','limitmetric(a=0);','assume(z,0,5);','refine(abs(z));','clearassumptions();','restart();','metric([x,y],[1,1]);','transformmetric([u,v],[u+v,u-v]);','restart();','loadmetric(kerrnewmands);','RicciScalar();','verifygeometry();','weylsquared();','limitcheck(kerr,Q=0,Lambda=0);','limitcheck(schwarzschild,Q=0,Lambda=0,a=0);','restart();','loadmetric(sphere2);','chartscalar([u,v],[u,2*v]);','RicciScalar();'];
  const cells=sources.map((source,i)=>({id:'k-'+i,kind:'calculation',source}));
  const r=await request({id:'kerr',type:'runAll',cells},90000);
  assert.equal(last(r,1).trim(),'0');
@@ -39,6 +39,8 @@ const last=(r,index)=>r.outputs.find(o=>o.index===index)?.results?.at(-1)?.value
    assert.equal(result[7],result[8]);assert.equal(result[9],'0');assert.equal(result[10],'1');
    assert.equal(result[13],'z');assert.match(result[17],/2.*2/s);
    assert.match(result[20],/Lambda/);assert.equal(result[21],'1');assert.match(result[22],/Q/);
+   for(const index of [23,24])assert.equal(result[index],'1');
+   assert.equal(result[27],'2');assert.equal(result[28],'2');
  console.log('PASS native bridge Kerr');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
