@@ -256,6 +256,7 @@ function compute(matrix,coords,parse){
  const inverse=grid((i,j)=>show(h[i][j],-count([i,j])));
  const determinant=show(mul(u,mul(mul(g[1][1],g[2][2]),inv(id))));
  return {inverse,determinant,format,verify,
+   isZero:source=>{try{return !read(parse(source)).p.size}catch{return false}},
    invariant:memo(n=>show(({kretschmann:K,riccisquared:RR,weylsquared:WW})[n]())),
    ein:(i,j)=>show(ein[i][j],count([i,j])),weyl:memo((...ix)=>show(W(...ix),count(ix))),
    scalar:show(scalar),ric:ric.map((row,i)=>row.map((v,j)=>show(v,count([i,j])))),
@@ -394,6 +395,30 @@ root.TensorKernel=class Geometry055 extends Parent{
    if(ast?.kind!=='call')return super.eval(ast);
    const n=ast.name,A=ast.args;
    if(n==='transformmetric')return this.chart055(A);
+   if(n==='chartscalar'){
+     const m=this.chart055(A),names=A[0].items.map(x=>x.value);
+     if(m.flat().some(x=>/TWJET/.test(x)))throw Error('Expand functional dependencies before chartscalar.');
+     const k=new root.TensorKernel(this.m);
+     k.eval(parse('metric(['+names.join(',')+'],'+this.text(m)+')'));
+     for(const v of k.geometry.conditions||[])this.activeConditions.add(v);
+     return k.curvature();
+   }
+   if(n==='limitcheck'){
+     const target=A[0]?.value,p=this.metricPresets.get(target);
+     if(!p||JSON.stringify(p.coordinates)!==JSON.stringify(this.geometry?.c))throw Error('Use a preset in the same coordinate system.');
+     const actual=this.eval({kind:'call',name:'limitmetric',args:A.slice(1)});
+     const k=new root.TensorKernel(this.m);k.metricPresets=this.metricPresets;
+     k.eval(parse('loadmetric('+target+')'));
+     const expected=k.geometry.matrix;
+     for(const v of k.geometry.conditions||[])this.activeConditions.add(v);
+     const chart=this.exact052();
+     for(let i=0;i<actual.length;i++)for(let j=0;j<actual.length;j++){
+       const residual='('+actual[i][j]+')-('+expected[i][j]+')';
+       if(chart&&chart.isZero(residual))continue;
+       if(this.rational(residual)!=='0')throw Error('Equality not proved at component '+(i+1)+','+(j+1));
+     }
+     return '1';
+   }
    if(n==='limitmetric'){
      const g=this.metricData(false);
      if(!A.length)throw Error('limitmetric(a=0)');
@@ -412,6 +437,9 @@ root.TensorKernel=class Geometry055 extends Parent{
      }
      return m;
    }
+   if(n==='assumptions'&&!A.length){
+     return super.eval(ast).map(s=>s.replace(/interval:(-?\d+):(-?\d+)/g,'in ($1, $2)'));
+   }
    if(n==='assume'&&A.length===3){
      const x=this.symbol(A[0]),lo=integer(A[1]),hi=integer(A[2]);
      if(lo>=hi)throw Error('Expected an open interval with lower < upper.');
@@ -425,6 +453,7 @@ root.TensorKernel=class Geometry055 extends Parent{
      return a+' < '+x+' < '+b;
    }
    if(n==='refine'&&A.length===1){
+     safe(A[0]);
      const e=A[0];
      if(e.kind==='call'&&e.name==='abs'&&e.args.length===1&&e.args[0].kind==='name'){
        const x=e.args[0].value,f=this._facts().get(x);
@@ -444,7 +473,7 @@ root.TensorKernel=class Geometry055 extends Parent{
  }
  run(source){
    const out=super.run(source);
-   if(!this.geometry||!out.some(r=>/\b(riemann|ricci|weyl|einstein|riccisquared|weylsquared|kretschmann)\s*\(/.test(r.input)))return out;
+   if(!this.geometry||out.some(r=>/\b(?:restart|loadmetric|metric)\s*\(/.test(r.input))||!out.some(r=>/\b(riemann|ricci|weyl|einstein|riccisquared|weylsquared|kretschmann)\s*\(/.test(r.input)))return out;
    const chart=this.exact052();if(!chart)return out;
    const aliases=[];
    for(const [key,v] of this.env){
