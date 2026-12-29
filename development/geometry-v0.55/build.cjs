@@ -11,6 +11,7 @@ function edit(file,a,b){
  if(!src.includes(a))throw Error('Missing build anchor: '+a);
  fs.writeFileSync(p,src.replaceAll(a,b));
 }
+edit('TensorWorksheetMac/Resources/Engine/tensors.js',"this.checkShape(matrix,2);for(let i=0;i<n;i++)","this.checkShape(matrix,2);if(this.tryBlock055?.(matrix))return 'Metric defined (4 dimensions)';for(let i=0;i<n;i++)");
 const last=path.join(engine,'factor-051l.js');
 if(!fs.readFileSync(path.join(engine,'bridge.cjs'),'utf8').includes("'factor-051l','session'"))throw Error('Unexpected native module order');
 // Preserve the Xcode resources list by bundling the shared module in its last geometry file.
