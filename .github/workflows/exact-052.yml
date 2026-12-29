@@ -37,6 +37,7 @@ jobs:
                   let app = NSApplication.shared
                   app.setActivationPolicy(.accessory)
                   app.finishLaunching()
+                  app.activate(ignoringOtherApps: true)
                   UserDefaults.standard.set(false, forKey: "Tensoria.restoreOnLaunch")
                   UserDefaults.standard.set(false, forKey: "Tensoria.recoveryEnabled")
                   let model = WorkspaceModel()
@@ -70,12 +71,16 @@ jobs:
                           model.updateSource("loadmetric(kerr); RicciScalar();", id: model.current!.cells.first!.id)
                           model.runAll()
                           for _ in 0..<40 { settle(); if !model.busy { break } }
-                          print("After calculation",model.status)
+                          NSLog("After calculation %@",model.status)
                           precondition(!model.busy && model.current!.modified)
                           let closing = model.selectedID!
+                          NSLog("Requesting close")
+                          window.makeKeyAndOrderFront(nil)
+                          settle()
                           model.closeDocument(closing)
                           settle()
                           guard let sheet = window.attachedSheet else { fatalError("Missing discard sheet") }
+                          NSLog("Discarding changes")
                           window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
                           settle(); settle()
                           precondition(model.selectedID != closing && model.current != nil)
@@ -86,4 +91,14 @@ jobs:
           }
           SWIFT
           xcodebuild -project Tensoria.xcodeproj -configuration Debug CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/CloseTest" build -quiet
-          "$RUNNER_TEMP/CloseTest/Tensoria.app/Contents/MacOS/Tensoria"
+          app="$RUNNER_TEMP/CloseTest/Tensoria.app"
+          mkdir -p "$app/Contents/Resources/Runtime"
+          cp "$(command -v node)" "$app/Contents/Resources/Runtime/node"
+          NSUnbufferedIO=YES "$app/Contents/MacOS/Tensoria" &
+          pid=$!
+          (sleep 45; sample "$pid" 1 -file "$RUNNER_TEMP/hang.txt" && head -80 "$RUNNER_TEMP/hang.txt"; kill -9 "$pid") &
+          watchdog=$!
+          result=0
+          wait "$pid" || result=$?
+          kill "$watchdog" || true
+          exit "$result"
