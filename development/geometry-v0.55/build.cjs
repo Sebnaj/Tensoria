@@ -107,7 +107,7 @@ private struct GeometryForms055: View {
 `;
 const session=path.join(engine,'session.js');
 fs.writeFileSync(session,fs.readFileSync(session,'utf8')
- .replace('riccisquared|weylsquared','transformmetric|limitmetric|verifygeometry|riccisquared|weylsquared')
+ .replace('riccisquared|weylsquared','transformmetric|chartscalar|limitcheck|limitmetric|verifygeometry|riccisquared|weylsquared')
  .replace('simplify|assumptions','refine|simplify|assumptions'));
 
 fs.writeFileSync(appFile,swift);
