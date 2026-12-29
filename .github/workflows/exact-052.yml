@@ -23,4 +23,9 @@ jobs:
         with:
           persist-credentials: false
       - run: node development/geometry-v0.52/native-test.cjs
+      - name: Inspect generated worksheet close path
+        run: |
+          cd development/geometry-v0.52/.preview/TensorWorksheetMac
+          grep -n -A75 'func closeDocument' TensorWorksheetMacApp.swift
+          grep -nE 'closeDocument|046LF|onBlur|makeFirstResponder|dismantleNSView|ForEach\(model.documents|func stop\(|func select\(|var current:|current!|selectedID!|\.id\(model.selected' TensorWorksheetMacApp.swift
       - run: xcodebuild -project development/geometry-v0.52/.preview/Tensoria.xcodeproj -configuration Release CODE_SIGNING_ALLOWED=NO build
