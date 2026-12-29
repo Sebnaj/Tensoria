@@ -7,7 +7,7 @@ const ready=SymEngineModule({locateFile:p=>new URL('vendor/'+p,self.location.hre
   globalThis.__tensoriaWasmModule=m;
   kernel=new TensorKernel(m);
   session=new WorksheetSession(kernel);
-  postMessage({type:'ready',version:kernel.call('version'),engine:'Tensoria-v0.52-experimental',presets:DefaultMetrics.map(p=>structuredClone(p))});
+  postMessage({type:'ready',version:kernel.call('version'),engine:'Tensoria-v0.55-experimental',presets:DefaultMetrics.map(p=>structuredClone(p))});
 });
 const state=()=>({
   variables:[...kernel.env,...[...kernel.tensors].map(([name,t])=>[name,{kind:'indexed',label:name,slots:t.slots,data:t.data}])].map(([n,v])=>[
@@ -112,4 +112,5 @@ onmessage=async e=>{
   finally{locked=false;}
 };
 ready.catch(error=>postMessage({type:'fatal',message:'Could not load SymEngine: '+error.message}));
+
 
