@@ -23,10 +23,10 @@ jobs:
         with:
           persist-credentials: false
       - run: node development/geometry-v0.52/native-test.cjs
-      - run: grep -n -A65 "func closeDocument" development/geometry-v0.52/.preview/TensorWorksheetMac/TensorWorksheetMacApp.swift
       - name: Run worksheet lifecycle in an isolated test app
         run: |
           cd development/geometry-v0.52/.preview
+          grep -n -A25 -E "func stop[(]|static func dismantleNSView|func updateSource" TensorWorksheetMac/TensorWorksheetMacApp.swift
           swift=TensorWorksheetMac/TensorWorksheetMacApp.swift
           sed -i '' 's/@main struct TensoriaMacApp/struct TensoriaMacApp/' "$swift"
           cat >> "$swift" <<'SWIFT'
@@ -65,7 +65,22 @@ jobs:
                       settle()
                       precondition(model.current != nil && model.selectedID != survivor && model.documents.count == 1)
                   }
-                  print("PASS tab close regression")
+                  for keepOther in [true,false] {
+                          if keepOther { model.newDocument() }
+                          model.updateSource("loadmetric(kerr); RicciScalar();", id: model.current!.cells.first!.id)
+                          model.runAll()
+                          for _ in 0..<40 { settle(); if !model.busy { break } }
+                          print("After calculation",model.status)
+                          precondition(!model.busy && model.current!.modified)
+                          let closing = model.selectedID!
+                          model.closeDocument(closing)
+                          settle()
+                          guard let sheet = window.attachedSheet else { fatalError("Missing discard sheet") }
+                          window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
+                          settle(); settle()
+                          precondition(model.selectedID != closing && model.current != nil)
+                      }
+                      print("PASS tab close regression")
                   window.orderOut(nil)
               }
           }
