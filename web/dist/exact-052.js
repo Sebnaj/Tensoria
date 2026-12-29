@@ -202,6 +202,7 @@ function compute(matrix,coords,parse){
  const verify=memo(()=>{
    const check=(v,msg)=>{if(v.p.size)throw Error('Failed: '+msg)};
    for(const i of I)for(const j of I){
+     check(sub(sum(k=>mul(g[i][k],h[k][j])),i===j?unit:zero),'inverse');
      check(sub(ric[i][j],ric[j][i]),'Ricci symmetry');
      check(sum(k=>sum(l=>mul(h[k][l],W(k,i,l,j)))),'Weyl trace');
      check(sub(ric[i][j],sum(k=>sum(l=>mul(h[k][l],component(k,i,l,j))))),'Ricci contraction');
@@ -252,7 +253,9 @@ function compute(matrix,coords,parse){
    return odd?'(-sin('+theta+'))*('+out+')':out;
  }
  const count=ix=>ix.filter(i=>i===2).length;
- return {format,verify,
+ const inverse=grid((i,j)=>show(h[i][j],-count([i,j])));
+ const determinant=show(mul(u,mul(mul(g[1][1],g[2][2]),inv(id))));
+ return {inverse,determinant,format,verify,
    invariant:memo(n=>show(({kretschmann:K,riccisquared:RR,weylsquared:WW})[n]())),
    ein:(i,j)=>show(ein[i][j],count([i,j])),weyl:memo((...ix)=>show(W(...ix),count(ix))),
    scalar:show(scalar),ric:ric.map((row,i)=>row.map((v,j)=>show(v,count([i,j])))),
@@ -347,6 +350,18 @@ function safe(a){
 }
 const Parent=root.TensorKernel;
 root.TensorKernel=class Geometry055 extends Parent{
+ tryBlock055(matrix){
+   if(this.dimension!==4||matrix[0][3]==='0'||root.TENSORIA_DISABLE_EXACT_052)return false;
+   const ids=matrix.flat().join(' ').match(/[A-Za-z_]\w*/g)||[];
+   if(ids.some(id=>this.dependencies.has(id)))return false;
+   try{
+     const chart=root.exactChart052(matrix,this.coordinates,parse);
+     this.activeConditions.add(chart.determinant);
+     this.activeConditions.add('sin('+this.coordinates[2]+')');
+     this.geometry={diagonal:false,conditions:[...this.activeConditions],c:this.coordinates,g:matrix.map((row,i)=>row[i]),matrix,inverse:chart.inverse,G:new Map(),R:new Map()};
+     return true;
+   }catch(e){if(e instanceof RangeError)return false;throw e}
+ }
  chart055(args){
    const g=this.metricData(false),c=this.geometry.c,n=c.length;
    if(args.length!==2||args.some(x=>x.kind!=='list'||x.items.length!==n))throw Error('transformmetric([new coordinates],[old coordinates as functions of new])');
