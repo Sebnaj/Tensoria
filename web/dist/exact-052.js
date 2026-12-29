@@ -346,7 +346,7 @@ function safe(a){
  if(a.kind==='number'||a.kind==='name')return;
  if(a.kind==='binary'&&a.op!=='='){safe(a.a);safe(a.b);return}
  if(a.kind==='unary'){safe(a.a);return}
- if(a.kind==='call'&&['sin','cos','tan','sqrt','log','exp','atan','acos','asin','sinh','cosh'].includes(a.name)){a.args.forEach(safe);return}
+ if(a.kind==='call'&&['sin','cos','tan','sqrt','log','exp','atan','acos','asin','sinh','cosh','abs'].includes(a.name)){a.args.forEach(safe);return}
  throw Error('Use scalar coordinate expressions only.');
 }
 const Parent=root.TensorKernel;
