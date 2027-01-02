@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const api=require('./v03-science.js');
+assert.equal(api.templates.length,7);
+assert.equal(new Set(api.templates.map(x=>x.key)).size,7);
+assert.ok(api.templates.every(x=>x.command.endsWith('();')&&x.en&&x.es));
+assert.ok(api.templates.find(x=>x.key==='geometry').command==='checkgeometry();');
+assert.deepEqual(api.snapshot([{textContent:' t '},{textContent:' r '}],[{},{}],[{}]),{coordinates:['t','r'],variables:2,dependencies:1});
+assert.deepEqual(api.snapshot([],[],[]),{coordinates:[],variables:0,dependencies:0});
+const s=fs.readFileSync(require('node:path').join(__dirname,'v03-science.js'),'utf8');
+new vm.Script(s);
+assert.ok(!s.includes('innerHTML'));
+console.log('PASS checkpoint 04 geometry workbench templates and read-only diagnostics');

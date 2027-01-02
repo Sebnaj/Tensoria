@@ -16,6 +16,14 @@ jobs:
       - name: Web regression suite
         working-directory: web
         run: node test-all.cjs
+      - name: Web v0.3 experimental UI unit checks
+        run: |
+          node development/web-v0.3/test-ui-v03.cjs
+          node development/web-v0.3/test-cell-navigator.cjs
+          node development/web-v0.3/test-results.cjs
+          node development/web-v0.3/test-science.cjs
+          node development/web-v0.3/test-safety.cjs
+          node development/web-v0.3/test-preview-integrity.cjs
   mac-engine:
     runs-on: ubuntu-latest
     steps:
@@ -29,3 +37,19 @@ jobs:
           node gr-dynamics-036-test.cjs
           node gr-operators-035-test.cjs
           node geometry-audit-034-test.cjs
+
+  ui-browser:
+    if: github.ref_name == 'development/web-v0.3' || github.head_ref == 'development/web-v0.3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright for CI only
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Headless Chromium UI smoke tests
+        run: node development/web-v0.3/test-browser.cjs

@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const nav=require('./v03-cell-navigator.js');
+const entries=nav.index([{label:'Metric',source:'metric([t,x],[-1,1]);'},{label:'Ricci',source:'Ricci{_a _b};'},{label:'Notas',source:'Geometría'}]);
+assert.deepEqual(entries.map(x=>x.number),[1,2,3]);
+assert.equal(nav.find(entries,'RICCI')[0].number,2);
+assert.equal(nav.find(entries,'geometría')[0].number,3);
+assert.equal(nav.find(entries,'3')[0].number,3);
+assert.equal(nav.find(entries,'missing').length,0);
+assert.equal(nav.index(Array(2200).fill({label:'x'})).length,2000);
+assert.equal(nav.find(nav.index(Array(100).fill({label:'x'})),'').length,50);
+new vm.Script(fs.readFileSync(require('node:path').join(__dirname,'v03-cell-navigator.js'),'utf8'));
+console.log('PASS checkpoint 02 cell navigator');

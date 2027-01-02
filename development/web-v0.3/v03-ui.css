@@ -1,0 +1,100 @@
+/* Tensoria Web v0.3 UI-only preview: scoped controls and responsive workspace. */
+.v03-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.v03-actions button{font-size:11px;white-space:nowrap;padding:8px 10px}
+.v03-menu{display:none}
+.v03-preview-label{display:inline-block;margin-left:12px;padding:3px 7px;background:#e6f0e7;color:#30664b;border-radius:5px;font-size:10px;font-weight:600}
+.v03-backdrop{display:none}
+body.v03-inspector-hidden .inspector{display:none}
+body.v03-inspector-hidden .workspace{margin-right:0}
+.v03-palette{position:fixed;inset:14vh 12px auto;margin:auto;width:min(540px,calc(100vw - 24px));max-height:70vh;overflow:hidden;padding:0;border:1px solid #c9d9cc;border-radius:12px;box-shadow:0 20px 70px #0c251e55;color:#23352f;background:#fff}
+.v03-palette::backdrop{background:#0b2318aa}
+.v03-palette-top{display:flex;padding:14px;gap:10px;border-bottom:1px solid #e1e6df}
+.v03-palette input{flex:1;min-width:0;padding:10px 12px;border:1px solid #d7e3d9;border-radius:7px;font-size:14px}
+.v03-palette-close{font-size:22px;line-height:1;padding:7px 12px}
+.v03-results{max-height:45vh;overflow:auto;padding:8px}
+.v03-result{display:block;text-align:left;width:100%;border:0;background:#fff;padding:12px 14px;font-size:13px}
+.v03-result:focus-visible,.v03-result:hover{background:#eaf3ed;border-radius:6px}
+.v03-empty{padding:12px 14px;color:#6e8272}
+.v03-palette-foot{font-size:11px;color:#718477;margin:0;padding:12px 18px;border-top:1px solid #e1e6df}
+@media(max-width:1450px){
+ header{height:auto;min-height:72px;flex-wrap:wrap;padding:14px 22px}
+ .header-actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+ main{padding:26px 24px}
+ .toolbar{gap:12px;flex-wrap:wrap}
+ .toolbar>div{flex-wrap:wrap}
+}
+@media(max-width:1100px){
+ .inspector{display:none}
+ .workspace{margin-right:0}
+ .v03-inspector{display:none}
+ .v03-actions{margin-right:auto}
+ .header-actions{justify-content:flex-start}
+}
+@media(max-width:800px){
+ .sidebar{transform:translateX(-105%);transition:transform .2s ease;z-index:21;width:min(300px,86vw);overflow:auto}
+ body.v03-menu-open .sidebar{transform:translateX(0)}
+ .workspace{margin-left:0;margin-right:0}
+ .v03-menu{display:inline-block}
+ body.v03-menu-open .v03-backdrop{display:block;position:fixed;inset:0;z-index:20;background:#112d2280;border:0;border-radius:0}
+ .breadcrumb{width:100%;overflow-wrap:anywhere}
+ main{padding:22px 14px}
+ .title-row{align-items:flex-start;flex-wrap:wrap}
+ #title{font-size:26px}
+ .header-actions{gap:6px}
+ .header-actions button{padding:7px 9px}
+ .toolbar{align-items:flex-start}
+ .shortcut{display:none}
+ .cell-head{flex-wrap:wrap}
+ footer{flex-direction:column}
+}
+@media(max-width:420px){
+ .v03-actions{flex-wrap:wrap}
+ .v03-quick{font-size:0!important}
+ .v03-quick::after{content:'⌕';font-size:16px}
+ .appearance-choice{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+.v03-cell-button{font-size:11px;white-space:nowrap;padding:8px 10px}
+.v03-cell-dialog{padding:0}
+.v03-cell-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e1e6df}
+.v03-cell-top h2{font-size:16px;margin:0}
+.v03-cell-search{display:block;width:calc(100% - 28px);margin:14px;padding:11px;border:1px solid #d7e3d9;border-radius:7px}
+.v03-cell-hit{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.v03-cell-hit code{font:11px/1.4 monospace;color:#577766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* Checkpoint 03: searchable mathematical results. */
+.v03-result-browser-button{font-size:11px;white-space:nowrap;padding:8px 10px}
+.v03-explorer{padding:0}
+.v03-explorer-result{padding:12px 14px;border-bottom:1px solid #e1e6df}
+.v03-explorer-result-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.v03-explorer-result-header strong{font-size:12px}
+.v03-explorer-stale{color:#974e31;background:#fff0e4;padding:3px 7px;border-radius:5px;font-size:10px}
+.v03-explorer-expression{display:block;margin:8px 0;color:#466c53;font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:100px;overflow:auto}
+.v03-explorer-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.v03-explorer-action{font-size:11px;padding:6px 9px}
+.v03-explorer-action:disabled{opacity:.45}
+
+/* Checkpoint 04 — geometry workflow tools. */
+.v03-science-button{font-size:11px;white-space:nowrap;padding:8px 10px}
+.v03-science-dialog{padding:0}
+.v03-science-status{padding:14px 16px;border-bottom:1px solid #e1e6df}
+.v03-science-status p{font-size:11px;margin:7px 0 0;color:#75857b}
+.v03-science-links{padding:12px 16px;display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid #e1e6df}
+.v03-science-templates{padding:6px 14px;max-height:40vh;overflow-y:auto}
+.v03-science-template{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #edf1e9}
+.v03-science-template strong{display:block;font-size:12px}
+.v03-science-template code{display:block;margin-top:5px;color:#568267;font-size:11px}
+.v03-science-template button{font-size:11px;flex-shrink:0}
+@media(max-width:420px){.v03-science-template{align-items:flex-start;flex-direction:column}}
+
+/* Checkpoint 05 — backup and recovery safety center. */
+.v03-safety-button{font-size:11px;white-space:nowrap;padding:8px 10px}
+.v03-safety{padding:0}
+.v03-safety-report{padding:14px 16px}
+.v03-safety-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #eef2eb}
+.v03-safety-row strong{font-size:12px}
+.v03-safety-row span{font-size:12px;overflow-wrap:anywhere;text-align:right}
+.v03-safety-warning{font-size:11px;color:#94623e;line-height:1.6}
+.v03-safety-actions{padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #e1e6df}
+.v03-safety-actions button{font-size:12px}
